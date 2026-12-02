@@ -891,3 +891,9 @@ tr.t-sep:hover td { background: #1d2128; }
   .ov-stats .stat-l { font-size: 11.5px; }
   .ov-stats .stat-s { display: none; }
 }
+
+/* iPhone, 16px altı yazılı alana dokununca sayfayı büyütür ve geri küçültmez */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 900px), (pointer: coarse) {
+  input:not([type='range']):not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
+}
