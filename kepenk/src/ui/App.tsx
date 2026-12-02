@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { setAmbience } from './sound';
 import { markIntendedScroll, useGame, type Tab } from '../store';
 import { dateOf } from '../game/engine/util';
 import { TAB_UNLOCKS, navOpen, tabIsNew } from '../game/engine/unlocks';
@@ -269,16 +268,8 @@ function GameView() {
   );
 }
 
-/** Oyun ekranındayken sokak sesi */
-function useAmbience(screen: string) {
-  useEffect(() => {
-    setAmbience(screen === 'game');
-  }, [screen]);
-}
-
 export default function App() {
   const screen = useGame((s) => s.screen);
-  useAmbience(screen);
   useTicker();
   useAutoSaveOnHide();
   useKeys();

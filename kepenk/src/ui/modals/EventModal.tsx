@@ -5,7 +5,6 @@ import { Btn, Modal } from '../components';
 import { getLine } from '../../game/data/lines';
 import { LineIcon } from '../pixel/LineIcon';
 import { cleanText, Icon, stripEmoji } from '../icons';
-import { playClick, playDing } from '../sound';
 
 export default function EventModal() {
   const g = useGame((s) => s.game)!;
@@ -13,9 +12,6 @@ export default function EventModal() {
   const dismiss = useGame((s) => s.dismiss);
   const ev = g.pendingEvents[0];
   const readMs = ev?.result ? Math.min(10000, Math.max(4000, 2200 + ev.result.length * 45)) : 0;
-  useEffect(() => {
-    if (ev && !ev.result) playDing();
-  }, [ev?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!ev?.result) return;
     const id = setTimeout(() => dismiss(ev.uid), readMs);
@@ -43,7 +39,7 @@ export default function EventModal() {
       {!ev.result ? (
         <div className="choices">
           {ev.choices.map((c, i) => (
-            <button key={i} className={`choice ${c.tone ?? ''}`} disabled={c.disabled} onClick={() => (playClick(), resolve(ev.uid, i))}>
+            <button key={i} className={`choice ${c.tone ?? ''}`} disabled={c.disabled} onClick={() => resolve(ev.uid, i)}>
               {stripEmoji(c.label)}
               {c.hint && <small>{c.hint}</small>}
             </button>

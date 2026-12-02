@@ -5,7 +5,6 @@ import { Btn, Modal, Panel } from '../components';
 import { HowTo } from './MainMenu';
 import { takeVacation, joinEsnafOdasi } from '../../game/engine/actions';
 import { fmtTL } from '../../game/engine/util';
-import { playCoin, setSoundPrefs, soundPrefs } from '../sound';
 
 export default function Settings() {
   const g = useGame((s) => s.game)!;
@@ -38,7 +37,6 @@ export default function Settings() {
           <p>Oyun her hafta kendiliğinden kaydedilir.</p>
         </div>
       </div>
-      <SoundPanel />
       <div className="grid g2">
         <Panel title="Kayıt yuvaları">
           <div className="col">
@@ -189,43 +187,3 @@ export default function Settings() {
   );
 }
 
-function SoundPanel() {
-  const [p, setP] = useState(soundPrefs());
-  const set = (q: Partial<ReturnType<typeof soundPrefs>>) => {
-    setSoundPrefs(q);
-    setP(soundPrefs());
-  };
-  return (
-    <Panel title="Ses">
-      <div className="col">
-        <div className="setting">
-          <div className="sl">
-            <b>Oyun sesleri</b>
-            <small>Kepenk, olay zili, rozet, kârlı ay sonu</small>
-          </div>
-          <button
-            className={`switch ${p.fx ? 'on' : ''}`}
-            role="switch"
-            aria-checked={p.fx}
-            onClick={() => {
-              set({ fx: !p.fx });
-              if (!p.fx) setTimeout(playCoin, 50);
-            }}
-          >
-            <span />
-          </button>
-        </div>
-        <div className="setting">
-          <div className="sl">
-            <b>Sokak sesi</b>
-            <small>Hafif uğultu, geçen arabalar, kuşlar</small>
-          </div>
-          <button className={`switch ${p.ambience ? 'on' : ''}`} role="switch" aria-checked={p.ambience} onClick={() => set({ ambience: !p.ambience })}>
-            <span />
-          </button>
-        </div>
-        <small className="muted">iPhone sessiz moddaysa ses çıkmaz.</small>
-      </div>
-    </Panel>
-  );
-}
