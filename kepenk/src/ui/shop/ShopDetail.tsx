@@ -662,7 +662,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
             <div className="choices">
               {A.TACTICS.map((t) => (
                 <button key={t.id} className="choice" onClick={() => tactic(t.id)}>
-                  {t.label}
+                  {stripEmoji(t.label)}
                   <small>{t.hint}</small>
                 </button>
               ))}

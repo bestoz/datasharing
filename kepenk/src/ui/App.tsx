@@ -4,7 +4,7 @@ import { dateOf } from '../game/engine/util';
 import { TAB_UNLOCKS, navOpen, tabIsNew } from '../game/engine/unlocks';
 import TopBar from './TopBar';
 import { Icon, type IconName } from './icons';
-import { Modal } from './components';
+import { Modal, modalsOpen } from './components';
 import MainMenu from './screens/MainMenu';
 import NewGame from './screens/NewGame';
 import Dashboard from './screens/Dashboard';
@@ -30,15 +30,32 @@ const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
 // Bir oyun gününün gerçek süresi (ms): normal, hızlı, çok hızlı
 const INTERVAL = [0, 2400, 1100, 450];
 
+/** Tek, sürekli çalışan saat: geçen süreyi biriktirir, gün süresi dolunca bir gün ilerletir.
+ *  Tarayıcı zamanlayıcıyı geciktirse ya da arayüz yeniden çizilse de ilerleme kaybolmaz. */
+let dayProgress = 0;
+export const dayFraction = () => {
+  const sp = useGame.getState().speed;
+  return sp ? Math.min(1, dayProgress / INTERVAL[sp]) : 0;
+};
 function useTicker() {
-  const speed = useGame((s) => s.speed);
-  const blocked = useGame((s) => !s.game || !!s.game.ending || s.game.pendingEvents.length > 0 || s.screen !== 'game');
-  const tick = useGame((s) => s.tick);
   useEffect(() => {
-    if (!speed || blocked) return;
-    const id = setInterval(tick, INTERVAL[speed]);
+    let last = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(1500, now - last);
+      last = now;
+      const st = useGame.getState();
+      // bir pencere açıkken (pazarlık, işe alım, olay...) oyun beklemede
+      if (!st.game || st.game.ending || st.game.pendingEvents.length > 0 || st.screen !== 'game' || !st.speed || st.notice || modalsOpen()) return;
+      dayProgress += dt;
+      const need = INTERVAL[st.speed];
+      if (dayProgress >= need) {
+        dayProgress = dayProgress >= need * 2 ? 0 : dayProgress - need;
+        st.tick();
+      }
+    }, 100);
     return () => clearInterval(id);
-  }, [speed, blocked, tick]);
+  }, []);
 }
 
 function useKeys() {
@@ -64,15 +81,17 @@ function MobileSpeed() {
   const speed = useGame((s) => s.speed);
   const setSpeed = useGame((s) => s.setSpeed);
   const day = useGame((s) => s.game?.day ?? 0);
+  const waiting = useGame((s) => !!s.game && s.game.pendingEvents.length > 0);
   const d = dateOf(day);
   const ay = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][d.getUTCMonth()];
   return (
-    <div className="mspeed">
+    <div className={`mspeed ${speed === 0 ? 'paused' : ''}`}>
       <span className="mspeed-d">
         {d.getUTCDate()} {ay} {d.getUTCFullYear()}
+        <i className="mspeed-bar">{speed > 0 && !waiting && <b key={`${day}-${speed}`} style={{ animationDuration: `${INTERVAL[speed]}ms` }} />}</i>
       </span>
       {([0, 1, 2, 3] as const).map((v) => (
-        <button key={v} className={speed === v ? 'on' : ''} onClick={() => setSpeed(v)} aria-label={['Durdur', 'Oynat', 'Hızlı', 'Çok hızlı'][v]}>
+        <button key={v} className={`${speed === v ? 'on' : ''} ${v === 1 ? 'play' : ''}`} onClick={() => setSpeed(v)} aria-label={['Durdur', 'Oynat', 'Hızlı', 'Çok hızlı'][v]}>
           <Icon name={(['pause', 'play', 'ff', 'fff'] as const)[v]} size={18} />
         </button>
       ))}

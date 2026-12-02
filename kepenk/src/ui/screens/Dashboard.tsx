@@ -86,6 +86,17 @@ function nextGoal(g: GameState): { title: string; why: string; pct?: number; det
   const m = g.month;
   const monthProfit = m.revenue + m.income - (m.cogs + m.waste + m.theft + m.rent + m.wages + m.utilities + m.marketing + m.repairs + m.fines + m.interest + m.tax + m.other);
   const dom = new Date(Date.UTC(2026, 0, 1) + g.day * 86400000).getUTCDate();
+  const staffTotal = g.shops.reduce((t, x) => t + x.staff.length, 0);
+  if (staffTotal === 0 && g.day >= 5) {
+    const last7 = sh.stats.slice(-7);
+    const turned = last7.length ? last7.reduce((t, x) => t + x.turned, 0) / last7.length : 0;
+    return {
+      title: 'İlk elemanını al',
+      why: turned >= 5 ? `Tek başına her müşteriye yetişemiyorsun. Günde ~${Math.round(turned)} kişi sırada beklemekten sıkılıp gidiyor. Kapıya gelen adaylara bir bak.` : 'Tek başına dükkanı çeviriyorsun. Bir eleman hem müşteriye yetişmeni sağlar hem de seni dinlendirir.',
+      detail: `Bugüne kadar dükkanda tek başınasın · stresin ${Math.round(g.owner.stress)}/100`,
+      btn: { label: 'Adaylara bak', shopId: sh.id, tab: 'personel' },
+    };
+  }
   if (!g.monthly.length)
     return { title: 'İlk ayı tamamla', why: 'Ay sonunda kira ve maaşlar ödenir, ilk kâr-zarar tablon çıkar. Rafların dolu, fiyatların makul olsun.', pct: dom / 30, detail: `Ay sonuna ${Math.max(1, 31 - dom)} gün · bu ay şu ana kadar ${monthProfit >= 0 ? '+' : '−'}${fmtTL(Math.abs(monthProfit))}` };
   if (!g.monthly.some((x) => x.profit > 0))

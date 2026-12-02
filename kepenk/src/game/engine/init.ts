@@ -200,8 +200,8 @@ export function createShop(s: GameState, o: CreateShopOpts): Shop {
   };
   if (shop.usesBrand) shop.name = `${s.company.brand.name} ${nb.name}`;
   if (!s.suppliers[sup.id]) s.suppliers[sup.id] = { relation: 50, discount: 0, discountUntil: 0, lastNegotiation: -99, angryUntil: 0 };
-  // başlangıç personeli
-  shop.staff.push(makeStaff(s, 'personel', nb.cityId, 2.3));
+  // ilk dükkanda patron tek başına başlar, sonraki şubelere bir eleman gelir
+  if (s.shops.length > 0) shop.staff.push(makeStaff(s, 'personel', nb.cityId, 2.3));
   if (o.lineId === 'bakkal' && getCity(nb.cityId).alcohol >= 0.5) {
     // tekel ruhsatı ile başlamak bakkalın klasiğidir ama opsiyonel; başta yok
   }

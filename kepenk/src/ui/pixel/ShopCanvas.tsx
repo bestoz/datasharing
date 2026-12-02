@@ -5,6 +5,7 @@ import { capacity, ownerPresent } from '../../game/engine/demand';
 import { shopHours } from '../../game/engine/hours';
 import { ownerSpot } from '../../game/engine/ownerSpot';
 import { useGame } from '../../store';
+import { modalsOpen } from '../components';
 
 // Sahnelerin ortak saati: oyun akarken döner, durunca durur
 let clockHour = 7.6;
@@ -15,7 +16,7 @@ function advanceClock(now: number) {
   const dt = clockStamp ? Math.min(200, now - clockStamp) : 0;
   clockStamp = now;
   const sp = useGame.getState().speed;
-  if (sp > 0) clockHour = (clockHour + dt / HOUR_MS[sp]) % 24;
+  if (sp > 0 && !modalsOpen() && !useGame.getState().game?.pendingEvents.length) clockHour = (clockHour + dt / HOUR_MS[sp]) % 24;
 }
 
 export function sceneModel(g: GameState, shop: Shop): SceneModel {

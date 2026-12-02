@@ -193,7 +193,9 @@ export const useGame = create<Store>()(
         if (!st.game || st.game.ending) return;
         const dayBefore = st.game.day;
         advanceDay(st.game);
-        if (st.game.day !== dayBefore) {
+        // bir olay varken ya da yeni çözülmüşken bildirim gösterme: önce sonucu görsün
+        const calm = !st.game.pendingEvents.length && st.game.day - ((st.game.flags.lastEventDay as number) ?? -99) >= 2;
+        if (st.game.day !== dayBefore && calm) {
           const n = checkUnlocks(st.game);
           if (n && !st.game.ending) {
             // yeni bölüm: kısa bir bilgi penceresi, okurken oyun durur

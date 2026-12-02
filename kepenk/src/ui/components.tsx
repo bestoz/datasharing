@@ -74,7 +74,17 @@ export function Tag({ children, tone }: { children: ReactNode; tone?: 'good' | '
   return <span className={`tag ${tone ?? ''}`}>{clean(children)}</span>;
 }
 
+/** Açık pencere sayısı: pencere açıkken oyun zamanı akmaz */
+let openModals = 0;
+export const modalsOpen = () => openModals > 0;
+
 export function Modal({ children, onClose, wide, title }: { children: ReactNode; onClose?: () => void; wide?: boolean; title?: ReactNode }) {
+  useEffect(() => {
+    openModals += 1;
+    return () => {
+      openModals -= 1;
+    };
+  }, []);
   return (
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className={`modal ${wide ? 'wide' : ''}`}>

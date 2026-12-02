@@ -897,3 +897,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 900px), (pointer: coarse) {
   input:not([type='range']):not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
 }
+
+/* ---------- Hız çubuğu: zamanın aktığı belli olsun ---------- */
+.mspeed-d { position: relative; display: inline-flex; flex-direction: column; gap: 3px; }
+.mspeed-bar { display: block; height: 2px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+.mspeed-bar b { display: block; height: 100%; width: 0; background: var(--accent); animation-name: daybar; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes daybar { from { width: 0; } to { width: 100%; } }
+.mspeed.paused button.on { background: #2a2f38; color: var(--text); }
+.mspeed.paused button.play { color: #241604; background: var(--accent); animation: playpulse 1.6s ease-in-out infinite; }
+@keyframes playpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(240, 169, 59, .55); } 50% { box-shadow: 0 0 0 6px rgba(240, 169, 59, 0); } }
+.mspeed.paused .mspeed-d::after { content: 'Durdu'; font-size: 10.5px; color: var(--muted); font-weight: 600; }
