@@ -1498,3 +1498,12 @@ html.theme-light .toast {
         box-shadow: 0 6px 18px rgba(40, 52, 75, 0.122)
     }
 }
+html.theme-light .t tr.row-missing td:first-child {
+    box-shadow: inset 3px 0 0 var(--bad)
+}
+html.theme-light .t.stack tr.row-missing {
+    box-shadow: inset 3px 0 0 var(--bad)
+}
+html.theme-light .t.stack tr.row-missing td:first-child {
+    box-shadow: none
+}

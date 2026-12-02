@@ -2,6 +2,7 @@ import { getNb } from '../data/cities';
 import { FEMALE_NAMES, MALE_NAMES, SURNAMES } from '../data/names';
 import type { GameState, Shop } from '../types';
 import { chance, clamp, gauss, pick, uid, addLog, P, spend } from './util';
+import { lt } from './lineText';
 
 export interface DayExperience {
   customers: number;
@@ -25,6 +26,20 @@ const NEG: Record<string, string[]> = {
   kalite: ['Ürünler bayattı, tarihine bakın!', 'Kalite düştü, eskisi gibi değil.'],
   kirli: ['Dükkan çok bakımsız, camlar kırık.', 'Hijyen sıfır.'],
 };
+
+/** Hizmet ve yemek işlerinde "ürün", "raf" geçmesin: o iş koluna uyan yorumlar */
+const SVC_POS: Record<string, string[]> = {
+  kalite: ['İşçilik gerçekten fark ediliyor, ellerine sağlık.', 'Biraz pahalı ama değer, iş tertemiz.'],
+};
+const SVC_NEG: Record<string, string[]> = {
+  stok: ['Malzeme yok dediler, işimi yapmadan gönderdiler.', 'Üç gündür aynı şey eksik, ne biçim iş?'],
+  kalite: ['İş baştan savma yapıldı, tekrar gitmem.', 'İşçilik düştü, eskisi gibi değil.'],
+};
+const FOOD_NEG: Record<string, string[]> = {
+  stok: ['Menüdekilerin yarısı bitmişti!', 'Üç gündür aynı şey yok, ne biçim iş?'],
+  kalite: ['Yemek bayattı, bir daha yemem.', 'Lezzet düştü, eskisi gibi değil.'],
+};
+const MID = ['Fena değil, idare eder.', 'Ortalama bir yer.', 'Fiyatlar biraz yüksek ama olur.'];
 
 function author() {
   const f = chance(0.5);
@@ -64,11 +79,14 @@ export function dailyReviews(s: GameState, shop: Shop, x: DayExperience) {
     if (boost) mean += 0.4;
     const stars = clamp(Math.round(gauss(mean, 0.9)), 1, 5);
     let text: string;
+    const L = lt(shop.lineId);
+    const pos = L.svc ? { ...POS, ...SVC_POS } : POS;
+    const neg = L.svc ? { ...NEG, ...SVC_NEG } : L.food ? { ...NEG, ...FOOD_NEG } : NEG;
     if (stars >= 4) {
-      const pool = x.priceGap > 0.1 && chance(0.4) ? POS.ucuz : x.qualityGap > 0.6 && chance(0.4) ? POS.kalite : s.owner.shopId === shop.id && chance(0.3) ? POS.patron : POS.genel;
+      const pool = x.priceGap > 0.1 && chance(0.4) ? pos.ucuz : x.qualityGap > 0.6 && chance(0.4) ? pos.kalite : s.owner.shopId === shop.id && chance(0.3) ? pos.patron : pos.genel;
       text = pick(pool);
-    } else if (stars <= 2) text = pick(NEG[reason] ?? NEG.genel);
-    else text = pick(['Fena değil, idare eder.', 'Ortalama bir yer.', 'Bazı ürünler iyi, bazıları değil.', 'Fiyatlar biraz yüksek ama olur.']);
+    } else if (stars <= 2) text = pick(neg[reason] ?? neg.genel);
+    else text = pick(L.svc ? MID : [...MID, L.food ? 'Bazı yemekler iyi, bazıları değil.' : 'Bazı ürünler iyi, bazıları değil.']);
     addReview(s, shop, stars, text);
   }
 }

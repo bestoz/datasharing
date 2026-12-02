@@ -122,7 +122,7 @@ export const ENDINGS: Record<string, EndingDef> = {
     subtitle: 'Borsa İstanbul’da işlem görüyorsun',
     good: true,
     icon: '🔔',
-    story: (s) => [firstLine(s), ...careerLines(s), 'Borsa İstanbul’daki törende gongu çaldığında aklına ilk günkü boş raflar geldi.', `${s.company.name} artık halka açık bir şirket. Piyasa değeri ${fmtTL(netWorth(s) * 2.5)}. Bakkal çırağıyken hayalini bile kuramazdın.`],
+    story: (s) => [firstLine(s), ...careerLines(s), 'Borsa İstanbul’daki törende gongu çaldığında aklına ilk günkü bomboş dükkan geldi.', `${s.company.name} artık halka açık bir şirket. Piyasa değeri ${fmtTL(netWorth(s) * 2.5)}. Bakkal çırağıyken hayalini bile kuramazdın.`],
   },
   yurtdisi: {
     title: 'Sınırları Aştın',

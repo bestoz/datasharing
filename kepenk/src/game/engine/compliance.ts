@@ -1,5 +1,6 @@
 // Resmi denetimler ve evrak/uyum yükümlülükleri
 import { getLine } from '../data/lines';
+import { lt } from './lineText';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { hasRole } from './demand';
 import type { EventDef } from './events';
@@ -95,7 +96,7 @@ const INSPECTORS: Inspector[] = [
     items: (s, sh) => [
       { ok: isCompliant(s, sh, 'ruhsat'), label: 'İşyeri ruhsatı' },
       { ok: isCompliant(s, sh, 'reklam'), label: 'Tabela ilan-reklam vergisi' },
-      { ok: sh.decor.condition > 30 || chance(0.6), label: 'Fiyat etiketleri ve görünür tarife' },
+      { ok: sh.decor.condition > 30 || chance(0.6), label: lt(sh.lineId).svc ? 'Görünür fiyat tarifesi' : lt(sh.lineId).food ? 'Menü ve görünür fiyat tarifesi' : 'Fiyat etiketleri ve görünür tarife' },
     ],
   },
   {
@@ -174,7 +175,7 @@ const INSPECTORS: Inspector[] = [
       const maxP = Math.max(...Object.values(sh.products).map((p) => p.priceMult));
       return [
         { ok: !(maxP > 1.6 && (s.econ.phase === 'kriz' || s.econ.pandemicStage > 0)), label: 'Fahiş fiyat artışı yapılmaması' },
-        { ok: sh.decor.condition > 25 || chance(0.6), label: 'Raf etiketleri ile kasa fiyatı aynı' },
+        { ok: sh.decor.condition > 25 || chance(0.6), label: lt(sh.lineId).priceList },
       ];
     },
   },

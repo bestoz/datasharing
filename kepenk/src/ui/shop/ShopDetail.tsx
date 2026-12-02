@@ -905,7 +905,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
         <Panel title="Konsept yenileme">
           <div className="col">
             <div className="small">
-              Yıllar geçtikçe dükkan eskir, mahalle sana alışır, yenilik bekler. Menüyü, vitrini ve tabelayı tazele: 4 gün kapalı kalırsın, sonra bir ay yeniden açılış kalabalığı olur. Bilinirlik ve itibar artar.
+              Yıllar geçtikçe dükkan eskir, mahalle sana alışır, yenilik bekler. {isServiceLine(shop.lineId) ? 'Dekoru, hizmet listesini ve tabelayı' : 'Menüyü, vitrini ve tabelayı'} tazele: 4 gün kapalı kalırsın, sonra bir ay yeniden açılış kalabalığı olur. Bilinirlik ve itibar artar.
             </div>
             <div className="row between">
               <span className="small muted">{conceptOk ? 'Yenileme yapılabilir.' : 'Son yenilemeden beri en az 10 ay geçmeli.'}</span>
@@ -1464,6 +1464,8 @@ function Wholesale({ g, shop }: { g: GameState; shop: Shop }) {
 function Docs({ g, shop }: { g: GameState; shop: Shop }) {
   const act = useAct();
   const items = complianceFor(g, shop);
+  // danışman "evrak eksik" deyince sayfa ilk eksik satıra kayar
+  const firstMissing = items.find((c) => !isCompliant(g, shop, c.id))?.id;
   return (
     <Panel title="Evrak, ruhsat ve yasal yükümlülükler" className="flush">
       <table className="t stack">
@@ -1480,7 +1482,7 @@ function Docs({ g, shop }: { g: GameState; shop: Shop }) {
             const ok = isCompliant(g, shop, c.id);
             const until = shop.compliance[c.id] ?? shop.openedDay + 365;
             return (
-              <tr key={c.id}>
+              <tr key={c.id} className={ok ? undefined : 'row-missing'} data-focus={c.id === firstMissing ? '' : undefined}>
                 <td>
                   <b>{c.name}</b>
                   <div className="small muted">{c.desc}</div>

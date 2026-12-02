@@ -214,7 +214,14 @@ function GameView() {
     markIntendedScroll();
     if (navFocus !== lastFocus.current) {
       lastFocus.current = navFocus;
-      requestAnimationFrame(() => document.querySelector('.shop-nav')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      // sekmede işaretli bir satır varsa (ör. eksik evrak) doğrudan ona, yoksa dükkan bölümlerine kay
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const target = document.querySelector('[data-focus]');
+          if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          else document.querySelector('.shop-nav')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }),
+      );
       return;
     }
     mainRef.current?.scrollTo(0, 0);

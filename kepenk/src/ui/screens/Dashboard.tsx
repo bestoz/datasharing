@@ -5,6 +5,7 @@ import { badgesEarned } from '../../game/engine/achievements';
 import { useGame } from '../../store';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { getLine } from '../../game/data/lines';
+import { lt } from '../../game/engine/lineText';
 import { getNb } from '../../game/data/cities';
 import { netWorth, overdraftLimit, totalDebt } from '../../game/engine/finance';
 import { fmtDate, fmtTL } from '../../game/engine/util';
@@ -100,7 +101,7 @@ function nextGoal(g: GameState): { title: string; why: string; pct?: number; det
     };
   }
   if (!g.monthly.length)
-    return { title: 'İlk ayı tamamla', why: 'Ay sonunda kira ve maaşlar ödenir, ilk kâr-zarar tablon çıkar. Rafların dolu, fiyatların makul olsun.', pct: dom / 30, detail: `Ay sonuna ${Math.max(1, 31 - dom)} gün · bu ay şu ana kadar ${monthProfit >= 0 ? '+' : '−'}${fmtTL(Math.abs(monthProfit))}` };
+    return { title: 'İlk ayı tamamla', why: `Ay sonunda kira ve maaşlar ödenir, ilk kâr-zarar tablon çıkar. ${sh?.lineId === 'emlak' ? 'İlanların güncel' : sh && lt(sh.lineId).goods === 'malzeme' ? 'Malzemen tam' : 'Rafların dolu'}, fiyatların makul olsun.`, pct: dom / 30, detail: `Ay sonuna ${Math.max(1, 31 - dom)} gün · bu ay şu ana kadar ${monthProfit >= 0 ? '+' : '−'}${fmtTL(Math.abs(monthProfit))}` };
   if (!g.monthly.some((x) => x.profit > 0))
     return { title: 'Bir ayı kârla kapat', why: 'Kâr eden dükkan büyüyebilir. Pahalıysan müşteri kaçar, ucuzsan kâr kalmaz. Danışmanın önerilerine göz at.', detail: `Bu ay şu ana kadar ${monthProfit >= 0 ? '+' : '−'}${fmtTL(Math.abs(monthProfit))}`, btn: { label: 'Fiyatlara bak', shopId: sh.id, tab: 'urunler' } };
   const maxTier = Math.max(...g.shops.map((x) => x.tier));
@@ -234,7 +235,7 @@ export default function Dashboard() {
             {tips.map((t, i) => (
               <div key={i} className={`tip-card ${t.tone}`}>
                 <span>{t.text}</span>
-                <Btn small onClick={() => (t.decision && advise(t.decision, t.shopId)) || (t.shopId ? openShop(t.shopId, t.shopTab) : go(t.tab))}>
+                <Btn small onClick={() => (t.decision && advise(t.decision, t.shopId)) || (t.shopId ? openShop(t.shopId, t.shopTab, !!t.shopTab && t.shopTab !== 'ozet') : go(t.tab))}>
                   {t.btn}
                 </Btn>
               </div>

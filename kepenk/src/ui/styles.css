@@ -1136,3 +1136,10 @@ body { background: var(--bg); }
   .side { background: #13171d; border-top: 1px solid var(--line2); backdrop-filter: none; }
   .mspeed { background: #1a1f28; border-color: var(--line2); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); backdrop-filter: none; }
 }
+
+/* eksik evrak satırı: solda turuncu çizgi; danışmandan gelinince kısa bir vurgu */
+.t tr.row-missing td:first-child { box-shadow: inset 3px 0 0 var(--bad); }
+.t.stack tr.row-missing { box-shadow: inset 3px 0 0 var(--bad); }
+.t.stack tr.row-missing td:first-child { box-shadow: none; }
+tr[data-focus] { animation: focus-flash 1.6s ease-out 0.4s 1; }
+@keyframes focus-flash { 0% { background: rgba(242, 171, 124, 0.22); } 100% { background: transparent; } }

@@ -1,6 +1,7 @@
 // Tezgah başı müşteri etkileşimleri: işin başında sık, büyüdükçe seyrek
 import { getNb } from '../data/cities';
 import { getLine, isServiceLine } from '../data/lines';
+import { lt } from './lineText';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { categoryAvailable, needsDept, ownerPresent, rivalsOf, segments, SEGMENT_NAMES, type Segment } from './demand';
 import type { EventDef } from './events';
@@ -18,6 +19,7 @@ export function counterFactor(s: GameState, sh?: Shop) {
   return Math.max(0, 1.6 - 0.4 * s.shops.length - years * 0.22 - sh.tier * 0.25) * 0.35;
 }
 const cc = (base: number) => (s: GameState, sh?: Shop) => base * counterFactor(s, sh);
+const KID_SHOPS = new Set(['bakkal', 'manav', 'firin', 'kuruyemis', 'kirtasiye', 'waffle', 'baklava', 'cigkofte', 'doner', 'pide', 'petshop', 'cicekci', 'telefon']);
 const W = () => pick(['Teyze', 'Amca', 'Genç bir kız', 'Takım elbiseli bir adam', 'Bir anne', 'Emekli bir öğretmen', 'Üniversiteli bir çocuk']);
 
 export const COUNTER_EVENTS: EventDef[] = [
@@ -25,13 +27,14 @@ export const COUNTER_EVENTS: EventDef[] = [
     id: 't_pazarlik',
     scope: 'shop',
     cooldown: 12,
-    chance: cc(0.012),
+    // emlakta her gün gelen müşteri olmaz: komisyon itirazı t_ucuz_karsi'de
+    chance: (s, sh) => (sh && sh.lineId !== 'emlak' ? 0.012 * counterFactor(s, sh) : 0),
     prepare: () => ({ who: pick(['Teyze', 'Amca', 'Bir ev hanımı']) }),
     build: (s, c, sh) => ({
       title: 'Tezgahta pazarlık',
       icon: '🧓',
-      text: `${c.who} poşetini tezgaha koydu: "Evladım bu ne fiyat böyle? Pazarda yarısı! Biraz in de alayım, her gün geliyorum buraya."`,
-      choices: [C('🤝 “Senin hatırın var” de, %10 indir', 'Müdavim kazanırsın.', 'good'), C('🍵 Fiyat aynı ama çay ikram et', 'Gönül alırsın.', 'neutral'), C('🙅 “Fiyatlar etikette teyze”', getNb(sh!.nbId).pp <= 2 ? 'Bu mahallede pek hoş karşılanmaz.' : 'Net ve kurumsal.', 'neutral')],
+      text: `${c.who} ${lt(sh!.lineId).haggle}: "Evladım bu ne fiyat böyle? ${lt(sh!.lineId).svc || lt(sh!.lineId).food ? 'Geçen ay daha ucuzdu!' : 'Pazarda yarısı!'} Biraz in de ${lt(sh!.lineId).svc ? 'yaptırayım' : 'alayım'}, her gün geliyorum buraya."`,
+      choices: [C('🤝 “Senin hatırın var” de, %10 indir', 'Müdavim kazanırsın.', 'good'), C('🍵 Fiyat aynı ama çay ikram et', 'Gönül alırsın.', 'neutral'), C(lt(sh!.lineId).svc ? '🙅 “Fiyatlar listede yazıyor”' : lt(sh!.lineId).food ? '🙅 “Fiyatlar menüde yazıyor”' : '🙅 “Fiyatlar etikette teyze”', getNb(sh!.nbId).pp <= 2 ? 'Bu mahallede pek hoş karşılanmaz.' : 'Net ve kurumsal.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {
@@ -43,9 +46,9 @@ export const COUNTER_EVENTS: EventDef[] = [
         spend(s, P(s, 15), 'other');
         if (chance(0.6)) {
           rep(sh!, 1);
-          return ['Çayını yudumlarken “neyse, sen iyi çocuksun” deyip aldı.', 'good'];
+          return [`Çayını yudumlarken “neyse, sen iyi çocuksun” deyip ${lt(sh!.lineId).svc ? 'işini yaptırdı' : 'aldı'}.`, 'good'];
         }
-        return ['Çayı içti, mal almadan gitti. Olsun, bir dahakine.', 'neutral'];
+        return [`Çayı içti, ${lt(sh!.lineId).leftNo}. Olsun, bir dahakine.`, 'neutral'];
       }
       if (getNb(sh!.nbId).pp <= 2) rep(sh!, -1);
       return ['Söylenerek ödedi.', 'neutral'];
@@ -55,7 +58,8 @@ export const COUNTER_EVENTS: EventDef[] = [
     id: 't_bozuk',
     scope: 'shop',
     cooldown: 20,
-    chance: cc(0.008),
+    // çocuk harçlığıyla ancak bakkala, fırına, kırtasiyeye… gelir; oto yıkamaya, emlakçıya gelmez
+    chance: (s, sh) => (sh && KID_SHOPS.has(sh.lineId) ? 0.008 * counterFactor(s, sh) : 0),
     build: () => ({
       title: 'Eksik bozuk para',
       icon: '🪙',
@@ -88,7 +92,7 @@ export const COUNTER_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: '“Sizde … var mı?”',
       icon: '🔎',
-      text: `${c.service ? `${c.who} sordu: "${c.cat} yapıyor musunuz? Hep başka yere gitmek zorunda kalıyorum."` : `${c.who} rafları dolaştı: "${c.cat} yok mu sizde? Hep başka yere gitmek zorunda kalıyorum."`} ${c.minTier > sh!.tier ? `(Bunun için dükkanın büyümeli: ${getLine(sh!.lineId).tiers[c.minTier].name})` : isServiceLine(sh!.lineId) ? '(Dükkan > Hizmetler bölümünden ekleyebilirsin.)' : '(Dükkan > Ürünler bölümünden bu reyonu açabilirsin.)'}`,
+      text: `${c.service ? `${c.who} sordu: "${c.cat} yapıyor musunuz? Hep başka yere gitmek zorunda kalıyorum."` : `${c.who} ${lt(sh!.lineId).look}: "${c.cat} yok mu sizde? Hep başka yere gitmek zorunda kalıyorum."`} ${c.minTier > sh!.tier ? `(Bunun için dükkanın büyümeli: ${getLine(sh!.lineId).tiers[c.minTier].name})` : isServiceLine(sh!.lineId) ? '(Dükkan > Hizmetler bölümünden ekleyebilirsin.)' : '(Dükkan > Ürünler bölümünden bu reyonu açabilirsin.)'}`,
       choices: [C('📝 “Not aldım, yakında getiririz”', 'Müşteriyi kaybetmezsin.', 'good'), C(rivalsOf(s, sh!).length ? '👉 “Karşıda var, oraya bakın”' : '🤷 “Bizde olmaz”', 'Dürüst ama müşteri gider.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
@@ -148,7 +152,7 @@ export const COUNTER_EVENTS: EventDef[] = [
         const nb = getNb(sh!.nbId);
         const seg = segments(nb);
         const top = (Object.keys(seg) as Segment[]).sort((a, b) => seg[b] - seg[a])[0];
-        return [`${c.who}: "Bu mahallenin çoğu ${SEGMENT_NAMES[top].toLowerCase()}, onlara göre mal koy evladım." Saatin nasıl geçtiğini anlamadın.`, 'good'];
+        return [`${c.who}: "Bu mahallenin çoğu ${SEGMENT_NAMES[top].toLowerCase()}, onlara göre ${lt(sh!.lineId).stockFor} evladım." Saatin nasıl geçtiğini anlamadın.`, 'good'];
       }
       return ['Kırılmadı ama yarın yine gelecek.', 'neutral'];
     },
@@ -157,12 +161,12 @@ export const COUNTER_EVENTS: EventDef[] = [
     id: 't_sonra_oderim',
     scope: 'shop',
     cooldown: 20,
-    chance: (s, sh) => (sh && getNb(sh.nbId).pp <= 3 ? 0.008 * counterFactor(s, sh) : 0),
+    chance: (s, sh) => (sh && sh.lineId !== 'emlak' && getNb(sh.nbId).pp <= 3 ? 0.008 * counterFactor(s, sh) : 0),
     prepare: (s) => ({ amount: P(s, randInt(2, 8) * 100), who: pick(['Üst kattaki Kemal Bey', 'Taksici Yılmaz', 'Mahalleden tanıdık bir yüz']) }),
-    build: (s, c) => ({
+    build: (s, c, sh) => ({
       title: '“Cüzdanı evde unuttum”',
       icon: '👛',
-      text: `${c.who} alışverişini yaptı, kasada cebini yokladı: "Eyvah, cüzdan evde! ${fmtTL(c.amount)} yarın getiririm, olur mu?"`,
+      text: `${c.who} ${lt(sh!.lineId).did}, kasada cebini yokladı: "Eyvah, cüzdan evde! ${fmtTL(c.amount)} yarın getiririm, olur mu?"`,
       choices: [C('📒 “Olur, deftere yazdım”', 'Güven ilişkisi.', 'good'), C('🙅 “Kusura bakma, kart da olur”', '', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
@@ -182,12 +186,13 @@ export const COUNTER_EVENTS: EventDef[] = [
     id: 't_turist',
     scope: 'shop',
     cooldown: 20,
-    chance: (s, sh) => (sh && (getNb(sh.nbId).tourism ?? 0) > 0 ? 0.012 * counterFactor(s, sh) : 0),
-    build: () => ({
+    // turist hediyelik ya da yemek alır: hizmet işlerine (oto yıkama, terzi…) uğramaz
+    chance: (s, sh) => (sh && !isServiceLine(sh.lineId) && (getNb(sh.nbId).tourism ?? 0) > 0 ? 0.012 * counterFactor(s, sh) : 0),
+    build: (s, c, sh) => ({
       title: 'Yabancı turist',
       icon: '🧳',
-      text: 'Elinde haritayla bir turist çift: "Excuse me… Hagia… müze… where?" Bir yandan da vitrindeki ürünlere bakıyorlar.',
-      choices: [C('🗺️ Elinle kolunla tarif et, bir şey ikram et', 'Belki alışveriş de yaparlar.', 'good'), C('📱 Çeviri uygulamasıyla ürünleri anlat', 'Satış şansı.', 'neutral')],
+      text: `Elinde haritayla bir turist çift: "Excuse me… Hagia… müze… where?" Bir yandan da ${lt(sh!.lineId).food ? 'menüye göz atıyorlar' : 'vitrindeki ürünlere bakıyorlar'}.`,
+      choices: [C('🗺️ Elinle kolunla tarif et, bir şey ikram et', lt(sh!.lineId).food ? 'Belki yemek de yerler.' : 'Belki alışveriş de yaparlar.', 'good'), C(lt(sh!.lineId).food ? '📱 Çeviri uygulamasıyla menüyü anlat' : '📱 Çeviri uygulamasıyla ürünleri anlat', 'Satış şansı.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {
@@ -198,7 +203,7 @@ export const COUNTER_EVENTS: EventDef[] = [
       const sale = P(s, randInt(5, 20) * 100);
       s.cash += sale;
       s.month.revenue += sale;
-      return [`Hediyelik aldılar: ${fmtTL(sale)}.`, 'good'];
+      return [lt(sh!.lineId).food ? `Oturup yediler, hesap ${fmtTL(sale)} tuttu.` : `Hediyelik aldılar: ${fmtTL(sale)}.`, 'good'];
     },
   },
   {
@@ -231,7 +236,7 @@ export const COUNTER_EVENTS: EventDef[] = [
     scope: 'shop',
     cooldown: 40,
     chance: cc(0.005),
-    build: () => ({
+    build: (s, c, sh) => ({
       title: 'Sırada kavga',
       icon: '😤',
       text: 'İki müşteri “sıra bendeydi” diye birbirine girdi. Sesler yükseliyor, diğer müşteriler kapıdan bakıyor.',
@@ -245,7 +250,7 @@ export const COUNTER_EVENTS: EventDef[] = [
       }
       if (i === 1) return ['Polis gelince ikisi de sus pus oldu.', 'neutral'];
       rep(sh!, -3);
-      return ['Bir raf devrildi, müşteriler kaçıştı.', 'bad'];
+      return [`${lt(sh!.lineId).fall}, müşteriler kaçıştı.`, 'bad'];
     },
   },
   {

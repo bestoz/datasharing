@@ -9,6 +9,7 @@ import type { EventDef } from './events';
 import { hoursPhysical } from './hours';
 import { ROLE_INFO, severance } from './staff';
 import { clamp, ek, fmtTL, P, spend } from './util';
+import { lt } from './lineText';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const SERVICE = ['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'];
@@ -105,22 +106,22 @@ export const ADVICE_EVENTS: EventDef[] = [
       else if (c.extra === 'bol') choices.push(C('Acil sipariş ver, stoğu hep bol tut', 'Otomatik sipariş bundan sonra daha çok alır', 'good'));
       choices.push(C('Bekle', c.next ? `Normal sipariş ${c.next} gün sonra gelir` : 'Biraz satış kaçar', 'neutral'));
       return {
-        title: 'Raf boşalıyor',
+        title: sh && lt(sh.lineId).goods === 'malzeme' ? 'Malzeme bitiyor' : 'Raf boşalıyor',
         icon: '📦',
-        text: `${ek(sh?.name ?? '', 'de')} ${c.names} rafı boşalmak üzere. Müşteri eli boş dönüyor.`,
+        text: sh && lt(sh.lineId).goods === 'malzeme' ? `${ek(sh.name, 'de')} ${c.names} için malzeme bitmek üzere. Müşteri eli boş dönüyor.` : `${ek(sh?.name ?? '', 'de')} ${c.names} rafı boşalmak üzere. Müşteri eli boş dönüyor.`,
         choices,
       };
     },
     resolve: (s, c, i, sh) => {
       if (!sh) return ['Dükkan artık yok.', 'neutral'];
       const last = c.extra ? 2 : 1;
-      if (i >= last) return declined(s, 'dn_stok', 10, sh), ['Beklemeye karar verdin. Raflar bir süre boş kaldı, birkaç müşteri eli boş döndü.', 'neutral'];
+      if (i >= last) return declined(s, 'dn_stok', 10, sh), [`Beklemeye karar verdin. ${lt(sh.lineId).goods === 'malzeme' ? 'Malzeme bir süre eksik kaldı' : 'Raflar bir süre boş kaldı'}, birkaç müşteri eli boş döndü.`, 'neutral'];
       if (i === 1) {
         if (c.extra === 'auto') sh.autoOrder = true;
         else sh.stockPolicy = Math.min(2, sh.stockPolicy + 1) as 0 | 1 | 2;
       }
       const r = quiet(s, () => expressOrder(s, sh.id));
-      return res(r, `Acil sipariş verildi (${fmtTL(c.cost as number)}), yarın sabah raflar dolu.${i === 1 ? ' Bundan sonra stok daha bol tutulacak.' : ''}`);
+      return res(r, `Acil sipariş verildi (${fmtTL(c.cost as number)}), yarın sabah ${lt(sh.lineId).goods === 'malzeme' ? 'dolaplar' : 'raflar'} dolu.${i === 1 ? ' Bundan sonra stok daha bol tutulacak.' : ''}`);
     },
   },
   // ---------- arıza ----------
@@ -265,16 +266,16 @@ export const ADVICE_EVENTS: EventDef[] = [
     cooldown: 30,
     prepare: (_s, sh) => (sh && sh.expiredRisk > 25 && sh.sktPolicy !== 0 ? {} : null),
     build: (_s, _c, sh) => ({
-      title: 'Rafta tarihi geçmiş ürün',
+      title: sh && lt(sh.lineId).food ? 'Dolapta tarihi geçmiş ürün' : 'Rafta tarihi geçmiş ürün',
       icon: '🗓️',
       text: `${ek(sh?.name ?? '', 'de')} tarihi geçmiş ürünler birikiyor. Denetim gelirse ceza yersin.`,
       choices: [C('SKT kontrolünü sıkılaştır', 'Biraz daha fire, ceza riski yok', 'good'), C('Böyle kalsın', 'Denetimde ceza riski', 'bad')],
     }),
     resolve: (s, _c, i, sh) => {
       if (!sh) return ['Dükkan artık yok.', 'neutral'];
-      if (i === 1) return declined(s, 'dn_skt', 30, sh), ['Raflara dokunmadın. Umarım denetim bu ara uğramaz.', 'neutral'];
+      if (i === 1) return declined(s, 'dn_skt', 30, sh), [lt(sh.lineId).food ? 'Dolaplara dokunmadın. Umarım denetim bu ara uğramaz.' : 'Raflara dokunmadın. Umarım denetim bu ara uğramaz.', 'neutral'];
       sh.sktPolicy = 0;
-      return ['Her sabah raflar tek tek kontrol ediliyor. Tarihi yaklaşan ürün kenara ayrılıyor.', 'good'];
+      return [`Her sabah ${lt(sh.lineId).food ? 'dolaplar' : 'raflar'} tek tek kontrol ediliyor. Tarihi yaklaşan ürün kenara ayrılıyor.`, 'good'];
     },
   },
   // ---------- morali bozuk çalışan ----------

@@ -1,6 +1,7 @@
 // Mahalle karakterlerinin olayları: muhtar, emekli öğretmen, dedikoducu teyze, delikanlı, kapıcı
 import type { EventChoiceView, Shop } from '../types';
 import { isServiceLine } from '../data/lines';
+import { GROCERY, lt } from './lineText';
 import type { EventDef } from './events';
 import { castMember, castRel } from './cast';
 import { makeStaff } from './staff';
@@ -71,13 +72,19 @@ export const CAST_EVENTS: EventDef[] = [
     id: 'kr_ogretmen',
     scope: 'shop',
     cooldown: 160,
-    chance: (s, sh) => (sh && s.day >= 30 && castMember(s, sh.nbId, 'ogretmen') ? 0.0022 : 0),
-    prepare: (s, sh) => ({ name: castMember(s, sh!.nbId, 'ogretmen')!.name }),
+    // kitap köşesi: çocuklu ailelerin geldiği dükkanlar, beklemeli hizmet işleri ve kıraathane
+    chance: (s, sh) => (sh && s.day >= 30 && (lt(sh.lineId).family || lt(sh.lineId).waiting || sh.lineId === 'kahve') && castMember(s, sh.nbId, 'ogretmen') ? 0.0022 : 0),
+    prepare: (s, sh) => ({ name: castMember(s, sh!.nbId, 'ogretmen')!.name, kind: lt(sh!.lineId).family ? 'aile' : sh!.lineId === 'kahve' ? 'kiraat' : 'bekleme' }),
     build: (s, c) => ({
       title: `${c.name} uğradı`,
       icon: '📚',
-      text: `${c.name} her sabahki gibi uğradı. Bu sefer bir fikri var: "Okuldan dönen çocuklar kapının önünde vakit geçiriyor. Bir köşeye küçük bir kitap rafı koysak, çocuklar okusa, veliler de alışverişe gelse?"`,
-      choices: [C(`Kitap rafı kur (${fmtTL(P(s, 2500))})`, 'Aileler sever.', 'good'), C('Fikir güzel ama yerim yok', '', 'neutral')],
+      text:
+        c.kind === 'aile'
+          ? `${c.name} her sabahki gibi uğradı. Bu sefer bir fikri var: "Okuldan dönen çocuklar kapının önünde vakit geçiriyor. Bir köşeye küçük bir kitap rafı koysak, çocuklar okusa, veliler de gelip gitse?"`
+          : c.kind === 'kiraat'
+            ? `${c.name} her sabahki gibi çayını içti. Bu sefer bir fikri var: "Kıraathane dediğin okuma evidir evladım. Bir köşeye kitap ve gazete rafı koysak, emekliler de gençler de daha çok oturur."`
+            : `${c.name} sırasını beklerken bir fikir attı ortaya: "Müşterilerin beklerken hep telefona bakıyor. Bir köşeye küçük bir kitaplık, birkaç gazete koysan, bekleme bile keyifli olur."`,
+      choices: [C(`${c.kind === 'aile' ? 'Kitap rafı kur' : 'Kitap köşesi kur'} (${fmtTL(P(s, 2500))})`, c.kind === 'aile' ? 'Aileler sever.' : 'Bekleyenler sever.', 'good'), C('Fikir güzel ama yerim yok', '', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
       const m = castMember(s, sh!.nbId, 'ogretmen');
@@ -89,7 +96,7 @@ export const CAST_EVENTS: EventDef[] = [
       castRel(m, 15);
       rep(sh!, 3);
       aw(sh!, 4);
-      return [`Rafın ilk kitaplarını ${c.name} getirdi. Okul çıkışı çocuklar kitap okuyor, anneleri alışveriş yapıyor.`, 'good'];
+      return [c.kind === 'aile' ? `Rafın ilk kitaplarını ${c.name} getirdi. Okul çıkışı çocuklar kitap okuyor, anneleri de uğruyor.` : `İlk kitapları ${c.name} getirdi. Bekleyenler sayfaları çeviriyor, kimi kitabı bitirmek için bir daha geliyor.`, 'good'];
     },
   },
   {
@@ -101,10 +108,10 @@ export const CAST_EVENTS: EventDef[] = [
       const m = castMember(s, sh!.nbId, 'teyze')!;
       return { name: m.name, rel: m.rel };
     },
-    build: (s, c) => ({
+    build: (s, c, sh) => ({
       title: `${c.name} geldi`,
       icon: '☕',
-      text: `${c.name} alışverişini yaptı ama gitmeye niyeti yok. Tezgaha yaslandı: "Kuzum, şu karşı apartmandaki yeni gelinleri duydun mu? Anlatayım mı?" Arkada müşteri bekliyor.`,
+      text: `${c.name} ${lt(sh!.lineId).visit} ama gitmeye niyeti yok. ${lt(sh!.lineId).lean}: "Kuzum, şu karşı apartmandaki yeni gelinleri duydun mu? Anlatayım mı?" Arkada müşteri bekliyor.`,
       choices: [C('Bir çay koy, dinle', 'Teyze mutlu olur.', 'good'), C('Gülümse, kibarca başka müşteriye geç', '', 'neutral'), C('"Teyzeciğim, dedikodu sevmem" de', 'Kırılabilir.', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
@@ -113,7 +120,7 @@ export const CAST_EVENTS: EventDef[] = [
         castRel(m, 10);
         if ((m?.rel ?? 50) >= 65) {
           aw(sh!, 4);
-          return [`${c.name} mahallenin bütün haberlerini anlattı. Giderken de herkese "o çok iyi çocuk, alışverişinizi oradan yapın" diyecek.`, 'good'];
+          return [`${c.name} mahallenin bütün haberlerini anlattı. Giderken de herkese "o çok iyi çocuk, ${lt(sh!.lineId).recommend}" diyecek.`, 'good'];
         }
         return [`${c.name} yarım saat konuştu. Bir müşteri beklemekten sıkılıp çıktı ama teyze seni çok sevdi.`, 'neutral'];
       }
@@ -181,12 +188,12 @@ export const CAST_EVENTS: EventDef[] = [
     id: 'kr_kapici',
     scope: 'shop',
     cooldown: 120,
-    chance: (s, sh) => (sh && s.day >= 30 && !isServiceLine(sh.lineId) && castMember(s, sh.nbId, 'kapici') ? 0.0022 : 0),
+    chance: (s, sh) => (sh && s.day >= 30 && GROCERY.has(sh.lineId) && castMember(s, sh.nbId, 'kapici') ? 0.0022 : 0),
     prepare: (s, sh) => ({ name: castMember(s, sh!.nbId, 'kapici')!.name, value: Math.round(P(s, randInt(4, 10) * 1000) * (1 + sh!.tier * 0.4)) }),
-    build: (s, c) => ({
+    build: (s, c, sh) => ({
       title: `${c.name} ile anlaşma`,
       icon: '🏢',
-      text: `Apartman görevlisi ${c.name} uğradı: "Kırk dairenin alışverişini ben yapıyorum. Hepsini senden alayım, bana da küçük bir hak ver, olur mu? Haftada ${fmtTL(c.value)} iş."`,
+      text: `Apartman görevlisi ${c.name} uğradı: "Kırk dairenin ${sh!.lineId === 'firin' ? 'ekmeğini ben alıyorum' : 'alışverişini ben yapıyorum'}. Hepsini senden alayım, bana da küçük bir hak ver, olur mu? Haftada ${fmtTL(c.value)} iş."`,
       choices: [C('Anlaşalım, %5 onun', 'Düzenli satış.', 'good'), C('Komisyon vermem ama siparişleri kapıya getiririm', 'Ek iş yükü.', 'neutral'), C('Gerek yok', '', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {

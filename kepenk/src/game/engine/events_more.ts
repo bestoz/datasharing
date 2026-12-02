@@ -6,10 +6,29 @@ import type { EventDef } from './events';
 import { shopHours, staffing } from './hours';
 import { hasTrait } from './traits';
 import { castMember } from './cast';
+import { GROCERY, lt } from './lineText';
 import { makeStaff, refreshWalkIns } from './staff';
 import { addLog, chance, clamp, earn, fmtTL, P, pick, randInt, spend, uid, ek } from './util';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
+/** Hastane refakatçisinin bu dükkandan isteyeceği şey (olmayan iş kolunda olay çıkmaz) */
+const HOSPITAL_NEED: Record<string, string> = {
+  bakkal: 'Biraz yiyecek alacağım',
+  manav: 'Annem için biraz meyve alacağım',
+  firin: 'Biraz ekmek, poğaça alacağım',
+  kuruyemis: 'Gece için biraz kuruyemiş alacağım',
+  cigkofte: 'Bir dürüm alacağım',
+  doner: 'Bir dürüm alacağım',
+  lokanta: 'Bir kap çorba alacağım',
+  pide: 'Bir pide alacağım',
+  kahve: 'Bir termos çay alacağım',
+  waffle: 'Bir şeyler alacağım, akşamdan beri ağzıma lokma koymadım',
+  baklava: 'Hemşirelere bir kutu tatlı alacağım',
+  telefon: 'Bir şarj aleti alacağım, telefonum kapanmak üzere',
+  kirtasiye: 'Annem için bulmaca dergisi ve kalem alacağım',
+  cicekci: 'Anneme bir demet çiçek alacağım',
+  butik: 'Annem için bir pijama takımı alacağım',
+};
 const OK: EventChoiceView[] = [C('Tamam')];
 const rep = (sh: Shop, d: number) => (sh.reputation = clamp(sh.reputation + d, 0, 100));
 const aw = (sh: Shop, d: number) => (sh.awareness = clamp(sh.awareness + d, 0, 100));
@@ -175,7 +194,7 @@ export const MORE_EVENTS: EventDef[] = [
       title: 'Pazarcı kapının önünde',
       icon: '🧺',
       text: `Salı pazarı kurulurken bir pazarcı tezgahını tam ${ek(sh!.name, 'in')} önüne açmak istiyor. "Abla/abi, bir haftalık ${fmtTL(P(s, 1500))} veririm, yerini kapatmam, söz."`,
-      choices: [C(`Kabul et (+${fmtTL(P(s, 1500))})`, 'Kapının önü kalabalıklaşır.', 'neutral'), C('Vitrinimin önü kapanmasın', '', 'neutral')],
+      choices: [C(`Kabul et (+${fmtTL(P(s, 1500))})`, 'Kapının önü kalabalıklaşır.', 'neutral'), C(lt(sh!.lineId).svc ? 'Kapımın önü kapanmasın' : 'Vitrinimin önü kapanmasın', '', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 1) return ['Pazarcı söylenerek tezgahını iki metre öteye kurdu.', 'neutral'];
@@ -185,7 +204,7 @@ export const MORE_EVENTS: EventDef[] = [
         return ['Pazar kalabalığı tezgahın yanından senin dükkana da taştı. İyi bir gündü.', 'good'];
       }
       rep(sh!, -2);
-      return ['Tezgah vitrinini kapattı, bazı müşteriler kapını göremedi. Bir dahakine daha dikkatli olursun.', 'bad'];
+      return [`Tezgah dükkanın ${lt(sh!.lineId).windowAcc} kapattı, bazı müşteriler kapını göremedi. Bir dahakine daha dikkatli olursun.`, 'bad'];
     },
   },
   {
@@ -230,7 +249,8 @@ export const MORE_EVENTS: EventDef[] = [
     id: 'tr_sanayi_toplu',
     scope: 'shop',
     cooldown: 120,
-    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'sanayi') && !d.weekend ? 0.003 : 0),
+    // sanayi ustaları toplu yemek, erzak ya da hırdavat alır
+    chance: (s, sh, d) => (sh && (lt(sh.lineId).food || GROCERY.has(sh.lineId) || sh.lineId === 'nalbur') && hasTrait(s, sh.nbId, 'sanayi') && !d.weekend ? 0.003 : 0),
     prepare: (s, sh) => ({ value: Math.round(P(s, randInt(8, 25) * 1000) * (1 + sh!.tier * 0.5)) }),
     build: (s, c) => ({
       title: 'Sanayiden toplu sipariş',
@@ -256,7 +276,8 @@ export const MORE_EVENTS: EventDef[] = [
     id: 'tr_derbi',
     scope: 'shop',
     cooldown: 120,
-    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'stadyum') && (d.weekday === 0 || d.weekday === 6) ? 0.006 : 0),
+    // derbi kalabalığı yiyecek içecek, çerez, forma alır: berbere, oto yıkamaya gelmez
+    chance: (s, sh, d) => (sh && !lt(sh.lineId).svc && hasTrait(s, sh.nbId, 'stadyum') && (d.weekday === 0 || d.weekday === 6) ? 0.006 : 0),
     build: (s) => ({
       title: 'Derbi günü',
       icon: '⚽',
@@ -279,11 +300,12 @@ export const MORE_EVENTS: EventDef[] = [
     id: 'tr_hastane_gece',
     scope: 'shop',
     cooldown: 160,
-    chance: (s, sh) => (sh && hasTrait(s, sh.nbId, 'hastane') ? 0.0018 : 0),
-    build: (s) => ({
+    // refakatçinin gece ihtiyacı: yiyecek, şarj aleti, bir demet çiçek…
+    chance: (s, sh) => (sh && HOSPITAL_NEED[sh.lineId] !== undefined && hasTrait(s, sh.nbId, 'hastane') ? 0.0018 : 0),
+    build: (s, c, sh) => ({
       title: 'Hastane yakınının ricası',
       icon: '🏥',
-      text: `Yorgun bir kadın geldi. Annesi karşıdaki hastanede yatıyormuş, gece refakatçi kalacakmış. "Biraz yiyecek alacağım ama kartım çekmiyor, yarın getirsem olur mu?"`,
+      text: `Yorgun bir kadın geldi. Annesi karşıdaki hastanede yatıyormuş, gece refakatçi kalacakmış. "${HOSPITAL_NEED[sh!.lineId] ?? 'Biraz yiyecek alacağım'} ama kartım çekmiyor, yarın getirsem olur mu?"`,
       choices: [C('Al, parası önemli değil', '', 'good'), C('Yarın getir, deftere yazayım', '', 'neutral'), C('Kusura bakma, olmaz', '', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
@@ -295,7 +317,7 @@ export const MORE_EVENTS: EventDef[] = [
       if (i === 1 && chance(0.85)) return ['Ertesi sabah borcunu ödedi, annesinin iyileştiğini söyledi.', 'good'];
       rep(sh!, 3);
       aw(sh!, 2);
-      return ['Kadın ağlayarak teşekkür etti. Hastanede herkese senden bahsetmiş, refakatçiler artık senden alışveriş yapıyor.', 'good'];
+      return [`Kadın ağlayarak teşekkür etti. Hastanede herkese senden bahsetmiş, refakatçiler artık ${lt(sh!.lineId).regulars}.`, 'good'];
     },
   },
   {
@@ -325,16 +347,16 @@ export const MORE_EVENTS: EventDef[] = [
     scope: 'shop',
     cooldown: 120,
     chance: (s, sh) => (sh && hasTrait(s, sh.nbId, 'insaat') ? 0.0025 : 0),
-    build: (s) => ({
+    build: (s, c, sh) => ({
       title: 'Şantiye tozu',
       icon: '🏗️',
-      text: `Karşıdaki şantiyede beton dökülüyor. Toz bulutu vitrinini kapladı, müşteriler gözlerini kısarak geçiyor.`,
-      choices: [C(`Vitrini her gün sildir (${fmtTL(P(s, 2000))})`, '', 'neutral'), C('Belediyeye şikayet et', 'Zaman alır.', 'neutral'), C('İşçilere çay götür, sulama yapsınlar', 'Komşuluk.', 'good')],
+      text: sh!.lineId === 'oto' ? `Karşıdaki şantiyede beton dökülüyor. Yıkayıp teslim ettiğin arabalar beş dakikada toz içinde kalıyor, müşteriler söyleniyor.` : `Karşıdaki şantiyede beton dökülüyor. Toz bulutu dükkanın ${lt(sh!.lineId).windowAcc} kapladı, müşteriler gözlerini kısarak geçiyor.`,
+      choices: [C(`${sh!.lineId === 'oto' ? 'Arabaları kapalı alanda teslim et, camları her gün sildir' : lt(sh!.lineId).windowClean} (${fmtTL(P(s, 2000))})`, '', 'neutral'), C('Belediyeye şikayet et', 'Zaman alır.', 'neutral'), C('İşçilere çay götür, sulama yapsınlar', 'Komşuluk.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {
         spend(s, P(s, 2000), 'repairs');
-        return ['Vitrin pırıl pırıl. Toz bitmez ama dükkan bakımlı görünüyor.', 'neutral'];
+        return [`${lt(sh!.lineId).windowDone} Toz bitmez ama dükkan bakımlı görünüyor.`, 'neutral'];
       }
       if (i === 1) {
         if (chance(0.5)) return ['Belediye zabıtası geldi, şantiyeye sulama şartı koydu. Toz azaldı.', 'good'];
@@ -344,7 +366,7 @@ export const MORE_EVENTS: EventDef[] = [
       spend(s, P(s, 400), 'other');
       if (chance(0.75)) {
         aw(sh!, 2);
-        return ['Ustabaşı çaydan sonra her öğlen yolu sulattı. İşçiler de öğle yemeğini artık senden alıyor.', 'good'];
+        return [`Ustabaşı çaydan sonra her öğlen yolu sulattı. ${lt(sh!.lineId).workers}`, 'good'];
       }
       return ['Çayı içtiler, teşekkür ettiler ama toz devam etti.', 'neutral'];
     },
@@ -353,29 +375,30 @@ export const MORE_EVENTS: EventDef[] = [
     id: 'siftah',
     scope: 'shop',
     cooldown: 9999,
+    prepare: (s, sh) => ({ who: sh!.lineId === 'oto' || sh!.lineId === 'emlak' ? 'Amca' : 'Teyze' }),
     build: (s, c, sh) => ({
       title: 'Siftah!',
       icon: '🪙',
-      text: `${ek(sh!.name, 'in')} ilk sabahı. Kapıda seni bekleyen yaşlı bir teyze alışverişini yaptı, parayı uzatırken gülümsedi: "Siftah benden olsun evladım. Allah bereket versin, hayırlı işler."`,
+      text: `${ek(sh!.name, 'in')} ilk sabahı. Kapıda seni bekleyen yaşlı bir ${c.who.toLocaleLowerCase('tr-TR')} ${lt(sh!.lineId).did}, parayı uzatırken gülümsedi: "Siftah benden olsun evladım. Allah bereket versin, hayırlı işler."`,
       choices: [
         C('Parayı alnına sür, "bereketli olsun" de', 'Eski esnaf geleneği.', 'good'),
-        C('Teşekkür et, poşetlerini kapıya kadar taşı', 'Güler yüz unutulmaz.', 'good'),
-        C('İlk müşteriye hediye olarak bir şey ekle', 'Küçük bir ikram.', 'good'),
+        C(lt(sh!.lineId).carry, 'Güler yüz unutulmaz.', 'good'),
+        C(lt(sh!.lineId).svc ? 'İlk müşteriye bir ikram yap' : 'İlk müşteriye hediye olarak bir şey ekle', 'Küçük bir ikram.', 'good'),
       ],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {
         rep(sh!, 2);
         relAll(sh!, 2);
-        return ['Teyze kahkahayı bastı: "Eski usul esnafsın sen!" Komşu esnaf da gülümseyerek el salladı. Bereketli bir başlangıç.', 'good'];
+        return [`${c.who} kahkahayı bastı: "Eski usul esnafsın sen!" Komşu esnaf da gülümseyerek el salladı. Bereketli bir başlangıç.`, 'good'];
       }
       if (i === 1) {
         rep(sh!, 3);
-        return ['Teyze kapıda durup arkasından dua etti. Akşam gelini de alışverişe geldi.', 'good'];
+        return [`${c.who} kapıda durup arkasından dua etti. Akşam ${c.who === 'Amca' ? 'oğlu da' : 'gelini de'} ${lt(sh!.lineId).came} geldi.`, 'good'];
       }
       spend(s, P(s, 150), 'marketing');
       aw(sh!, 3);
-      return ['Teyze hediyeyi görünce çok sevindi, mahalledeki herkese anlatacağını söyledi.', 'good'];
+      return [`${c.who} ${lt(sh!.lineId).svc ? 'ikramı' : 'hediyeyi'} görünce çok sevindi, mahalledeki herkese anlatacağını söyledi.`, 'good'];
     },
   },
   // ---------- mesai ve personel ----------
@@ -565,14 +588,14 @@ export const MORE_EVENTS: EventDef[] = [
           return ['Su içince biraz kendine geldi, özür diledi ve çıktı. Müşteriler sakin tavrını beğendi.', 'good'];
         }
         spend(s, P(s, 1200), 'repairs');
-        return ['Konuşmaya çalışırken rafa çarptı, birkaç şişe kırıldı. Sonunda gitti ama zararı sana kaldı.', 'bad'];
+        return [`Konuşmaya çalışırken ${lt(sh!.lineId).bump}. Sonunda gitti ama zararı sana kaldı.`, 'bad'];
       }
       if (i === 1) {
         return ['Bekçi beş dakikada geldi, adamı kibarca evine yolladı. "Gece açık kalan esnafa hep göz kulak oluruz" dedi.', 'neutral'];
       }
       if (chance(0.5)) return ['Adam bir süre oyalandı, sonra kendi kendine çıkıp gitti.', 'neutral'];
       rep(sh!, -3);
-      return ['Adam bir müşteriye laf attı, ortalık karıştı. İki müşteri alışverişi bırakıp çıktı.', 'bad'];
+      return [`Adam bir müşteriye laf attı, ortalık karıştı. İki müşteri ${lt(sh!.lineId).abandon} çıktı.`, 'bad'];
     },
   },
   {
@@ -947,7 +970,7 @@ export const MORE_EVENTS: EventDef[] = [
       spend(s, P(s, 600), 'other');
       rep(sh!, 2);
       aw(sh!, 2);
-      return ['Gelen geçen su içip dua etti. Birkaçı serinlemek için içeri girip alışveriş de yaptı.', 'good'];
+      return [`Gelen geçen su içip dua etti. ${lt(sh!.lineId).svc ? 'Birkaçı serinlemek için içeri girdi, sonra müşterin oldu.' : lt(sh!.lineId).food ? 'Birkaçı serinlemek için içeri girip bir şeyler de yedi içti.' : 'Birkaçı serinlemek için içeri girip alışveriş de yaptı.'}`, 'good'];
     },
   },
   {
@@ -959,7 +982,7 @@ export const MORE_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Cebe atılan çikolata',
       icon: '🍫',
-      text: `On yaşlarında bir çocuk raftan bir çikolata alıp cebine attı ve kapıya yöneldi. Göz göze geldiniz.`,
+      text: `On yaşlarında bir çocuk ${lt(sh!.lineId).food ? 'tezgahtaki kavanozdan' : 'raftan'} bir çikolata alıp cebine attı ve kapıya yöneldi. Göz göze geldiniz.`,
       choices: [
         C('Yanına çağır, sakince konuş', '', 'good'),
         C('Ailesini bul, anlat', '', 'neutral'),

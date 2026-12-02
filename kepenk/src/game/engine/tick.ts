@@ -44,6 +44,7 @@ import { addCompetitor } from './init';
 import { monthlyPartners } from './company';
 import { expectedWage, refreshWalkIns, staffCost, makeExec, execAvailable, EXEC_INFO } from './staff';
 import { addLog, chance, clamp, dateOf, emptyMonth, fmtMonth, fmtTL, gauss, P, rand, randInt, randRange, spend, earn, uid, ek } from './util';
+import { lt } from './lineText';
 
 export function advanceDay(s: GameState) {
   if (s.ending) return;
@@ -369,7 +370,7 @@ export function autoOrder(s: GameState, shop: Shop) {
   const room = s.cash + limit * 0.6;
   if (room <= 0) {
     if (!s.flags[`noCash-${shop.id}`] || s.flags[`noCash-${shop.id}`] < s.day - 7) {
-      addLog(s, `⚠️ ${shop.name}: Nakit yok, tedarikçiye sipariş verilemedi! Raflar boşalıyor.`, 'bad', shop.id);
+      addLog(s, `⚠️ ${shop.name}: Nakit yok, tedarikçiye sipariş verilemedi! ${lt(shop.lineId).goods === 'malzeme' ? 'Malzeme azalıyor.' : 'Raflar boşalıyor.'}`, 'bad', shop.id);
       s.flags[`noCash-${shop.id}`] = s.day;
     }
     return;

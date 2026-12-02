@@ -1,6 +1,7 @@
 // Ek olay paketi: günlük esnaf hayatının beklenmedik anları
 import { getCity, getNb } from '../data/cities';
-import { getLine, isServiceLine } from '../data/lines';
+import { getLine, hasGoods, isServiceLine } from '../data/lines';
+import { lt } from './lineText';
 import { SUPPLIER_MAP, suppliersFor } from '../data/suppliers';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { addCompetitor } from './init';
@@ -52,7 +53,7 @@ export const EXTRA_EVENTS: EventDef[] = [
         if (o) o.arriveDay = s.day + 1 + randInt(1, 3);
         if (rel) rel.relation = clamp(rel.relation + relD, 0, 100);
         stress(s, 5);
-        return [msg + (isServiceLine(sh!.lineId) ? ' Malzeme birkaç gün gecikecek.' : ' Mal birkaç gün gecikecek. Raflar boşalabilir.'), 'bad'];
+        return [msg + (isServiceLine(sh!.lineId) ? ' Malzeme birkaç gün gecikecek.' : lt(sh!.lineId).food ? ' Malzeme birkaç gün gecikecek. Bazı ürünler bitebilir.' : ' Mal birkaç gün gecikecek. Raflar boşalabilir.'), 'bad'];
       };
       if (i === 0) {
         spend(s, P(s, 1500), 'other');
@@ -170,7 +171,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Bir kedi seni seçti',
       icon: '🐈',
-      text: `Bir sokak kedisi (${c.name} diyelim) bir haftadır ${ek(sh!.name, 'in')} vitrininde güneşleniyor. Müşteriler fotoğrafını çekiyor, çocuklar sevmek için uğruyor.`,
+      text: `Bir sokak kedisi (${c.name} diyelim) bir haftadır ${ek(sh!.name, 'in')} ${lt(sh!.lineId).windowIn} güneşleniyor. Müşteriler fotoğrafını çekiyor, geçen herkes sevmek için duruyor.`,
       choices: [C('🐾 Sahiplen, dükkanın maskotu olsun', foodLine(sh) ? 'Hijyen denetiminde sorun olabilir.' : 'Müşteriler bayılır!', 'good'), C(`🏥 Veterinere götür, kısırlaştır, bakımını üstlen (${fmtTL(P(s, 3000))})`, '', 'good'), C('🧹 Kibarca uzaklaştır', 'Mahallenin hayvanseverleri kızar.', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
@@ -421,7 +422,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Kapının önüne seyyar tezgah',
       icon: '🛒',
-      text: `Bir seyyar satıcı, ${ek(sh!.name, 'in')} tam önüne tezgah kurdu ve senin sattıklarını yarı fiyatına satıyor. Müşterilerin içeri girmeden alışverişini yapıyor.`,
+      text: `Bir seyyar satıcı, ${ek(sh!.name, 'in')} tam önüne tezgah kurdu ve senin sattıklarını yarı fiyatına satıyor. Müşterilerin bir kısmı içeri girmeden ondan alıyor.`,
       choices: [C('👮 Zabıtaya şikayet et', 'Kaldırılır ama mahallede “acımasız” denebilir.', 'neutral'), C('🍵 Çay ver, biraz öteye gitmesini rica et', '%50.', 'good'), C('🤷 Bırak, herkes ekmeğini kazansın', 'Bir süre müşteri kaybı.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
@@ -485,7 +486,7 @@ export const EXTRA_EVENTS: EventDef[] = [
       title: 'Komşun rakibin oluyor',
       icon: '😳',
       text: `${c.name} (${c.trade}) dükkanını kapatıp yerine… senin işinin aynısını açıyor! "İşlerin iyi gidiyordu, ben de denemek istedim komşu" diyor.`,
-      choices: [C('🤝 Hayırlı olsun de, rekabet güzeldir', 'İlişki korunur.', 'neutral'), C('🤝 Ortak alım öner: tedarikçide birlikte pazarlık', 'İkiniz de kazanırsınız.', 'good'), C('😠 Küs, selamı kes', 'Mahalle ikiye bölünür.', 'bad')],
+      choices: [C('🤝 Hayırlı olsun de, rekabet güzeldir', 'İlişki korunur.', 'neutral'), hasGoods(sh!.lineId) ? C('🤝 Ortak alım öner: tedarikçide birlikte pazarlık', 'İkiniz de kazanırsınız.', 'good') : C('🤝 Ortak ilan öner: reklamı birlikte verin', 'İkiniz de kazanırsınız.', 'good'), C('😠 Küs, selamı kes', 'Mahalle ikiye bölünür.', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
       const comp = addCompetitor(s, sh!.lineId, sh!.nbId);
@@ -493,6 +494,11 @@ export const EXTRA_EVENTS: EventDef[] = [
       comp.reputation = 60;
       sh!.neighbors = sh!.neighbors.filter((n) => n.id !== c.nId);
       if (i === 0) return ['Komşuluk devam ediyor. Rekabet de.', 'neutral'];
+      if (i === 1 && !hasGoods(sh!.lineId)) {
+        aw(sh!, 4);
+        comp.priceLevel = Math.max(comp.priceLevel, 1.02);
+        return ['Ortak ilanla ikiniz de daha çok göründünüz. Komisyon kırmamaya da söz verdiniz.', 'good'];
+      }
       if (i === 1) {
         const rel = s.suppliers[sh!.supplierId];
         if (rel) {
@@ -635,10 +641,10 @@ export const EXTRA_EVENTS: EventDef[] = [
   {
     id: 'toptanci_tuzak',
     scope: 'shop',
-    build: (s, c) => ({
+    build: (s, c, sh) => ({
       title: 'Yeni toptancının asıl yüzü',
       icon: '🪤',
-      text: `${c.name} indirim döneminden sonra listeyi %15 artırdı ve son sevkiyatta kalitesiz mal yolladı. "Piyasa böyle, kusura bakma."`,
+      text: `${c.name} indirim döneminden sonra listeyi %15 artırdı ve son sevkiyatta kalitesiz ${lt(sh!.lineId).goods} yolladı. "Piyasa böyle, kusura bakma."`,
       choices: [C('🔙 Eski toptancına dön, özür dile', 'Aranız düzelebilir.', 'neutral'), C('🤐 Devam et', 'Pahalı ve kalitesiz…', 'bad'), C('⚖️ Sözleşmeyi gösterip itiraz et', 'Yazılı anlaşma varsa…', 'risky')],
     }),
     resolve: (s, c, i, sh) => {
@@ -656,7 +662,7 @@ export const EXTRA_EVENTS: EventDef[] = [
           rel.discountUntil = s.day + 120;
         }
         sh!.expiredRisk = clamp(sh!.expiredRisk + 10, 0, 100);
-        return ['Maliyetlerin arttı, raflardaki mal kalitesi düştü.', 'bad'];
+        return [lt(sh!.lineId).goods === 'mal' ? 'Maliyetlerin arttı, raflardaki mal kalitesi düştü.' : 'Maliyetlerin arttı, malzeme kalitesi düştü.', 'bad'];
       }
       if (chance(0.45)) {
         if (rel) rel.discount = 0;
