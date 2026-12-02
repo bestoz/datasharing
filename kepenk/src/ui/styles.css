@@ -468,3 +468,37 @@ details.more > summary:hover { color: var(--text); }
   .date { flex: 1; min-width: 0; }
   .date-d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ---------- İlk ekran: kendini tanıt ---------- */
+.who { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.who-title { font-size: 30px; letter-spacing: -0.5px; text-align: center; margin-top: 6px; }
+.who-sub { text-align: center; color: var(--muted); margin: -10px 0 4px; font-size: 15px; }
+.who-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.who-card { position: relative; background: linear-gradient(180deg, #1f242c, #191c22); border: 2px solid var(--line2); border-radius: 18px; padding: 14px 14px 16px; cursor: pointer; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 10px; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.who-card:hover { transform: translateY(-2px); border-color: rgba(240, 169, 59, .45); }
+.who-card.on { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(240, 169, 59, .15), 0 14px 34px rgba(0, 0, 0, .35); background: linear-gradient(180deg, #2a2316, #1d1912); }
+.who-art { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; display: grid; place-items: end center; background: linear-gradient(180deg, #8fc8ea 0%, #cfe7f3 58%, #b8b2a7 58%, #b8b2a7 100%); }
+.who-awning { position: absolute; top: 0; left: 0; right: 0; height: 18%; background: repeating-linear-gradient(90deg, #c0392b 0 18px, #f5f0e6 18px 36px); box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.who-card.on .who-awning { background: repeating-linear-gradient(90deg, #e49a2c 0 18px, #f5f0e6 18px 36px); }
+.portrait { image-rendering: pixelated; width: 62%; height: auto; max-width: 150px; margin-bottom: -2px; filter: drop-shadow(0 4px 0 rgba(0,0,0,.18)); }
+.who-label { font-weight: 800; font-size: 17px; }
+.who-check { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line2); border-radius: 999px; padding: 3px 12px; }
+.who-card.on .who-check { color: #241604; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+.who-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.who-form input { font-size: 16px; padding: 11px 12px; border-radius: 10px; }
+.story-card { background: linear-gradient(180deg, #221d16, #1b1813); border: 1px solid rgba(240, 169, 59, .25); border-radius: 16px; padding: 16px 18px; }
+.story-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.story-kicker { color: var(--accent); font-weight: 700; font-size: 13px; }
+.story-card h3 { font-size: 19px; margin: 2px 0 6px; }
+.story-card p { margin: 0 0 12px; line-height: 1.6; color: #d9d2c6; }
+.story-money { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed rgba(240, 169, 59, .3); padding-top: 10px; }
+.story-money span { color: var(--muted); }
+.story-money b { font-size: 24px; color: var(--good); font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .who-title { font-size: 24px; }
+  .who-cards { gap: 10px; }
+  .who-card { padding: 10px 10px 12px; border-radius: 14px; }
+  .who-label { font-size: 15px; }
+  .who-form { grid-template-columns: 1fr; }
+  .story-money b { font-size: 20px; }
+}

@@ -8,6 +8,7 @@ import { fmtTL, randInt } from '../../game/engine/util';
 import { Btn, Panel } from '../components';
 import { CityPicker, LinePicker, NbPicker, ShopSetup } from '../shared/Pickers';
 import { ShopCanvas } from '../pixel/ShopCanvas';
+import { Portrait } from '../pixel/Portrait';
 import { createPreviewGame } from '../preview';
 
 const STEPS = ['Hikâyen', 'Şehir', 'İş kolu', 'Semt', 'Dükkan'];
@@ -18,7 +19,6 @@ export default function NewGame() {
   const [step, setStep] = useState(0);
   const [owner, setOwner] = useState('');
   const [gender, setGender] = useState<'kadin' | 'erkek'>('kadin');
-  const [difficulty, setDifficulty] = useState<'kolay' | 'normal' | 'zor'>('normal');
   const [company, setCompany] = useState('');
   const [back, setBack] = useState(BACKSTORIES[randInt(0, BACKSTORIES.length - 1)].id);
   const [cash, setCash] = useState(() => rollStartCash(back));
@@ -46,7 +46,7 @@ export default function NewGame() {
       setStep(step + 1);
       return;
     }
-    start({ ownerName: owner.trim(), gender, companyName: company.trim(), backstoryId: back, startCash: totalCash, startDebt: backstory.debt, cityId, nbId, lineId, shopName: name.trim(), decorStyle: decor, sign, signFont, signFg, signBg, difficulty });
+    start({ ownerName: owner.trim(), gender, companyName: company.trim(), backstoryId: back, startCash: totalCash, startDebt: backstory.debt, cityId, nbId, lineId, shopName: name.trim(), decorStyle: decor, sign, signFont, signFg, signBg });
   };
 
   return (
@@ -68,45 +68,34 @@ export default function NewGame() {
       </div>
 
       {step === 0 && (
-        <div className="grid g2">
-          <Panel title="Patron kim?">
-            <div className="col">
-              <div className="field">
-                <label>Adın</label>
-                <input value={owner} maxLength={24} onChange={(e) => setOwner(e.target.value)} placeholder="ör. Ayşe Yılmaz" />
-              </div>
-              <div className="field">
-                <label>İşletmeci</label>
-                <div className="pill-group">
-                  <button className={gender === 'kadin' ? 'on' : ''} onClick={() => setGender('kadin')}>
-                    👩 Kadın
-                  </button>
-                  <button className={gender === 'erkek' ? 'on' : ''} onClick={() => setGender('erkek')}>
-                    👨 Erkek
-                  </button>
+        <div className="who">
+          <h2 className="who-title">Kendini tanıt</h2>
+          <p className="who-sub">Bu hikâyenin patronu sensin. Kimsin, işinin adı ne olacak?</p>
+          <div className="who-cards">
+            {(['kadin', 'erkek'] as const).map((gd) => (
+              <button key={gd} className={`who-card ${gender === gd ? 'on' : ''}`} onClick={() => setGender(gd)} aria-pressed={gender === gd}>
+                <div className="who-art">
+                  <div className="who-awning" />
+                  <Portrait gender={gd} />
                 </div>
-              </div>
-              <div className="field">
-                <label>İşletmenin / şirketinin adı</label>
-                <input value={company} maxLength={30} onChange={(e) => setCompany(e.target.value)} placeholder="ör. Yılmaz Gıda, Bereket Ticaret…" />
-              </div>
-              <div className="field">
-                <label>Zorluk</label>
-                <div className="pill-group">
-                  {(['kolay', 'normal', 'zor'] as const).map((d) => (
-                    <button key={d} className={difficulty === d ? 'on' : ''} onClick={() => setDifficulty(d)}>
-                      {{ kolay: 'Kolay', normal: 'Normal', zor: 'Zor' }[d]}
-                    </button>
-                  ))}
-                </div>
-                <p className="help">{{ kolay: 'Daha çok başlangıç parası, daha çok müşteri, daha az kötü sürpriz. İlk oyun için önerilir.', normal: 'Dengeli bir esnaf hayatı.', zor: 'Az müşteri, sık kriz, ağır cezalar. Ustalar için.' }[difficulty]}</p>
-              </div>
-              <p className="help">Dükkanının tabelasındaki adı 5. adımda ayrıca seçeceksin. Büyüyünce marka tescil edip bütün dükkanlarını o markaya geçirebilirsin.</p>
+                <div className="who-label">{gd === 'kadin' ? 'Kadın esnaf' : 'Erkek esnaf'}</div>
+                <div className="who-check">{gender === gd ? '✓ Seçildi' : 'Seç'}</div>
+              </button>
+            ))}
+          </div>
+          <div className="who-form">
+            <div className="field">
+              <label>Adın</label>
+              <input value={owner} maxLength={24} onChange={(e) => setOwner(e.target.value)} placeholder={gender === 'kadin' ? 'ör. Ayşe Yılmaz' : 'ör. Mehmet Yılmaz'} />
             </div>
-          </Panel>
-          <Panel
-            title="Başlangıç hikâyen"
-            right={
+            <div className="field">
+              <label>İşletmenin adı</label>
+              <input value={company} maxLength={30} onChange={(e) => setCompany(e.target.value)} placeholder="ör. Yılmaz Gıda, Bereket Ticaret" />
+            </div>
+          </div>
+          <div className="story-card">
+            <div className="story-top">
+              <span className="story-kicker">Başlangıç hikâyen</span>
               <Btn
                 small
                 disabled={rolls <= 0}
@@ -117,21 +106,17 @@ export default function NewGame() {
                   setRolls(rolls - 1);
                 }}
               >
-                🎲 Zar at ({rolls})
+                Başka hikâye ({rolls})
               </Btn>
-            }
-          >
-            <div className="col">
-              <h3>{backstory.title}</h3>
-              <p style={{ lineHeight: 1.55, margin: 0 }}>{backstory.text}</p>
-              <div className="summary-line total">
-                <span>Başlangıç sermayen</span>
-                <span className="good">{fmtTL(totalCash, false)}</span>
-              </div>
-              {backstory.debt > 0 && <div className="alert">Bunun {fmtTL(backstory.debt)} kadarı kredi: 24 ay boyunca her ay taksit ödeyeceksin.</div>}
-              <div className="small muted">Kredi notu: {backstory.credit}/100</div>
             </div>
-          </Panel>
+            <h3>{backstory.title}</h3>
+            <p>{backstory.text}</p>
+            <div className="story-money">
+              <span>Cebindeki sermaye</span>
+              <b>{fmtTL(totalCash, false)}</b>
+            </div>
+            {backstory.debt > 0 && <div className="alert">Bunun {fmtTL(backstory.debt)} kadarı kredi. 24 ay boyunca her ay taksit ödeyeceksin.</div>}
+          </div>
         </div>
       )}
 
