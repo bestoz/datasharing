@@ -1,0 +1,130 @@
+import { useEffect } from 'react';
+import { useGame, type Tab } from '../store';
+import TopBar from './TopBar';
+import MainMenu from './screens/MainMenu';
+import NewGame from './screens/NewGame';
+import Dashboard from './screens/Dashboard';
+import Shops from './screens/Shops';
+import MapScreen from './screens/MapScreen';
+import Finance from './screens/Finance';
+import Company from './screens/Company';
+import Market from './screens/Market';
+import Settings from './screens/Settings';
+import EventModal from './modals/EventModal';
+import EndingScreen from './modals/EndingScreen';
+
+const NAV: { id: Tab; icon: string; label: string; short: string }[] = [
+  { id: 'genel', icon: '📊', label: 'Genel Bakış', short: 'Genel' },
+  { id: 'dukkanlar', icon: '🏪', label: 'Dükkanlar', short: 'Dükkan' },
+  { id: 'harita', icon: '🗺️', label: 'Harita', short: 'Harita' },
+  { id: 'finans', icon: '💰', label: 'Finans', short: 'Finans' },
+  { id: 'sirket', icon: '🏛️', label: 'Şirket', short: 'Şirket' },
+  { id: 'piyasa', icon: '📰', label: 'Piyasa & Haber', short: 'Piyasa' },
+  { id: 'ayarlar', icon: '⚙️', label: 'Kayıt & Ayarlar', short: 'Kayıt' },
+];
+
+const INTERVAL = [0, 1000, 450, 160];
+
+function useTicker() {
+  const speed = useGame((s) => s.speed);
+  const blocked = useGame((s) => !s.game || !!s.game.ending || s.game.pendingEvents.length > 0 || s.screen !== 'game');
+  const tick = useGame((s) => s.tick);
+  useEffect(() => {
+    if (!speed || blocked) return;
+    const id = setInterval(tick, INTERVAL[speed]);
+    return () => clearInterval(id);
+  }, [speed, blocked, tick]);
+}
+
+function useKeys() {
+  const setSpeed = useGame((s) => s.setSpeed);
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      const st = useGame.getState();
+      if (st.screen !== 'game') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setSpeed(st.speed ? 0 : 1);
+      } else if (e.key === '1' || e.key === '2' || e.key === '3') setSpeed(Number(e.key) as 1 | 2 | 3);
+      else if (e.key === '0') setSpeed(0);
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [setSpeed]);
+}
+
+function Toasts() {
+  const toasts = useGame((s) => s.toasts);
+  const drop = useGame((s) => s.dropToast);
+  return (
+    <div className="toasts">
+      {toasts.map((t) => (
+        <div key={t.id} className={`toast ${t.ok ? 'ok' : 'err'}`} onClick={() => drop(t.id)}>
+          {t.ok ? '✔' : '✖'} {t.msg}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function GameView() {
+  const tab = useGame((s) => s.tab);
+  const go = useGame((s) => s.go);
+  const pending = useGame((s) => s.game?.pendingEvents.length ?? 0);
+  const ending = useGame((s) => s.game?.ending);
+  const shops = useGame((s) => s.game?.shops.length ?? 0);
+  return (
+    <div className="game">
+      <TopBar />
+      <div className="main">
+        <nav className="side">
+          {NAV.map((n) => (
+            <button key={n.id} className={`nav ${tab === n.id ? 'on' : ''}`} onClick={() => go(n.id)}>
+              <span className="ni">{n.icon}</span>
+              <span className="nl">{n.label}</span>
+              <span className="ns">{n.short}</span>
+              {n.id === 'dukkanlar' && <span className="nb">{shops}</span>}
+            </button>
+          ))}
+          <div className="side-foot">
+            <div>
+              <kbd>Boşluk</kbd> durdur/başlat
+            </div>
+            <div>
+              <kbd>1</kbd>
+              <kbd>2</kbd>
+              <kbd>3</kbd> hız
+            </div>
+          </div>
+        </nav>
+        <main className="content">
+          {tab === 'genel' && <Dashboard />}
+          {tab === 'dukkanlar' && <Shops />}
+          {tab === 'harita' && <MapScreen />}
+          {tab === 'finans' && <Finance />}
+          {tab === 'sirket' && <Company />}
+          {tab === 'piyasa' && <Market />}
+          {tab === 'ayarlar' && <Settings />}
+        </main>
+      </div>
+      {pending > 0 && !ending && <EventModal />}
+      {ending && <EndingScreen />}
+    </div>
+  );
+}
+
+export default function App() {
+  const screen = useGame((s) => s.screen);
+  useTicker();
+  useKeys();
+  return (
+    <>
+      {screen === 'menu' && <MainMenu />}
+      {screen === 'new' && <NewGame />}
+      {screen === 'game' && <GameView />}
+      <Toasts />
+    </>
+  );
+}

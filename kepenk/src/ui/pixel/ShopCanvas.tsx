@@ -1,0 +1,79 @@
+import { useEffect, useRef } from 'react';
+import type { GameState, Shop } from '../../game/types';
+import { drawScene, drawStaticPreview, newSceneState, SH, SW, type SceneModel } from './shopScene';
+import { capacity, ownerPresent } from '../../game/engine/demand';
+
+export function sceneModel(g: GameState, shop: Shop): SceneModel {
+  const last = shop.stats[shop.stats.length - 1];
+  const cap = Math.max(1, capacity(g, shop));
+  const sunday = new Date(Date.UTC(2026, 0, 1) + g.day * 86400000).getUTCDay() === 0;
+  const closed = shop.closedUntil > g.day || (sunday && !shop.sundayOpen);
+  let hash = 0;
+  for (const ch of shop.id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return {
+    lineId: shop.lineId,
+    tier: shop.tier,
+    name: shop.name,
+    style: shop.decor.style,
+    sign: shop.sign,
+    addons: shop.addons,
+    depts: shop.depts,
+    staff: shop.staff.filter((s) => s.sickUntil <= g.day && s.role !== 'guvenlik').length,
+    ownerHere: ownerPresent(g, shop),
+    ownerFemale: g.owner.gender === 'kadin',
+    traffic: Math.min(1, (last?.customers ?? 0) / cap),
+    weather: g.econ.weather[shop.cityId] ?? 'gunesli',
+    closed,
+    closedReason: closed ? (shop.closedUntil > g.day ? shop.closedReason || 'KAPALI' : 'PAZAR KAPALI') : '',
+    windowsBroken: shop.windowsBroken,
+    flooded: shop.flooded > 0,
+    broken: shop.equipment.broken,
+    decorCond: shop.decor.condition,
+    cat: !!g.flags[`cat-${shop.id}`],
+    leftTrade: shop.neighbors.find((n) => n.side === 'sol')?.trade ?? 'Emlakçı',
+    rightTrade: shop.neighbors.find((n) => n.side === 'sag')?.trade ?? 'Berber',
+    campaign: shop.campaigns.some((c) => c.discount > 0),
+    online: shop.platforms.length > 0,
+    brandColor: shop.usesBrand && g.company.brand.registered ? g.company.brand.color : undefined,
+    seed: hash,
+  };
+}
+
+/** Animasyonlu dükkan sahnesi */
+export function ShopCanvas({ g, shop, animate = true }: { g: GameState; shop: Shop; animate?: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const model = useRef<SceneModel>(sceneModel(g, shop));
+  model.current = sceneModel(g, shop);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    if (!animate) {
+      drawStaticPreview(ctx, model.current);
+      return;
+    }
+    const st = newSceneState();
+    let raf = 0;
+    let last = performance.now();
+    let acc = 0;
+    const loop = (now: number) => {
+      const dt = Math.min(100, now - last);
+      last = now;
+      acc += dt;
+      if (acc >= 66) {
+        drawScene(ctx, model.current, st, now, acc);
+        acc = 0;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [animate, shop.id]);
+  useEffect(() => {
+    if (animate) return;
+    const ctx = ref.current?.getContext('2d');
+    if (ctx) drawStaticPreview(ctx, model.current);
+  });
+  return <canvas ref={ref} width={SW} height={SH} className="pixel" />;
+}

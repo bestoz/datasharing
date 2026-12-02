@@ -1,0 +1,50 @@
+import { useGame } from '../../store';
+import { fmtDate } from '../../game/engine/util';
+import { Btn, Modal } from '../components';
+import { getLine } from '../../game/data/lines';
+
+export default function EventModal() {
+  const g = useGame((s) => s.game)!;
+  const resolve = useGame((s) => s.resolve);
+  const dismiss = useGame((s) => s.dismiss);
+  const ev = g.pendingEvents[0];
+  if (!ev) return null;
+  const shop = ev.shopId ? g.shops.find((s) => s.id === ev.shopId) : undefined;
+  const left = g.pendingEvents.length - 1;
+  return (
+    <Modal title={ev.title}>
+      <div className="event-art">
+        <div className="event-icon">{ev.icon}</div>
+        <div style={{ flex: 1 }}>
+          <div className="event-meta">
+            {fmtDate(ev.day, true)}
+            {shop && ` · ${getLine(shop.lineId).icon} ${shop.name}`}
+            {left > 0 && ` · ${left} olay daha bekliyor`}
+          </div>
+          <div className="event-text" style={{ whiteSpace: 'pre-line' }}>
+            {ev.text}
+          </div>
+        </div>
+      </div>
+      {!ev.result ? (
+        <div className="choices">
+          {ev.choices.map((c, i) => (
+            <button key={i} className={`choice ${c.tone ?? ''}`} disabled={c.disabled} onClick={() => resolve(ev.uid, i)}>
+              {c.label}
+              {c.hint && <small>{c.hint}</small>}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className={`result ${ev.resultTone ?? ''}`}>{ev.result}</div>
+          <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+            <Btn kind="primary" onClick={() => dismiss(ev.uid)}>
+              {left > 0 ? 'Sonraki →' : 'Devam'}
+            </Btn>
+          </div>
+        </>
+      )}
+    </Modal>
+  );
+}

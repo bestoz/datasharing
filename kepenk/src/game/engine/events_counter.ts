@@ -1,0 +1,340 @@
+// Tezgah başı müşteri etkileşimleri: işin başında sık, büyüdükçe seyrek
+import { getNb } from '../data/cities';
+import { getLine } from '../data/lines';
+import type { EventChoiceView, GameState, Shop } from '../types';
+import { categoryAvailable, needsDept, ownerPresent, rivalsOf, segments, SEGMENT_NAMES, type Segment } from './demand';
+import type { EventDef } from './events';
+import { chance, clamp, fmtTL, P, pick, randInt, spend, earn, uid, hitap } from './util';
+
+const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
+const rep = (sh: Shop, d: number) => (sh.reputation = clamp(sh.reputation + d, 0, 100));
+const aw = (sh: Shop, d: number) => (sh.awareness = clamp(sh.awareness + d, 0, 100));
+const stress = (s: GameState, d: number) => (s.owner.stress = clamp(s.owner.stress + d, 0, 100));
+
+/** Patron tezgahtayken ve işletme küçükken yüksek; büyüdükçe azalır */
+export function counterFactor(s: GameState, sh?: Shop) {
+  if (!sh || !ownerPresent(s, sh) || sh.closedUntil > s.day) return 0;
+  const years = s.day / 365;
+  return Math.max(0, 1.6 - 0.4 * s.shops.length - years * 0.22 - sh.tier * 0.25);
+}
+const cc = (base: number) => (s: GameState, sh?: Shop) => base * counterFactor(s, sh);
+const W = () => pick(['Teyze', 'Amca', 'Genç bir kız', 'Takım elbiseli bir adam', 'Bir anne', 'Emekli bir öğretmen', 'Üniversiteli bir çocuk']);
+
+export const COUNTER_EVENTS: EventDef[] = [
+  {
+    id: 't_pazarlik',
+    scope: 'shop',
+    cooldown: 12,
+    chance: cc(0.012),
+    prepare: () => ({ who: pick(['Teyze', 'Amca', 'Bir ev hanımı']) }),
+    build: (s, c, sh) => ({
+      title: 'Tezgahta pazarlık',
+      icon: '🧓',
+      text: `${c.who} poşetini tezgaha koydu: "Evladım bu ne fiyat böyle? Pazarda yarısı! Biraz in de alayım, her gün geliyorum buraya."`,
+      choices: [C('🤝 “Senin hatırın var” de, %10 indir', 'Müdavim kazanırsın.', 'good'), C('🍵 Fiyat aynı ama çay ikram et', 'Gönül alırsın.', 'neutral'), C('🙅 “Fiyatlar etikette teyze”', getNb(sh!.nbId).pp <= 2 ? 'Bu mahallede pek hoş karşılanmaz.' : 'Net ve kurumsal.', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 40), 'other');
+        rep(sh!, 1);
+        return ['Teyze dualar ederek gitti: “Allah bereket versin, komşulara da söyleyeceğim!”', 'good'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 15), 'other');
+        if (chance(0.6)) {
+          rep(sh!, 1);
+          return ['Çayını yudumlarken “neyse, sen iyi çocuksun” deyip aldı.', 'good'];
+        }
+        return ['Çayı içti, mal almadan gitti. Olsun, bir dahakine.', 'neutral'];
+      }
+      if (getNb(sh!.nbId).pp <= 2) rep(sh!, -1);
+      return ['Söylenerek ödedi.', 'neutral'];
+    },
+  },
+  {
+    id: 't_bozuk',
+    scope: 'shop',
+    cooldown: 20,
+    chance: cc(0.008),
+    build: () => ({
+      title: 'Eksik bozuk para',
+      icon: '🪙',
+      text: 'Yedi yaşlarında bir çocuk avucundaki bozukları tezgaha döktü. Saydın: 5 lira eksik. Gözleri dolmak üzere.',
+      choices: [C('😊 “Tamam olsun, koş bakalım”', 'Küçük jest, büyük gönül.', 'good'), C('📏 “Eksik var yavrum, git annenden al”', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 1);
+        sh!.neighbors.forEach((n) => (n.relation = clamp(n.relation + 1, 0, 100)));
+        return ['Çocuk sevinçle koştu. Akşam annesi gelip teşekkür etti.', 'good'];
+      }
+      return ['Çocuk boynu bükük gitti, beş dakika sonra eksikle döndü.', 'neutral'];
+    },
+  },
+  {
+    id: 't_olmayan',
+    scope: 'shop',
+    cooldown: 25,
+    chance: (s, sh) => {
+      if (!sh) return 0;
+      const missing = getLine(sh.lineId).categories.filter((c) => needsDept(c) && !categoryAvailable(s, sh, c) && (c.minTier ?? 0) <= sh.tier + 1);
+      return missing.length ? 0.01 * counterFactor(s, sh) : 0;
+    },
+    prepare: (s, sh) => {
+      const missing = getLine(sh!.lineId).categories.filter((c) => needsDept(c) && !categoryAvailable(s, sh!, c) && (c.minTier ?? 0) <= sh!.tier + 1);
+      const c = pick(missing);
+      return { cat: c.name, minTier: c.minTier ?? 0, who: W() };
+    },
+    build: (s, c, sh) => ({
+      title: '“Sizde … var mı?”',
+      icon: '🔎',
+      text: `${c.who} rafları dolaştı: "${c.cat} yok mu sizde? Hep başka yere gitmek zorunda kalıyorum." ${c.minTier > sh!.tier ? `(Bu bölüm için dükkanın büyümeli: ${getLine(sh!.lineId).tiers[c.minTier].name})` : '(Dükkan > Ürünler sekmesinden bu reyonu açabilirsin.)'}`,
+      choices: [C('📝 “Not aldım, yakında getiririz”', 'Müşteriyi kaybetmezsin.', 'good'), C(rivalsOf(s, sh!).length ? '👉 “Karşıda var, oraya bakın”' : '🤷 “Bizde olmaz”', 'Dürüst ama müşteri gider.', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        aw(sh!, 1);
+        return [`Not defterine “${c.cat}” yazdın. Talep olduğu belli.`, 'good'];
+      }
+      return ['Müşteri teşekkür edip çıktı.', 'neutral'];
+    },
+  },
+  {
+    id: 't_iade',
+    scope: 'shop',
+    cooldown: 25,
+    chance: (s, sh) => (sh && sh.lineId !== 'kuafor' ? 0.007 * counterFactor(s, sh) : 0),
+    prepare: (s) => ({ amount: P(s, randInt(1, 6) * 100), who: W() }),
+    build: (s, c) => ({
+      title: 'İade isteği',
+      icon: '↩️',
+      text: `${c.who} dün aldığı ürünü geri getirdi. Paketi açılmış, yarısı kullanılmış. "Beğenmedim, paramı geri istiyorum." (${fmtTL(c.amount)})`,
+      choices: [C('💵 Tamamını iade et', 'Müşteri memnuniyeti önce.', 'good'), C('🔁 Değişim teklif et', 'Orta yol.', 'neutral'), C('🙅 “Açılmış ürün iade olmaz”', 'Haklısın ama yorum yazabilir.', 'risky')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, c.amount, 'other');
+        rep(sh!, 2);
+        return ['Müşteri şaşırdı: “Bu devirde böyle esnaf mı kaldı!”', 'good'];
+      }
+      if (i === 1) {
+        spend(s, c.amount * 0.4, 'other');
+        return ['Başka bir ürünle değiştirdi, memnun ayrıldı.', 'neutral'];
+      }
+      if (chance(0.35)) {
+        sh!.reviews.unshift({ id: uid(s, 'rv'), day: s.day, stars: 1, text: 'İade yapmıyorlar, müşteriye saygı sıfır!', author: 'Kızgın M.', replied: false });
+        sh!.rating = clamp(sh!.rating - 0.05, 1, 5);
+        return ['Kapıyı çarpıp çıktı ve 1 yıldız yazdı.', 'bad'];
+      }
+      return ['Söylenerek gitti.', 'neutral'];
+    },
+  },
+  {
+    id: 't_sohbet',
+    scope: 'shop',
+    cooldown: 15,
+    chance: cc(0.009),
+    prepare: () => ({ who: pick(['Emekli Hasan Amca', 'Kapıcı Rıza Efendi', 'Mahallenin muhtarı', 'Komşu Nermin Teyze']) }),
+    build: (s, c) => ({
+      title: 'Müdavim sohbeti',
+      icon: '☕',
+      text: `${c.who} her zamanki gibi uğradı, tabureye oturdu: "Eskiden bu mahalle böyle miydi…" Sohbet uzun sürecek gibi.`,
+      choices: [C('🍵 Çay koy, dinle', 'Mahallenin nabzını tutarsın.', 'good'), C('🙏 “Kusura bakma, işim çok”', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        stress(s, -2);
+        rep(sh!, 1);
+        const nb = getNb(sh!.nbId);
+        const seg = segments(nb);
+        const top = (Object.keys(seg) as Segment[]).sort((a, b) => seg[b] - seg[a])[0];
+        return [`${c.who}: "Bu mahallenin çoğu ${SEGMENT_NAMES[top].toLowerCase()}, onlara göre mal koy evladım." Saatin nasıl geçtiğini anlamadın.`, 'good'];
+      }
+      return ['Kırılmadı ama yarın yine gelecek.', 'neutral'];
+    },
+  },
+  {
+    id: 't_sonra_oderim',
+    scope: 'shop',
+    cooldown: 20,
+    chance: (s, sh) => (sh && getNb(sh.nbId).pp <= 3 ? 0.008 * counterFactor(s, sh) : 0),
+    prepare: (s) => ({ amount: P(s, randInt(2, 8) * 100), who: pick(['Üst kattaki Kemal Bey', 'Taksici Yılmaz', 'Mahalleden tanıdık bir yüz']) }),
+    build: (s, c) => ({
+      title: '“Cüzdanı evde unuttum”',
+      icon: '👛',
+      text: `${c.who} alışverişini yaptı, kasada cebini yokladı: "Eyvah, cüzdan evde! ${fmtTL(c.amount)} yarın getiririm, olur mu?"`,
+      choices: [C('📒 “Olur, deftere yazdım”', 'Güven ilişkisi.', 'good'), C('🙅 “Kusura bakma, kart da olur”', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        if (chance(0.8)) {
+          s.scheduled.push({ day: s.day + randInt(1, 4), defId: 'komsu_odeme', shopId: sh!.id, ctx: { amount: c.amount, name: c.who } });
+          rep(sh!, 1);
+          return ['Teşekkür edip gitti.', 'good'];
+        }
+        s.month.theft += c.amount;
+        return ['Bir daha uğramadı… Ders oldu.', 'bad'];
+      }
+      return ['Kartını buldu, ödedi.', 'neutral'];
+    },
+  },
+  {
+    id: 't_turist',
+    scope: 'shop',
+    cooldown: 20,
+    chance: (s, sh) => (sh && (getNb(sh.nbId).tourism ?? 0) > 0 ? 0.012 * counterFactor(s, sh) : 0),
+    build: () => ({
+      title: 'Yabancı turist',
+      icon: '🧳',
+      text: 'Elinde haritayla bir turist çift: "Excuse me… Hagia… müze… where?" Bir yandan da vitrindeki ürünlere bakıyorlar.',
+      choices: [C('🗺️ Elinle kolunla tarif et, bir şey ikram et', 'Belki alışveriş de yaparlar.', 'good'), C('📱 Çeviri uygulamasıyla ürünleri anlat', 'Satış şansı.', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        aw(sh!, 2);
+        sh!.reviews.unshift({ id: uid(s, 'rv'), day: s.day, stars: 5, text: 'Very friendly shop owner! Typical Turkish hospitality ❤️', author: 'Emma W.', replied: false });
+        return ['Mutlu ayrıldılar. Akşam İngilizce 5 yıldızlı yorum düştü!', 'good'];
+      }
+      const sale = P(s, randInt(5, 20) * 100);
+      s.cash += sale;
+      s.month.revenue += sale;
+      return [`Hediyelik aldılar: ${fmtTL(sale)}.`, 'good'];
+    },
+  },
+  {
+    id: 't_tadim',
+    scope: 'shop',
+    cooldown: 20,
+    chance: (s, sh) => (sh && ['manav', 'kuruyemis', 'kasap', 'firin', 'cigkofte', 'lokanta', 'kahve'].includes(sh.lineId) ? 0.008 * counterFactor(s, sh) : 0),
+    build: () => ({
+      title: '“Bir tadına bakabilir miyim?”',
+      icon: '😋',
+      text: 'Bir müşteri tezgahtaki ürünü gösteriyor: "Önce bir tadayım, beğenirsem bir kilo alacağım."',
+      choices: [C('🥄 Buyur, tat', 'Satış şansı yüksek.', 'good'), C('🙅 “Tadımlık yok”', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        if (chance(0.7)) {
+          const sale = P(s, randInt(3, 10) * 100);
+          s.cash += sale;
+          s.month.revenue += sale;
+          rep(sh!, 1);
+          return [`Beğendi, fazlasını aldı: ${fmtTL(sale)}.`, 'good'];
+        }
+        return ['Tadı, “hmm” dedi ve gitti. Olsun.', 'neutral'];
+      }
+      return ['Müşteri omuz silkti.', 'neutral'];
+    },
+  },
+  {
+    id: 't_kavga',
+    scope: 'shop',
+    cooldown: 40,
+    chance: cc(0.005),
+    build: () => ({
+      title: 'Sırada kavga',
+      icon: '😤',
+      text: 'İki müşteri “sıra bendeydi” diye birbirine girdi. Sesler yükseliyor, diğer müşteriler kapıdan bakıyor.',
+      choices: [C('🕊️ Araya gir, ikisine de çay söyle', 'Ortamı yumuşat.', 'good'), C('🚓 Polisi ara', 'Abartı olabilir.', 'neutral'), C('🙈 Karışma', 'Dükkanın imajı zarar görür.', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        stress(s, 2);
+        rep(sh!, 2);
+        return ['Çaylar gelince iş tatlıya bağlandı. Sonunda birbirlerine sarıldılar.', 'good'];
+      }
+      if (i === 1) return ['Polis gelince ikisi de sus pus oldu.', 'neutral'];
+      rep(sh!, -3);
+      return ['Bir raf devrildi, müşteriler kaçıştı.', 'bad'];
+    },
+  },
+  {
+    id: 't_ucuz_karsi',
+    scope: 'shop',
+    cooldown: 25,
+    chance: (s, sh) => (sh && rivalsOf(s, sh).length ? 0.008 * counterFactor(s, sh) : 0),
+    prepare: (s, sh) => ({ rival: pick(rivalsOf(s, sh!)).name }),
+    build: (s, c) => ({
+      title: '“Karşıda daha ucuz!”',
+      icon: '🏷️',
+      text: `Bir müşteri telefonundaki fotoğrafı gösteriyor: "${c.rival}'da aynısı daha ucuz. Siz neden pahalısınız?"`,
+      choices: [C('🤝 Ona özel aynı fiyatı ver', 'Müşteriyi tutarsın.', 'neutral'), C('💎 Kalite farkını anlat', 'İkna edebilirsen…', 'risky'), C('🤷 “O zaman oradan alın”', '', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 60), 'other');
+        rep(sh!, 1);
+        return ['Müşteri memnun; “aslında buraya gelmek hoşuma gidiyor” dedi.', 'good'];
+      }
+      if (i === 1) {
+        if (chance(0.55)) {
+          rep(sh!, 1);
+          return ['Ürünleri karşılaştırınca hak verdi, aldı.', 'good'];
+        }
+        return ['İkna olmadı, rakibe gitti.', 'neutral'];
+      }
+      rep(sh!, -2);
+      return ['Gitti. Arkasından “kibirli esnaf” dediği duyuldu.', 'bad'];
+    },
+  },
+  {
+    id: 't_bayram_cocuk',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (d.special.includes('bayram') || d.special.includes('kurban') ? 0.25 * counterFactor(s, sh) : 0),
+    build: (s) => ({
+      title: 'Bayram çocukları',
+      icon: '🍬',
+      text: `Bayramlıklarını giymiş mahallenin çocukları el öpmeye geldi: "İyi bayramlar ${hitap(s, 'amca')}!"`,
+      choices: [C(`🍬 Şeker ve harçlık dağıt (${'küçük bir masraf'})`, 'Mahalle bunu unutmaz.', 'good'), C('😊 Sadece şeker ver', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      spend(s, P(s, i === 0 ? 1500 : 300), 'other');
+      rep(sh!, i === 0 ? 3 : 1);
+      sh!.neighbors.forEach((n) => (n.relation = clamp(n.relation + (i === 0 ? 3 : 1), 0, 100)));
+      return ['Çocukların sevinç çığlıkları sokağı doldurdu.', 'good'];
+    },
+  },
+  {
+    id: 't_tesekkur',
+    scope: 'shop',
+    cooldown: 30,
+    chance: (s, sh) => (sh && sh.reputation > 60 ? 0.006 * counterFactor(s, sh) : 0),
+    build: () => ({
+      title: 'Memnun müşteri',
+      icon: '🥰',
+      text: 'Haftalardır gelen bir müşteri elinde bir tepsi baklavayla geldi: "Geçen ay sıkıştığımda yardım etmiştin, unutmadım."',
+      choices: [C('🙏 Teşekkür et, çalışanlarla paylaş')],
+    }),
+    resolve: (s, c, i, sh) => {
+      stress(s, -4);
+      for (const st of sh!.staff) st.morale = clamp(st.morale + 4, 0, 100);
+      return ['Dükkanda tatlı bir gün oldu.', 'good'];
+    },
+  },
+  {
+    id: 't_sarj',
+    scope: 'shop',
+    cooldown: 30,
+    chance: cc(0.005),
+    build: (s) => ({
+      title: 'Küçük bir rica',
+      icon: '🔌',
+      text: `Telaşlı bir genç: "${hitap(s, 'abi')[0].toUpperCase() + hitap(s, 'abi').slice(1)}, telefonum kapandı, annemi aramam lazım. Biraz şarj edebilir miyim?"`,
+      choices: [C('🔌 Tabii, priz orada', '', 'good'), C('🙅 “Burası kafe değil”', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 1);
+        if (chance(0.3)) {
+          aw(sh!, 2);
+          return ['Şarj olurken bir şeyler de aldı, sonra arkadaşlarını da getirdi.', 'good'];
+        }
+        return ['Teşekkür edip gitti.', 'good'];
+      }
+      return ['Genç başka yere gitti.', 'neutral'];
+    },
+  },
+];
+
+void earn;
