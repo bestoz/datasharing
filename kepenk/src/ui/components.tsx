@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { fmtTL } from '../game/engine/util';
 import { stripEmoji } from './icons';
 
@@ -217,3 +217,16 @@ export const GLOSSARY: Record<string, string> = {
   stres: '80 üstünde verimin düşer, 90 üstünde kalp krizi riski var. Tatil, müdür ve Pazar tatili düşürür.',
   enflasyon: 'Fiyatların her ay ne kadar arttığı. Maliyetin artar, sen de zamanla fiyatlarını güncellersin.',
 };
+
+/** Dar ekran mı? (telefon/tablet) */
+export function useIsMobile(max = 960) {
+  const q = `(max-width: ${max}px)`;
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const h = () => setM(mq.matches);
+    mq.addEventListener('change', h);
+    return () => mq.removeEventListener('change', h);
+  }, [q]);
+  return m;
+}

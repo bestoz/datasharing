@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { stripEmoji } from '../icons';
 import { useGame } from '../../store';
 import type { GameState, Shop, StaffRole } from '../../game/types';
 import { getLine } from '../../game/data/lines';
@@ -70,9 +71,18 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
           </p>
         </div>
         <div className="row">
+          {g.shops.length > 1 && (
+            <select className="shop-select" value={shop.id} onChange={(e) => openShop(e.target.value)}>
+              {g.shops.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          )}
           {g.shops.length > 1 &&
             g.shops.map((s) => (
-              <button key={s.id} className={`idea ${s.id === shop.id ? 'on' : ''}`} onClick={() => openShop(s.id)} title={s.name} style={s.id === shop.id ? { borderColor: 'var(--accent)', color: 'var(--text)' } : {}}>
+              <button key={s.id} className={`idea shop-chip ${s.id === shop.id ? 'on' : ''}`} onClick={() => openShop(s.id)} title={s.name} style={s.id === shop.id ? { borderColor: 'var(--accent)', color: 'var(--text)' } : {}}>
                 <LineIcon id={s.lineId} size={16} /> {s.name.slice(0, 14)}
               </button>
             ))}
@@ -81,6 +91,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
           </Btn>
         </div>
       </div>
+      <ShopNews g={g} shopId={shop.id} />
       <Tabs
         tabs={tabs}
         value={tab}
@@ -100,6 +111,28 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
       {tab === 'toptan' && <Wholesale g={g} shop={shop} />}
       {tab === 'evrak' && <Docs g={g} shop={shop} />}
       {tab === 'ayar' && <Settings g={g} shop={shop} />}
+    </div>
+  );
+}
+
+function ShopNews({ g, shopId }: { g: GameState; shopId: string }) {
+  const [more, setMore] = useState(false);
+  const items = g.log.filter((l) => l.shopId === shopId).slice(0, more ? 10 : 3);
+  if (!items.length) return null;
+  return (
+    <div className="shop-news">
+      <div className="shop-news-h">
+        <b>Son olaylar</b>
+        <button className="link" onClick={() => setMore(!more)}>
+          {more ? 'Daha az' : 'Daha fazla'}
+        </button>
+      </div>
+      {items.map((l, i) => (
+        <div key={i} className={`sn-i ${l.type}`}>
+          <span className="sn-d">{fmtDate(l.day)}</span>
+          <span>{stripEmoji(l.text)}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -194,11 +227,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
           </div>
         </Panel>
       </div>
-      <Panel title="Bu dükkanın haberleri" className="flush">
-        <div style={{ padding: '0 12px' }}>
-          <Feed g={g} shopId={shop.id} limit={40} />
-        </div>
-      </Panel>
+
     </div>
   );
 }
@@ -227,7 +256,7 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
         }
         className="flush"
       >
-        <table className="t">
+        <table className="t stack">
           <thead>
             <tr>
               <th>Ürün grubu</th>
@@ -369,7 +398,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
   return (
     <div className="col" style={{ gap: 14 }}>
       <Panel title="Tedarikçiler" className="flush">
-        <table className="t">
+        <table className="t stack">
           <thead>
             <tr>
               <th>Toptancı</th>
@@ -534,7 +563,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
   return (
     <div className="col" style={{ gap: 14 }}>
       <Panel title={`Çalışanlar (${shop.staff.length}/${maxStaff})`} right={<span className="small muted">Aylık maaş yükü {fmtTL(wageTotal)} · Asgari ücret {fmtTL(g.econ.minWage)}</span>} className="flush">
-        <table className="t">
+        <table className="t stack">
           <thead>
             <tr>
               <th>Ad</th>
@@ -796,7 +825,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
           </div>
         </Panel>
         <Panel title="Eklentiler & güvenlik" className="flush">
-          <table className="t">
+          <table className="t stack">
             <tbody>
               {addons.map((a) => {
                 const has = shop.addons.includes(a.id);
@@ -930,7 +959,7 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
         </Panel>
       </div>
       <Panel title={`Rakipler (${rivals.length})`} className="flush" right={<span className="small muted">Senin payın: %{Math.round((myA / total) * 100)}</span>}>
-        <table className="t">
+        <table className="t stack">
           <thead>
             <tr>
               <th>Rakip</th>
@@ -1174,7 +1203,7 @@ function Wholesale({ g, shop }: { g: GameState; shop: Shop }) {
       {avail && (
         <div className="grid g2">
           <Panel title="Sözleşmeler" className="flush">
-            <table className="t">
+            <table className="t stack">
               <tbody>
                 {shop.b2b.contracts.map((c) => (
                   <tr key={c.id}>
@@ -1224,7 +1253,7 @@ function Docs({ g, shop }: { g: GameState; shop: Shop }) {
   const items = complianceFor(g, shop);
   return (
     <Panel title="Evrak, ruhsat ve yasal yükümlülükler" className="flush">
-      <table className="t">
+      <table className="t stack">
         <thead>
           <tr>
             <th>Belge / hizmet</th>

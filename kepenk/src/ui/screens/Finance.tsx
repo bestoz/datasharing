@@ -81,7 +81,7 @@ export default function Finance() {
           </div>
         </Panel>
         <Panel title="Aktif krediler" className="flush">
-          <table className="t">
+          <table className="t stack">
             <thead>
               <tr>
                 <th>Kredi</th>

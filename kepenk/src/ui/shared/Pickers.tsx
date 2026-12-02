@@ -12,7 +12,7 @@ import { openingCost, expectedCompetitors } from '../../game/engine/init';
 import { segments, SEGMENT_ICONS, SEGMENT_NAMES, staticPotential, type Segment } from '../../game/engine/demand';
 import { fmtTL } from '../../game/engine/util';
 import { CityMap, TurkeyMap, type MapMode } from '../pixel/Maps';
-import { Dots, Tag } from '../components';
+import { Btn, Dots, Modal, Tag, useIsMobile } from '../components';
 import { lineColor } from '../pixel/shopScene';
 import { SIGN_FONTS } from '../pixel/font';
 import { LineIcon } from '../pixel/LineIcon';
@@ -136,6 +136,8 @@ function LineDetail({ lineId }: { lineId: string }) {
 
 export function LinePicker({ value, onChange, cityId }: { value: string; onChange: (id: string) => void; cityId?: string }) {
   const [group, setGroup] = useState('hepsi');
+  const mobile = useIsMobile();
+  const [sheet, setSheet] = useState(false);
   const g = LINE_GROUPS.find((x) => x.id === group)!;
   const list = LINES.filter((l) => group === 'hepsi' || g.lines.includes(l.id));
   return (
@@ -152,7 +154,10 @@ export function LinePicker({ value, onChange, cityId }: { value: string; onChang
           {list.map((l) => {
             const aff = cityId ? getCity(cityId).lineAffinity[l.id] ?? 1 : 1;
             return (
-              <button key={l.id} className={`lp-tile ${value === l.id ? 'on' : ''}`} style={{ ['--lc' as string]: lineColor(l.id) }} onClick={() => onChange(l.id)} aria-pressed={value === l.id}>
+              <button key={l.id} className={`lp-tile ${value === l.id ? 'on' : ''}`} style={{ ['--lc' as string]: lineColor(l.id) }} onClick={() => {
+                  onChange(l.id);
+                  if (mobile) setSheet(true);
+                }} aria-pressed={value === l.id}>
                 <div className="lp-art">
                   <LineIcon id={l.id} size={46} />
                 </div>
@@ -166,8 +171,18 @@ export function LinePicker({ value, onChange, cityId }: { value: string; onChang
             );
           })}
         </div>
-        <LineDetail lineId={value} />
+        {!mobile && <LineDetail lineId={value} />}
       </div>
+      {mobile && sheet && (
+        <Modal title={getLine(value).name} onClose={() => setSheet(false)}>
+          <LineDetail lineId={value} />
+          <div className="sheet-actions">
+            <Btn kind="primary" onClick={() => setSheet(false)}>
+              Bunu seç
+            </Btn>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
@@ -182,6 +197,8 @@ const MODES: { id: MapMode; label: string }[] = [
 
 export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'klasik' }: { cityId: string; lineId: string; value: string; onChange: (id: string) => void; g?: GameState | null; cash: number; decor?: string }) {
   const [mode, setMode] = useState<MapMode>('pp');
+  const mobile = useIsMobile(900);
+  const [sheet, setSheet] = useState(false);
   const city = getCity(cityId);
   const rows = city.neighborhoods.map((n) => {
     const cost = openingCost(g ?? null, lineId, n.id, decor);
@@ -194,18 +211,7 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
   });
   const maxBal = Math.max(...rows.map((r) => r.balance));
   const sel = rows.find((r) => r.n.id === value);
-  return (
-    <div className="grid split" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.15fr)' }}>
-      <div className="col">
-        <div className="pill-group">
-          {MODES.map((m) => (
-            <button key={m.id} className={mode === m.id ? 'on' : ''} onClick={() => setMode(m.id)}>
-              {m.label}
-            </button>
-          ))}
-        </div>
-        <CityMap cityId={cityId} g={g} selected={value} onSelect={onChange} mode={mode} lineId={lineId} />
-        {sel && (
+  const selDetail = sel ? (
           <div className="panel">
             <div className="panel-b col">
               <div className="row between">
@@ -222,10 +228,22 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
               </div>
             </div>
           </div>
-        )}
+  ) : null;
+  return (
+    <div className="grid split" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.15fr)' }}>
+      <div className="col">
+        <div className="pill-group">
+          {MODES.map((m) => (
+            <button key={m.id} className={mode === m.id ? 'on' : ''} onClick={() => setMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <CityMap cityId={cityId} g={g} selected={value} onSelect={onChange} mode={mode} lineId={lineId} />
+        {sel && !mobile && selDetail}
       </div>
       <div className="panel flush" style={{ maxHeight: 520, overflow: 'auto' }}>
-        <table className="t">
+        <table className="t stack">
           <thead>
             <tr>
               <th>Semt</th>
@@ -242,7 +260,10 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
             {rows.map((r) => {
               const can = cash >= r.cost.total;
               return (
-                <tr key={r.n.id} className={`click ${value === r.n.id ? 'sel' : ''} ${can ? '' : 'disabled'}`} onClick={() => onChange(r.n.id)}>
+                <tr key={r.n.id} className={`click ${value === r.n.id ? 'sel' : ''} ${can ? '' : 'disabled'}`} onClick={() => {
+                    onChange(r.n.id);
+                    if (mobile) setSheet(true);
+                  }}>
                   <td>
                     <b>{r.n.name}</b>
                     <div className="small muted">{r.n.district}</div>
@@ -268,6 +289,21 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
           </tbody>
         </table>
       </div>
+      {mobile && sheet && sel && (
+        <Modal title={sel.n.name} onClose={() => setSheet(false)}>
+          {selDetail}
+          <div className="summary-line total">
+            <span>Açılış maliyeti</span>
+            <span className={cash < sel.cost.total ? 'bad' : ''}>{fmtTL(sel.cost.total)}</span>
+          </div>
+          {cash < sel.cost.total && <div className="alert bad">Bu semt için paran yetmiyor. Daha uygun bir semt seç.</div>}
+          <div className="sheet-actions">
+            <Btn kind="primary" onClick={() => setSheet(false)}>
+              {cash < sel.cost.total ? 'Kapat' : 'Bu semti seç'}
+            </Btn>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

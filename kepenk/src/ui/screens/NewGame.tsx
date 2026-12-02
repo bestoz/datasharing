@@ -89,6 +89,14 @@ export default function NewGame() {
           ← Ana menü
         </Btn>
       </div>
+      <div className="steps-m">
+        <span>
+          Adım {step + 1}/{STEPS.length} · <b>{STEPS[step]}</b>
+        </span>
+        <div className="steps-m-bar">
+          <div style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        </div>
+      </div>
       <div className="steps">
         {STEPS.map((s, i) => (
           <span key={s} className={`step ${i === step ? 'on' : i < step ? 'done' : ''}`}>

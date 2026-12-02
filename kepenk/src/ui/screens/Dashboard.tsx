@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { stripEmoji } from '../icons';
 import { useGame } from '../../store';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { getLine } from '../../game/data/lines';
@@ -69,7 +70,7 @@ export function Feed({ g, shopId, limit = 80 }: { g: GameState; shopId?: string;
       {items.map((l, i) => (
         <div key={i} className={`feed-i ${l.type}`}>
           <span className="fd">{fmtDate(l.day)}</span>
-          <span>{l.text}</span>
+          <span>{stripEmoji(l.text)}</span>
         </div>
       ))}
     </div>
@@ -204,7 +205,7 @@ export default function Dashboard() {
         </Panel>
       </div>
       <Panel title="Dükkanların" className="flush">
-        <table className="t">
+        <table className="t stack">
           <thead>
             <tr>
               <th>Dükkan</th>

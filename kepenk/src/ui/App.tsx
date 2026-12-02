@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useGame, type Tab } from '../store';
+import { dateOf } from '../game/engine/util';
 import TopBar from './TopBar';
 import { Icon, type IconName } from './icons';
 import MainMenu from './screens/MainMenu';
@@ -56,6 +57,26 @@ function useKeys() {
   }, [setSpeed]);
 }
 
+function MobileSpeed() {
+  const speed = useGame((s) => s.speed);
+  const setSpeed = useGame((s) => s.setSpeed);
+  const day = useGame((s) => s.game?.day ?? 0);
+  const d = dateOf(day);
+  const ay = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][d.getUTCMonth()];
+  return (
+    <div className="mspeed">
+      <span className="mspeed-d">
+        {d.getUTCDate()} {ay} {d.getUTCFullYear()}
+      </span>
+      {([0, 1, 2, 3] as const).map((v) => (
+        <button key={v} className={speed === v ? 'on' : ''} onClick={() => setSpeed(v)} aria-label={['Durdur', 'Oynat', 'Hızlı', 'Çok hızlı'][v]}>
+          <Icon name={(['pause', 'play', 'ff', 'fff'] as const)[v]} size={18} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function ResultCardView({ r }: { r: import('../store').ResultCard }) {
   const drop = useGame((s) => s.dropResult);
   const ms = Math.min(11000, Math.max(5000, 2500 + r.text.length * 45 + r.deltas.length * 600));
@@ -66,7 +87,9 @@ function ResultCardView({ r }: { r: import('../store').ResultCard }) {
   return (
     <div className={`rcard ${r.tone}`}>
       <div className="rcard-h">
-        <span className="rcard-i">{r.icon}</span>
+        <span className="rcard-i">
+          <Icon name={r.tone === 'good' ? 'star' : r.tone === 'bad' ? 'alert' : 'news'} size={18} />
+        </span>
         <b>{r.title}</b>
         <button className="x" onClick={() => drop(r.id)} aria-label="Kapat">
           ✕
@@ -187,6 +210,7 @@ function GameView() {
           {tab === 'ayarlar' && <Settings />}
         </main>
       </div>
+      <MobileSpeed />
       <ResultCards />
       {pending > 0 && !ending && <EventModal />}
       {ending && <EndingScreen />}
