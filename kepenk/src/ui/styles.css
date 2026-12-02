@@ -952,3 +952,4 @@ body:has(.modal-bg) .toasts { top: calc(10px + env(safe-area-inset-top)); bottom
 .card.off { cursor: not-allowed; }
 .nb-tight { margin-top: 6px; font-size: 12px; color: #f0c674; }
 .nb-issue { margin-top: 5px; font-size: 12px; color: #ff9f97; }
+.story-note { color: var(--muted); font-size: 12px; }

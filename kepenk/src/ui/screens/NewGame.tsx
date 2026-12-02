@@ -46,10 +46,10 @@ export default function NewGame() {
   const [gender, setGender] = useState<'kadin' | 'erkek'>('kadin');
   const [companyTouched, setCompanyTouched] = useState(false);
   const [company, setCompany] = useState('');
-  const [back, setBack] = useState(BACKSTORIES[randInt(0, BACKSTORIES.length - 1)].id);
-  const [cash, setCash] = useState(() => rollStartCash(back));
-  const [difficulty, setDifficulty] = useState<Diff>(() => rollDiff(back));
-  const [rolls, setRolls] = useState(3);
+  // başlangıç hikâyesi, sermaye ve zorluk her yeni oyunda rastgele gelir, değiştirilemez
+  const [back] = useState(() => BACKSTORIES[randInt(0, BACKSTORIES.length - 1)].id);
+  const [cash] = useState(() => rollStartCash(back));
+  const [difficulty] = useState<Diff>(() => rollDiff(back));
   const [cityId, setCity] = useState('istanbul');
   const [lineId, setLine] = useState('bakkal');
   const [nbId, setNb] = useState('');
@@ -136,19 +136,7 @@ export default function NewGame() {
           <div className="story-card">
             <div className="story-top">
               <span className="story-kicker">Başlangıç hikâyen</span>
-              <Btn
-                small
-                disabled={rolls <= 0}
-                onClick={() => {
-                  const b = BACKSTORIES[randInt(0, BACKSTORIES.length - 1)];
-                  setBack(b.id);
-                  setCash(rollStartCash(b.id));
-                  setDifficulty(rollDiff(b.id));
-                  setRolls(rolls - 1);
-                }}
-              >
-                Başka hikâye ({rolls})
-              </Btn>
+              <span className="story-note">Her oyunda rastgele belirlenir</span>
             </div>
             <h3>
               {backstory.title} <span className={`diff-tag ${difficulty}`}>{DIFF_INFO[difficulty].name}</span>
