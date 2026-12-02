@@ -206,7 +206,10 @@ export default function Finance() {
         <summary>Detaylı aylık tablo (muhasebeciler için)</summary>
       <Panel title="Aylık gelir-gider tablosu" className="flush">
         <div style={{ overflow: 'auto' }}>
-          <table className="t">
+          <p className="small muted m-only" style={{ padding: '8px 12px 0' }}>
+            Telefonda bu ay ve geçen ay gösteriliyor. Daha eski aylar için bilgisayardan bakabilirsin.
+          </p>
+          <table className="t fin-t">
             <thead>
               <tr>
                 <th>Kalem</th>

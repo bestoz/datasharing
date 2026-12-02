@@ -2,6 +2,7 @@ import { getLine } from '../data/lines';
 import type { GameState, Loan, Shop } from '../types';
 import { activeCategories } from './demand';
 import { P, clamp, uid, addLog, diff } from './util';
+import { hoursUtility } from './hours';
 
 export function overdraftLimit(s: GameState) {
   return Math.round(P(s, 120000) * (0.4 + s.company.creditScore / 50) * (1 + s.shops.length * 0.3) * diff(s).overdraft);
@@ -169,7 +170,7 @@ export function monthlyFixedCosts(s: GameState) {
 
 export function shopMonthlyRunning(s: GameState, shop: Shop) {
   const line = getLine(shop.lineId);
-  const util = line.utilities * [1, 1.8, 3][shop.tier] * s.econ.costIndex * [0.85, 1, 1.25][shop.hours];
+  const util = line.utilities * [1, 1.8, 3][shop.tier] * s.econ.costIndex * hoursUtility(shop);
   return { util, rent: shop.rent };
 }
 

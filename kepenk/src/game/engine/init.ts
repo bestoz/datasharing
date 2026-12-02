@@ -8,6 +8,7 @@ import { initEconomy, updateWeather, dayCtx } from './economy';
 import { makeStaff, refreshWalkIns } from './staff';
 import { addLog, chance, clamp, emptyMonth, pick, randInt, randRange, shuffle, uid } from './util';
 import { categoryAvailable, potential, marketShare, categoryDemandPerCustomer, shopMix, capacity } from './demand';
+import { defaultHours } from './hours';
 
 export const SAVE_VERSION = 1;
 
@@ -42,7 +43,7 @@ function makeNeighbors(s: GameState): Neighbor[] {
   });
 }
 
-const LINE_COMP: Record<string, number> = { kirtasiye: 0.6, baklava: 0.6, pide: 0.7, oto: 0.5, butik: 0.8, petshop: 0.5, nalbur: 0.5, kuru: 0.5, waffle: 0.6, balikci: 0.5, bakkal: 1, manav: 0.7, cigkofte: 0.7, kahve: 0.9, kuafor: 1, firin: 0.6, doner: 0.8, kasap: 0.55, kuruyemis: 0.5, telefon: 0.7, cicekci: 0.45, lokanta: 0.7 };
+const LINE_COMP: Record<string, number> = { ayakkabi: 0.4, emlak: 0.9, kirtasiye: 0.6, baklava: 0.6, pide: 0.7, oto: 0.5, butik: 0.8, petshop: 0.5, nalbur: 0.5, kuru: 0.5, waffle: 0.6, balikci: 0.5, bakkal: 1, manav: 0.7, cigkofte: 0.7, kahve: 0.9, kuafor: 1, firin: 0.6, doner: 0.8, kasap: 0.55, kuruyemis: 0.5, telefon: 0.7, cicekci: 0.45, lokanta: 0.7 };
 
 export function addCompetitor(s: GameState, lineId: string, nbId: string, chain = false) {
   const nb = getNb(nbId);
@@ -161,6 +162,8 @@ export function createShop(s: GameState, o: CreateShopOpts): Shop {
     candidates: [],
     candidatesDay: s.day,
     hours: 1,
+    open: defaultHours(o.lineId)[0],
+    close: defaultHours(o.lineId)[1],
     sundayOpen: true,
     sktPolicy: 1,
     stockPolicy: 1,

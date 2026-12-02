@@ -105,7 +105,7 @@ export default function Company() {
             {g.company.execs.map((e) => (
               <div key={e.id} className="kv">
                 <span>
-                  {EXEC_INFO[e.role].icon} <b>{EXEC_INFO[e.role].name}</b> · {e.name} <Stars n={e.skill} />
+                  <b>{EXEC_INFO[e.role].name}</b> · {e.name} <Stars n={e.skill} />
                 </span>
                 <Btn small kind="danger" onClick={() => act((s) => Co.fireExec(s, e.id))}>
                   Çıkar
@@ -116,7 +116,7 @@ export default function Company() {
               <div key={e.id} className="setting">
                 <div className="sl">
                   <span>
-                    {EXEC_INFO[e.role].icon} {EXEC_INFO[e.role].name}: {e.name} <Stars n={e.skill} />
+                    {EXEC_INFO[e.role].name}: {e.name} <Stars n={e.skill} />
                   </span>
                   <small>{EXEC_INFO[e.role].desc}</small>
                 </div>
@@ -239,7 +239,7 @@ export default function Company() {
               <div key={c.id} className="setting">
                 <div className="sl">
                   <span>
-                    {c.icon} <b>{c.name}</b>
+                    <b>{c.name}</b>
                   </span>
                   <small>{c.desc}</small>
                 </div>

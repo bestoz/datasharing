@@ -146,6 +146,18 @@ const NAMES: Record<string, [string, string, string][]> = {
     ['Markalı Yapı Malzemeleri', 'Fatma Hanım', 'Garantili, kaliteli ürünler.'],
     ['Yapı Malzemeleri Distribütörü', 'Ahmet Bey', 'Yapı marketlere toplu satış.'],
   ],
+  ayakkabi: [
+    ['Ucuz Deri & Kösele', 'Cemal', 'Ucuz ama kösele çabuk aşınıyor.'],
+    ['Kunduracılar Çarşısı Toptan', 'Recep Usta', 'Ustaların yıllardır aldığı yer.'],
+    ['İtalyan Deri & Yapıştırıcı', 'Selin Hanım', 'Kaliteli malzeme, pahalı.'],
+    ['Ayakkabı Malzemesi Distribütörü', 'Tuncay Bey', 'Atölyelere toplu tedarik.'],
+  ],
+  emlak: [
+    ['Ucuz İlan Sitesi Paketi', 'Barış', 'Ucuz ama ilanlar az görünüyor.'],
+    ['Emlak Portalı Standart Paket', 'Gizem Hanım', 'Sektörün bildik ilan paketi.'],
+    ['Profesyonel Fotoğraf & Sanal Tur', 'Kaan Bey', 'İlanların vitrin gibi görünür.'],
+    ['Kurumsal Portföy Ağı', 'Nermin Hanım', 'Büyük ofislerin kullandığı ağ.'],
+  ],
   kuru: [
     ['Ucuz Kimyasal & Askı', 'Bekir', 'Kimyasalı kumaşı yıpratabilir.'],
     ['Kuru Temizleme Malzemeleri', 'Nurten Hanım', 'Sektörün bildik tedarikçisi.'],

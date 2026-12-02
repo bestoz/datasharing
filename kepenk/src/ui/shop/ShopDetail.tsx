@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { stripEmoji } from '../icons';
+import { useRef, useState } from 'react';
+import { Icon, stripEmoji, type IconName } from '../icons';
 import { useGame } from '../../store';
 import type { GameState, Shop, StaffRole } from '../../game/types';
 import { getLine } from '../../game/data/lines';
@@ -16,7 +16,9 @@ import { COMPLIANCE_MAP, complianceCost, complianceFor, isCompliant, renewCompli
 import { replyReview, reviewIncentive, buyFakeReviews } from '../../game/engine/reviews';
 import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engine/social';
 import { shopValue } from '../../game/engine/finance';
-import { Bar, Btn, Dots, GLOSSARY, Help, Hint, LineChart, Modal, Money, Panel, Stars, Stat, Tabs, Tag } from '../components';
+import { nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
+import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
+import { Bar, Btn, Dots, GLOSSARY, Help, Hint, LineChart, Modal, Money, Panel, Stars, Stat, Tag } from '../components';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { Feed } from '../screens/Dashboard';
 import { SegmentBar, SignStyle } from '../shared/Pickers';
@@ -33,25 +35,40 @@ function useAsk() {
 
 export default function ShopDetail({ shop }: { shop: Shop }) {
   const g = useGame((s) => s.game)!;
-  const tab = useGame((s) => s.shopTab) as T;
+  const rawTab = useGame((s) => s.shopTab) as T;
+  const tab: T = tabOpen(g, rawTab) ? rawTab : 'ozet';
   const setTab = useGame((s) => s.setShopTab);
   const openShop = useGame((s) => s.openShop);
   const act = useAct();
   const line = getLine(shop.lineId);
   const nb = getNb(shop.nbId);
   const here = g.owner.shopId === shop.id;
-  const tabs: { id: T; label: string }[] = [
-    { id: 'ozet', label: '📋 Özet' },
-    { id: 'urunler', label: '🧺 Ürünler & Reyonlar' },
-    { id: 'tedarik', label: '🚚 Tedarik' },
-    { id: 'personel', label: `👥 Personel (${shop.staff.length})` },
-    { id: 'gorunum', label: '🎨 Dükkan & Ekipman' },
-    { id: 'mahalle', label: '🏘️ Mahalle & Rakipler' },
-    { id: 'pazarlama', label: '📣 Pazarlama & Yorumlar' },
-    ...(B2B[shop.lineId] ? [{ id: 'toptan' as T, label: '🚐 Toptan Dağıtım' }] : []),
-    { id: 'evrak', label: '📜 Evrak & Denetim' },
-    { id: 'ayar', label: '⚙️ İşletme Ayarları' },
-  ];
+  const navRef = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const tabs: { id: T; label: string; short: string; icon: IconName; badge?: string }[] = [
+    { id: 'ozet', label: 'Özet', short: 'Özet', icon: 'dashboard' },
+    { id: 'urunler', label: 'Ürünler & Reyonlar', short: 'Ürünler', icon: 'basket' },
+    { id: 'tedarik', label: 'Tedarik', short: 'Tedarik', icon: 'truck' },
+    { id: 'personel', label: 'Personel', short: 'Personel', icon: 'users', badge: String(shop.staff.length) },
+    { id: 'gorunum', label: 'Dükkan & Ekipman', short: 'Dükkan', icon: 'roller' },
+    { id: 'mahalle', label: 'Mahalle & Rakipler', short: 'Mahalle', icon: 'street' },
+    { id: 'pazarlama', label: 'Pazarlama & Yorumlar', short: 'Reklam', icon: 'megaphone' },
+    ...(B2B[shop.lineId] ? [{ id: 'toptan' as T, label: 'Toptan Dağıtım', short: 'Toptan', icon: 'van' as IconName }] : []),
+    { id: 'evrak', label: 'Evrak & Denetim', short: 'Evrak', icon: 'file' },
+    { id: 'ayar', label: 'İşletme Ayarları', short: 'Ayarlar', icon: 'sliders' },
+  ].filter((x) => tabOpen(g, x.id)) as { id: T; label: string; short: string; icon: IconName; badge?: string }[];
+  const upcoming = nextTab(g, shop.lineId);
+  const cols = tabs.length <= 5 ? tabs.length : tabs.length === 6 ? 3 : tabs.length <= 8 ? 4 : 5;
+  const idx = Math.max(0, tabs.findIndex((x) => x.id === tab));
+  const prev = tabs[idx - 1];
+  const next = tabs[idx + 1];
+  const pick = (t: T, scroll = false) => {
+    setTab(t);
+    if (t === 'urunler' && !g.flags.seenProducts) act((s) => void (s.flags.seenProducts = true), true);
+    if (t === 'personel' && !g.flags.seenStaff) act((s) => void (s.flags.seenStaff = true), true);
+    if (tabIsNew(g, t)) act((s) => void (s.flags[`seenTab-${t}`] = true), true);
+    if (scroll) requestAnimationFrame(() => navRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   return (
     <div>
       <div className="page-h">
@@ -91,16 +108,52 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
           </Btn>
         </div>
       </div>
-      <ShopNews g={g} shopId={shop.id} />
-      <Tabs
-        tabs={tabs}
-        value={tab}
-        onChange={(t) => {
-          setTab(t);
-          if (t === 'urunler' && !g.flags.seenProducts) act((s) => void (s.flags.seenProducts = true), true);
-          if (t === 'personel' && !g.flags.seenStaff) act((s) => void (s.flags.seenStaff = true), true);
+      <div className="shop-top">
+        <div className="scene-wrap">
+          <ShopCanvas g={g} shop={shop} />
+          <div className="scene-badge">
+            {shop.closedUntil > g.day && <Tag tone="warn">{shop.closedReason}</Tag>}
+            {shop.equipment.broken && <Tag tone="bad">Arıza</Tag>}
+            {shop.flooded > 0 && <Tag tone="bad">Su hasarı</Tag>}
+          </div>
+        </div>
+        <ShopNews g={g} shopId={shop.id} />
+      </div>
+      <div className="shop-nav" ref={navRef} style={{ ['--n' as string]: cols }}>
+        {tabs.map((x) => (
+          <button key={x.id} className={`sn-tab ${x.id === tab ? 'on' : ''}`} onClick={() => pick(x.id)}>
+            <Icon name={x.icon} size={20} />
+            <span className="sn-l">{x.label}</span>
+            <span className="sn-s">{x.short}</span>
+            {x.badge && <i className="sn-b">{x.badge}</i>}
+            {tabIsNew(g, x.id) && x.id !== tab && <i className="sn-new">Yeni</i>}
+          </button>
+        ))}
+      </div>
+      {upcoming && (
+        <div className="sn-next">
+          <Icon name="calendar" size={14} /> Yeni bölümler zamanla açılır. Sıradaki: <b>{upcoming.name}</b>, {Math.max(1, upcoming.day - g.day)} gün sonra.
+        </div>
+      )}
+      <div
+        className="shop-body"
+        onTouchStart={(e) => {
+          const el = e.target as HTMLElement;
+          if (el.closest('input, select, textarea, .chart, .barchart, canvas')) return (touch.current = null);
+          touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         }}
-      />
+        onTouchEnd={(e) => {
+          const s0 = touch.current;
+          touch.current = null;
+          if (!s0) return;
+          const dx = e.changedTouches[0].clientX - s0.x;
+          const dy = e.changedTouches[0].clientY - s0.y;
+          if (Math.abs(dx) > 70 && Math.abs(dy) < 45) {
+            const to = dx < 0 ? next : prev;
+            if (to) pick(to.id, true);
+          }
+        }}
+      >
       {tab === 'ozet' && <Overview g={g} shop={shop} />}
       {tab === 'urunler' && <Products g={g} shop={shop} />}
       {tab === 'tedarik' && <Supply g={g} shop={shop} />}
@@ -111,6 +164,25 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
       {tab === 'toptan' && <Wholesale g={g} shop={shop} />}
       {tab === 'evrak' && <Docs g={g} shop={shop} />}
       {tab === 'ayar' && <Settings g={g} shop={shop} />}
+      </div>
+      <div className="shop-pager">
+        {prev ? (
+          <button className="sp-b" onClick={() => pick(prev.id, true)}>
+            <span>← Önceki</span>
+            <b>{prev.label}</b>
+          </button>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <button className="sp-b r" onClick={() => pick(next.id, true)}>
+            <span>Sonraki →</span>
+            <b>{next.label}</b>
+          </button>
+        ) : (
+          <span />
+        )}
+      </div>
     </div>
   );
 }
@@ -166,16 +238,8 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
   return (
     <div>
       <div className="shop-hero">
-        <div className="scene-wrap">
-          <ShopCanvas g={g} shop={shop} />
-          <div className="scene-badge">
-            {shop.closedUntil > g.day && <Tag tone="warn">{shop.closedReason}</Tag>}
-            {shop.equipment.broken && <Tag tone="bad">🔧 Arıza</Tag>}
-            {shop.flooded > 0 && <Tag tone="bad">🌊 Su hasarı</Tag>}
-          </div>
-        </div>
         <div className="col">
-          <div className="grid g2">
+          <div className="grid g4 ov-stats">
             <Stat label="Müşteri/gün (7g ort.)" value={Math.round(avg('customers'))} sub={`Kapasite ${Math.round(cap)} · kaçan ${Math.round(avg('turned'))}`} tone={avg('turned') > avg('customers') * 0.15 ? 'warn' : undefined} />
             <Stat label="Ciro/gün" value={fmtTL(avg('revenue'))} sub={`Bu ay ${fmtTL(shop.month.revenue)}`} />
             <Stat label="Günlük kâr (tahmini)" value={<Money v={avg('profit')} />} sub={<>Geçen ay <Money v={shop.lastMonth.profit} /></>} />
@@ -209,7 +273,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
           {next ? (
             <div className="col">
               <div>
-                Sonraki seviye: <b>{next.icon} {next.name}</b>
+                Sonraki seviye: <b>{next.name}</b>
               </div>
               <div className="small muted">
                 Kapasite {line.tiers[shop.tier].capacity} → {next.capacity}, kira x{(next.rentMult / line.tiers[shop.tier].rentMult).toFixed(1)}, yeni reyonlar açılır. Gereken itibar {next.minRep}.
@@ -562,6 +626,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
   const wageTotal = shop.staff.reduce((a, s) => a + staffCost(s), 0);
   return (
     <div className="col" style={{ gap: 14 }}>
+      <StaffingNote g={g} shop={shop} />
       <Panel title={`Çalışanlar (${shop.staff.length}/${maxStaff})`} right={<span className="small muted">Aylık maaş yükü {fmtTL(wageTotal)} · Asgari ücret {fmtTL(g.econ.minWage)}</span>} className="flush">
         <table className="t stack">
           <thead>
@@ -588,7 +653,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
                     </div>
                   </td>
                   <td>
-                    {ROLE_INFO[st.role].icon} {roleName(st.role, shop.lineId)}
+                    {roleName(st.role, shop.lineId)}
                     {st.student && <Tag>öğrenci</Tag>}
                   </td>
                   <td>
@@ -635,7 +700,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
               <div className="pill-group" style={{ flexWrap: 'wrap' }}>
                 {roles.map((r) => (
                   <button key={r} className={role === r ? 'on' : ''} onClick={() => setRole(r)} title={ROLE_INFO[r].desc}>
-                    {ROLE_INFO[r].icon} {roleName(r, shop.lineId)}
+                    {roleName(r, shop.lineId)}
                   </button>
                 ))}
               </div>
@@ -664,7 +729,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
               <div key={c.id} className="card" style={{ cursor: 'default' }}>
                 <div className="row between">
                   <b>
-                    {ROLE_INFO[c.role].icon} {c.name} <span className="muted small">({c.age})</span>
+                    {c.name} <span className="muted small">({c.age})</span>
                   </b>
                   <Stars n={c.skill} />
                 </div>
@@ -832,7 +897,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
                 return (
                   <tr key={a.id}>
                     <td>
-                      {a.icon} <b>{a.name}</b>
+                      <b>{a.name}</b>
                       <div className="small muted">{a.desc}</div>
                     </td>
                     <td className="r small">
@@ -1061,7 +1126,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
               <div key={c.id} className="setting">
                 <div className="sl">
                   <span>
-                    {c.icon} <b>{c.name}</b> {c.risky && <Tag tone="warn">riskli</Tag>}
+                    <b>{c.name}</b> {c.risky && <Tag tone="warn">riskli</Tag>}
                   </span>
                   <small>{c.desc}</small>
                 </div>
@@ -1081,7 +1146,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
                 <div key={k} className={`card ${on ? 'on' : ''}`} style={{ cursor: 'default' }}>
                   <div className="row between">
                     <b>
-                      {m.icon} {m.name}
+                      {m.name}
                     </b>
                     <span className="small muted">{m.monthly ? `${fmtTL(m.monthly * g.econ.priceIndex)}/ay` : 'Bedava'}</span>
                   </div>
@@ -1137,7 +1202,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
                 <div key={p.id} className={`card ${on ? 'on' : ''}`} style={{ cursor: 'default' }}>
                   <div className="row between">
                     <b>
-                      {p.icon} {p.name}
+                      {p.name}
                     </b>
                     <span className="small muted">
                       Komisyon %{Math.round(p.commission * 100)} · {fmtTL(p.monthly * g.econ.priceIndex)}/ay
@@ -1269,7 +1334,7 @@ function Docs({ g, shop }: { g: GameState; shop: Shop }) {
             return (
               <tr key={c.id}>
                 <td>
-                  {c.icon} <b>{c.name}</b>
+                  <b>{c.name}</b>
                   <div className="small muted">{c.desc}</div>
                 </td>
                 <td>{ok ? <Tag tone="good">{c.kind === 'aylik' ? (shop.compliance[c.id] === 1 ? 'Aktif' : 'Gerekmiyor') : c.id === 'ruhsat' ? 'Geçerli' : `${until - g.day} gün geçerli`}</Tag> : <Tag tone="bad">Eksik!</Tag>}</td>
@@ -1296,6 +1361,104 @@ function Docs({ g, shop }: { g: GameState; shop: Shop }) {
   );
 }
 
+// ======================= ÇALIŞMA SAATLERİ =======================
+const fmtH = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace('.', ','));
+
+function staffingStatus(g: GameState, shop: Shop) {
+  const st = staffing(g, shop);
+  if (st.uncovered > 0.05)
+    return { tone: 'bad' as const, text: `Ekip yetmiyor. Günde ${fmtH(st.uncovered)} saat dükkan eksik kadroyla açık, müşteri bekliyor ve itibar düşüyor. Bir eleman al ya da saatleri kısalt.` };
+  if (st.otPerHead >= 1) return { tone: 'warn' as const, text: `Çalışan başına günde ${fmtH(st.otPerHead)} saat fazla mesai var. Mesai %50 zamlı ödenir, çalışanlar yorulur ve moral düşer.` };
+  if (st.ownerHours >= 12) return { tone: 'warn' as const, text: `Günde ${fmtH(st.ownerHours)} saat tezgahtasın. Bu tempo stresini artırır, bir eleman işini kolaylaştırır.` };
+  return { tone: 'good' as const, text: 'Ekibin bu çalışma saatlerine yetiyor.' };
+}
+
+function StaffingNote({ g, shop }: { g: GameState; shop: Shop }) {
+  const setTab = useGame((s) => s.setShopTab);
+  const h = shopHours(shop);
+  const stt = staffingStatus(g, shop);
+  return (
+    <div className={`hours-note ${stt.tone}`}>
+      <Icon name="calendar" size={16} />
+      <span>
+        Dükkan {fmtHour(h.open)}–{fmtHour(h.close)} arası açık. {stt.text}
+      </span>
+      {tabOpen(g, 'ayar') && (
+        <button className="link" onClick={() => setTab('ayar')}>
+          Saatleri ayarla
+        </button>
+      )}
+    </div>
+  );
+}
+
+function HoursPanel({ g, shop }: { g: GameState; shop: Shop }) {
+  const act = useAct();
+  const h = shopHours(shop);
+  const unlocked = hoursUnlocked(g);
+  const st = staffing(g, shop);
+  const [dO, dC] = defaultHours(shop.lineId);
+  const stt = staffingStatus(g, shop);
+  const set = (o: number, c: number) => act((s) => A.setShopHours(s, shop.id, o, c), true);
+  const step = (label: string, value: number, minus: () => void, plus: () => void, canMinus: boolean, canPlus: boolean) => (
+    <div className="hours-box">
+      <span>{label}</span>
+      <div className="stepper">
+        <button disabled={!unlocked || !canMinus} onClick={minus} aria-label={`${label} bir saat erken`}>
+          −
+        </button>
+        <b>{fmtHour(value)}</b>
+        <button disabled={!unlocked || !canPlus} onClick={plus} aria-label={`${label} bir saat geç`}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+  return (
+    <Panel title="Çalışma saatleri">
+      <div className="col" style={{ gap: 10 }}>
+        <div className="hours-row">
+          {step('Açılış', h.open, () => set(h.open - 1, h.close), () => set(h.open + 1, h.close), h.open > 0, h.close - h.open > 6)}
+          {step('Kapanış', h.close, () => set(h.open, h.close - 1), () => set(h.open, h.close + 1), h.close - h.open > 6, h.close < 24)}
+        </div>
+        <div className="small muted">
+          Günde {h.len} saat açık. Bu işte olağan saatler {fmtHour(dO)}–{fmtHour(dC)}.
+          {lateIsNormal(shop.lineId) ? ' Gece geç saate kadar açık kalmak bu işte olağan.' : ''}
+        </div>
+        {!unlocked && <div className="hours-note">İlk haftalar olağan saatlerle çalışıyorsun. {HOURS_UNLOCK_DAY}. günden sonra saatleri kendin belirleyebilirsin.</div>}
+        <div>
+          <div className="kv">
+            <span>Tezgahta aynı anda gereken kişi</span>
+            <b>{st.crew}</b>
+          </div>
+          <div className="kv">
+            <span>Günlük gereken çalışma</span>
+            <b>{fmtH(st.need)} saat</b>
+          </div>
+          <div className="kv">
+            <span>Çalışanların normal mesaisi ({st.workers} kişi)</span>
+            <b>{fmtH(st.staffNormal)} saat</b>
+          </div>
+          <div className="kv">
+            <span>Senin tezgahta geçirdiğin</span>
+            <b>{fmtH(st.ownerHours)} saat</b>
+          </div>
+          {st.overtime > 0 && (
+            <div className="kv">
+              <span>Fazla mesai</span>
+              <b className="bad">
+                {fmtH(st.overtime)} saat/gün · ayda ~{fmtTL(st.otCostDay * 30)}
+              </b>
+            </div>
+          )}
+        </div>
+        <div className={`hours-note ${stt.tone}`}>{stt.text}</div>
+        {shop.addons.includes('tekel') && h.close > 22 && <div className="small muted">Geç saate kadar açık kalabilirsin. Sadece 22:00’den sonra alkol satışı yasak, o saatten sonra rafı kapat.</div>}
+      </div>
+    </Panel>
+  );
+}
+
 // ======================= AYARLAR =======================
 function Settings({ g, shop }: { g: GameState; shop: Shop }) {
   const act = useAct();
@@ -1305,7 +1468,7 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
   const [moveTo, setMoveTo] = useState('');
   const city = getCity(shop.cityId);
   const line = getLine(shop.lineId);
-  const pill = <K extends 'hours' | 'sktPolicy'>(key: K, labels: string[]) => (
+  const pill = <K extends 'sktPolicy'>(key: K, labels: string[]) => (
     <div className="pill-group">
       {labels.map((l, i) => (
         <button key={l} className={shop[key] === i ? 'on' : ''} onClick={() => act((s) => A.setShopSetting(s, shop.id, key, i as Shop[K]), true)}>
@@ -1326,13 +1489,8 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
   );
   return (
     <div className="grid g2">
+      <HoursPanel g={g} shop={shop} />
       <Panel title="İşletme politikaları">
-        <div className="setting">
-          <div className="sl">
-            Çalışma saatleri<small>Uzun saat: daha çok müşteri, daha çok maaş ve stres.</small>
-          </div>
-          {pill('hours', ['09-19', '08-22', '07-24'])}
-        </div>
         <div className="setting">
           <div className="sl">
             Pazar günü açık<small>Kapalıysa sen ve çalışanların dinlenir.</small>

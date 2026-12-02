@@ -26,6 +26,8 @@ const SPRITES: Record<string, string[]> = {
   butik: ['............', '...pp..pp...', '.pppp..pppp.', 'pppppppppppp', 'pp.pppppp.pp', '...pppppp...', '...ppwwpp...', '...pppppp...', '...pppppp...', '...pppppp...', '............', '............'],
   petshop: ['............', '..bb....bb..', '..bb....bb..', 'bb........bb', 'bb..bbbb..bb', '...bbbbbb...', '..bbbbbbbb..', '..bbbbbbbb..', '...bbbbbb...', '............', '............', '............'],
   nalbur: ['............', '.dddddd.....', '.dDDDDDdd...', '.dddddd.....', '...bb.......', '...bb.......', '...bb.......', '...bb.......', '...bb.......', '...BB.......', '............', '............'],
+  ayakkabi: ['............', '............', '..bbb.......', '..bBBb......', '..bBBBb.....', '..bBBBBbb...', '..bBBBBBBbb.', '..bBBBBBBBBb', '..bbbbbbbbbb', '..kkkkkkkkkk', '............', '............'],
+  emlak: ['.....RR.....', '....RrrR....', '...RrrrrR...', '..RrrrrrrR..', '.RrrrrrrrrR.', '..cccccccc..', '..cuuccbbc..', '..cuuccbbc..', '..ccccbbbc..', '..ccccbbbc..', '.dddddddddd.', '............'],
   kuru: ['.....kk.....', '......k.....', '.....k......', '....kdk.....', '...kd.dk....', '..kd...dk...', '.kd.....dk..', 'kddddddddk..', '.uuuuuuuu...', '.uuuwwuuu...', '.uuuuuuuu...', '.uuuuuuuu...'],
   balikci: ['............', '............', '.....uuu....', '...uuuuuu..u', '..uwkuuuuuuu', '..uuuuuUuu.u', '...uuuuuu..u', '.....uuu....', '............', '.dddddddddd.', '............', '............'],
 };

@@ -43,6 +43,8 @@ const VIDEOS: Record<string, string[]> = {
   butik: ['“Bugünün kombini”', '“Yeni sezon geldi!”'],
   petshop: ['“Dükkanın kedisi Pamuk”', '“Mama testi: hangisini sevdi?”'],
   nalbur: ['“Musluk nasıl değişir? 1 dakikada”', '“Ustaların en sevdiği alet”'],
+  ayakkabi: ['“30 yıllık ayakkabı yeniden doğdu”', '“Ustanın el emeği: pençe nasıl atılır?”'],
+  emlak: ['“Haftanın kiralık dairesi”', '“Mahallede metrekare fiyatları ne durumda?”'],
   kuru: ['“İmkânsız leke çıkarma”', '“Gelinlik temizliği nasıl yapılır?”'],
 };
 

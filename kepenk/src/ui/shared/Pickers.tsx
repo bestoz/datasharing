@@ -73,7 +73,7 @@ const LINE_GROUPS: { id: string; name: string; lines: string[] }[] = [
   { id: 'hepsi', name: 'Tümü', lines: [] },
   { id: 'gida', name: 'Market & Gıda', lines: ['bakkal', 'manav', 'kasap', 'kuruyemis', 'balikci'] },
   { id: 'yeme', name: 'Yeme-İçme', lines: ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'waffle', 'baklava', 'pide'] },
-  { id: 'hizmet', name: 'Hizmet', lines: ['kuafor', 'oto', 'kuru'] },
+  { id: 'hizmet', name: 'Hizmet', lines: ['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'] },
   { id: 'perakende', name: 'Perakende', lines: ['telefon', 'cicekci', 'kirtasiye', 'butik', 'petshop', 'nalbur'] },
 ];
 const LEVEL = ['', 'Kolay', 'Orta', 'Zor'];

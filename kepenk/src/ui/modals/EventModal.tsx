@@ -4,7 +4,7 @@ import { fmtDate } from '../../game/engine/util';
 import { Btn, Modal } from '../components';
 import { getLine } from '../../game/data/lines';
 import { LineIcon } from '../pixel/LineIcon';
-import { stripEmoji } from '../icons';
+import { Icon, stripEmoji } from '../icons';
 
 export default function EventModal() {
   const g = useGame((s) => s.game)!;
@@ -23,7 +23,7 @@ export default function EventModal() {
   return (
     <Modal title={ev.title}>
       <div className="event-art">
-        <div className="event-icon">{ev.icon}</div>
+        <div className="event-icon">{shop ? <LineIcon id={shop.lineId} size={40} /> : <Icon name="news" size={30} />}</div>
         <div style={{ flex: 1 }}>
           <div className="event-meta">
             {fmtDate(ev.day, true)}

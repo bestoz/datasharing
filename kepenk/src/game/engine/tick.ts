@@ -27,6 +27,7 @@ import { dailyMacro, dayCtx, monthlyEconomy, updateWeather, type DayCtx } from '
 import { checkEndings } from './endings';
 import { dailyReviews } from './reviews';
 import { complianceMonthly } from './compliance';
+import { hoursUtility, ownerHoursStress, staffing } from './hours';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
@@ -89,14 +90,14 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
   const line = getLine(shop.lineId);
   const nb = getNb(shop.nbId);
   const sup = SUPPLIER_MAP[shop.supplierId];
-  const hoursCost = [0.9, 1, 1.3][shop.hours];
+  const staffNow = staffing(s, shop);
 
   // ---- sabit gider tahakkuku
   accrue(s, 'rent', shop.rent / 30, 'rent');
   let wageDay = 0;
-  for (const st of shop.staff) wageDay += (staffCost(st) / 30) * hoursCost;
-  accrue(s, 'wages', wageDay, 'wages');
-  const util = (line.utilities * [1, 1.8, 3][shop.tier] * s.econ.costIndex * [0.85, 1, 1.25][shop.hours] * ((s.flags.utilMult as number) ?? 1) * (s.flags[`solar-${shop.id}`] ? 0.75 : 1)) / 30;
+  for (const st of shop.staff) wageDay += staffCost(st) / 30;
+  accrue(s, 'wages', wageDay + staffNow.otCostDay, 'wages');
+  const util = (line.utilities * [1, 1.8, 3][shop.tier] * s.econ.costIndex * hoursUtility(shop) * ((s.flags.utilMult as number) ?? 1) * (s.flags[`solar-${shop.id}`] ? 0.75 : 1)) / 30;
   accrue(s, 'utilities', util, 'utilities');
   let addonDay = 0;
   for (const a of shop.addons) {
@@ -157,6 +158,11 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
       let sold: number;
       if (c.service) {
         sold = dem;
+        if (c.deal) {
+          const whole = Math.floor(dem);
+          sold = whole + (chance(dem - whole) ? 1 : 0);
+          if (sold >= 1 && c.price >= 50000) addLog(s, `${shop.name}: ${c.name.toLocaleLowerCase('tr-TR')} işlemi kapandı! Komisyon ${fmtTL(sold * shopPrice(s, shop, c))}.`, 'money', shop.id);
+        }
         const uc = unitCost(s, shop, c);
         cogs += sold * uc;
         s.cash -= sold * uc; // sarf malzeme anında
@@ -224,6 +230,7 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
     target += (shop.decor.condition - 60) / 8;
     if (shop.equipment.broken) target -= 8;
     if (shop.windowsBroken) target -= 6;
+    if (staffNow.uncovered > 0) target -= (staffNow.uncovered / staffNow.need) * 18;
     target -= shop.expiredRisk * 0.12;
     target = clamp(target, 5, 98);
     shop.reputation = clamp(shop.reputation + (target - shop.reputation) * 0.025 + gauss(0, 0.15), 0, 100);
@@ -276,6 +283,10 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
   const gain = (0.2 + 0.05 * nb.traffic + tabela * 1.5 + (neighborAvg(shop) / 100) * 0.15) * (1 - shop.awareness / 100) * (shop.reputation > 40 ? 1 : 0.5);
   shop.awareness = clamp(shop.awareness + (closedToday ? 0 : gain) - (shop.reputation < 35 ? 0.06 : 0.008), 0, 100);
 
+  // ---- mesai ve eksik personel haberleri
+  if (staffNow.uncovered > 0.5 && chance(0.025)) addLog(s, `${shop.name}: bazı saatlerde tezgahta kimse yok, müşteri kapıdan dönüyor. Bir eleman daha al ya da çalışma saatlerini kısalt.`, 'bad', shop.id);
+  else if (staffNow.otPerHead >= 1.5 && chance(0.02)) addLog(s, `${shop.name}: çalışanlar her gün ${staffNow.otPerHead.toFixed(1).replace('.', ',')} saat fazla mesai yapıyor. Yorgunlar, moral düşüyor.`, 'bad', shop.id);
+
   // ---- personel
   const loadRatio = customers / Math.max(1, capacity(s, shop));
   const ik = s.company.execs.some((e) => e.role === 'ik') ? 8 : 0;
@@ -285,6 +296,7 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
     if (loadRatio > 0.97) tgt -= 12;
     if (!st.insured) tgt -= 6;
     if (s.owner.stress > 80 && present) tgt -= 6;
+    tgt -= staffNow.otPerHead * 7;
     st.morale = clamp(st.morale + (tgt - st.morale) * 0.03, 0, 100);
     if (isWorking(st, s.day)) {
       const sickP = 0.0018 + (s.econ.pandemicStage === 1 ? 0.008 : 0) + (ctx.month === 0 || ctx.month === 1 ? 0.0015 : 0);
@@ -368,7 +380,7 @@ function ownerDaily(s: GameState, ctx: DayCtx) {
   } else if (present && shop) {
     o.experience += 1;
     if (ctx.weekday === 0 && !shop.sundayOpen) d -= 0.7;
-    else d += 0.085 * [0.75, 1, 1.4][shop.hours];
+    else d += 0.085 * ownerHoursStress(s, shop);
   } else d -= 0.25;
   const unmanaged = s.shops.filter((sh) => sh.id !== o.shopId && !sh.staff.some((st) => st.role === 'mudur')).length;
   d += 0.035 * unmanaged;

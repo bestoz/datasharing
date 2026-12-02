@@ -7,6 +7,7 @@ import { activeCategories, unitCost, needsDept } from './demand';
 import { shopValue } from './finance';
 import { createShop, openingCost, initProducts, ensureCompetitors } from './init';
 import { postJobAd, severance, ROLE_INFO } from './staff';
+import { HOURS_UNLOCK_DAY, hoursUnlocked } from './hours';
 import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap } from './util';
 
 export type Result = { ok: boolean; msg: string };
@@ -62,6 +63,20 @@ export function toggleCategory(s: GameState, shopId: string, catId: string): Res
   if (!sh) return fail('Dükkan yok');
   sh.products[catId].enabled = !sh.products[catId].enabled;
   return ok(sh.products[catId].enabled ? 'Satışa açıldı.' : 'Satıştan kaldırıldı.');
+}
+
+export function setShopHours(s: GameState, shopId: string, open: number, close: number): Result {
+  const sh = findShop(s, shopId);
+  if (!sh) return fail('Dükkan yok');
+  if (!hoursUnlocked(s)) return fail(`Çalışma saatlerini ${HOURS_UNLOCK_DAY}. günden sonra değiştirebilirsin.`);
+  open = Math.round(clamp(open, 0, 23));
+  close = Math.round(clamp(close, open + 6, 24));
+  if (close - open < 6) return fail('Dükkan en az 6 saat açık kalmalı.');
+  sh.open = open;
+  sh.close = close;
+  const len = close - open;
+  sh.hours = len <= 11 ? 0 : len <= 15 ? 1 : 2;
+  return ok('Çalışma saatleri güncellendi.');
 }
 
 export function setShopSetting<K extends 'hours' | 'sundayOpen' | 'sktPolicy' | 'stockPolicy' | 'autoOrder' | 'veresiye' | 'askidaEkmek'>(s: GameState, shopId: string, key: K, value: Shop[K]): Result {

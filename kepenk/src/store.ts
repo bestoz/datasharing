@@ -5,6 +5,7 @@ import { newGame as createGame, SAVE_VERSION } from './game/engine/init';
 import { advanceDay } from './game/engine/tick';
 import { resolveEvent, dismissEvent } from './game/engine/events';
 import { fmtDate, fmtTL } from './game/engine/util';
+import { checkUnlocks } from './game/engine/unlocks';
 
 export type Screen = 'menu' | 'new' | 'game';
 export type Tab = 'genel' | 'dukkanlar' | 'harita' | 'finans' | 'sirket' | 'piyasa' | 'ayarlar';
@@ -169,7 +170,13 @@ export const useGame = create<Store>()(
       let autosave = false;
       set((st) => {
         if (!st.game || st.game.ending) return;
+        const dayBefore = st.game.day;
         advanceDay(st.game);
+        const opened = st.game.day !== dayBefore ? checkUnlocks(st.game) : null;
+        if (opened && !st.game.ending) {
+          st.results.push({ id: toastId++, icon: '', title: `${opened.feature ? 'Yeni' : 'Yeni bölüm'}: ${opened.name}`, text: opened.feature ? `${opened.text} İşletme Ayarları bölümünde.` : `${opened.text} Dükkan sayfasında seni bekliyor.`, tone: 'good', deltas: [] });
+          if (st.results.length > 3) st.results.shift();
+        }
         if (st.game.flags.autosave) {
           st.game.flags.autosave = false;
           autosave = true;
@@ -197,7 +204,10 @@ export const useGame = create<Store>()(
       set((st) => {
         st.tab = 'dukkanlar';
         st.shopId = id;
-        if (tab) st.shopTab = tab;
+        if (tab) {
+          st.shopTab = tab;
+          if (st.game && tab !== 'ozet') st.game.flags[`tab-${tab}`] = true;
+        }
       }),
     setShopTab: (t) => set((st) => void (st.shopTab = t)),
     setScreen: (s) => set((st) => void (st.screen = s)),

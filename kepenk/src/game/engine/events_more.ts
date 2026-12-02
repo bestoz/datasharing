@@ -1,0 +1,830 @@
+// Yeni olay paketi: mesai, gece, mahalle, iş koluna özel anlar
+import { getNb } from '../data/cities';
+import type { EventChoiceView, GameState, Shop } from '../types';
+import { neighborAvg, ownerPresent, rivalsOf } from './demand';
+import type { EventDef } from './events';
+import { shopHours, staffing } from './hours';
+import { makeStaff, refreshWalkIns } from './staff';
+import { addLog, chance, clamp, earn, fmtTL, P, pick, randInt, spend, uid } from './util';
+
+const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
+const OK: EventChoiceView[] = [C('Tamam')];
+const rep = (sh: Shop, d: number) => (sh.reputation = clamp(sh.reputation + d, 0, 100));
+const aw = (sh: Shop, d: number) => (sh.awareness = clamp(sh.awareness + d, 0, 100));
+const relAll = (sh: Shop, d: number) => sh.neighbors.forEach((n) => (n.relation = clamp(n.relation + d, 0, 100)));
+const stress = (s: GameState, d: number) => (s.owner.stress = clamp(s.owner.stress + d, 0, 100));
+const morale = (sh: Shop, d: number) => sh.staff.forEach((st) => (st.morale = clamp(st.morale + d, 0, 100)));
+const SERVICE = ['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'];
+const goodsLine = (sh?: Shop) => !!sh && !SERVICE.includes(sh.lineId);
+const late = (sh?: Shop) => !!sh && shopHours(sh).close >= 23;
+const can = (s: GameState, amount: number) => s.cash >= amount;
+
+export const MORE_EVENTS: EventDef[] = [
+  // ---------- mesai ve personel ----------
+  {
+    id: 'mesai_isyan',
+    scope: 'shop',
+    cooldown: 60,
+    chance: (s, sh) => (sh && sh.staff.length && staffing(s, sh).otPerHead >= 1.2 ? 0.004 : 0),
+    prepare: (s, sh) => ({ ot: Math.round(staffing(s, sh!).otPerHead * 10) / 10, who: pick(sh!.staff).name }),
+    build: (s, c, sh) => ({
+      title: 'Fazla mesai şikayeti',
+      icon: '😩',
+      text: `${c.who} çay molasında yanına geldi: "Patron, haftalardır her gün ${String(c.ot).replace('.', ',')} saat fazla kalıyoruz. Yorgunuz, evdekiler bizi görmüyor. Ya bir kişi daha alın ya da saatleri kısaltın."`,
+      choices: [
+        C('Bir kişi daha alacağım, söz', 'Personel bölümünden ilan ver. Moral biraz düzelir.', 'good'),
+        C('Kapanışı 2 saat öne çek', 'Daha az müşteri, daha dinlenmiş ekip.', 'neutral'),
+        C(`Mesaiyi zamlı öde ve bayramda ikramiye sözü ver (${fmtTL(P(s, 4000) * sh!.staff.length)})`, 'Para konuşur ama yorgunluk geçmez.', 'neutral'),
+        C('"Herkes böyle çalışıyor" de', 'İstifa riski yüksek.', 'bad'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        morale(sh!, 6);
+        refreshWalkIns(s, sh!);
+        return ['Ekip rahatladı. Personel bölümünde yeni adaylar seni bekliyor, sözünü tutmazsan moral tekrar düşer.', 'good'];
+      }
+      if (i === 1) {
+        const h = shopHours(sh!);
+        sh!.open = h.open;
+        sh!.close = Math.max(h.open + 6, h.close - 2);
+        morale(sh!, 10);
+        return [`Kapanış saati ${sh!.close}:00 oldu. Ekip sevindi, akşam müşterisinin bir kısmını kaçıracaksın.`, 'neutral'];
+      }
+      if (i === 2) {
+        spend(s, P(s, 4000) * sh!.staff.length, 'wages');
+        morale(sh!, 7);
+        return ['Zarflar dağıtıldı. Yüzler gülüyor ama yorgunluk aynı. Bir süre idare ederler.', 'neutral'];
+      }
+      morale(sh!, -14);
+      if (chance(0.4) && sh!.staff.length) {
+        const st = pick(sh!.staff);
+        sh!.staff = sh!.staff.filter((x) => x.id !== st.id);
+        return [`${st.name} ertesi gün önlüğünü bırakıp gitti: "Kendine başka köle bul." Mesai daha da arttı.`, 'bad'];
+      }
+      return ['Ekip sessizce işine döndü ama bakışlar soğuk. Kim önce kaçacak diye bekliyorsun.', 'bad'];
+    },
+  },
+  {
+    id: 'bos_dukkan',
+    scope: 'shop',
+    cooldown: 50,
+    chance: (s, sh) => (sh && staffing(s, sh).uncovered > 1 ? 0.004 : 0),
+    prepare: (s, sh) => ({ loss: Math.round(P(s, randInt(3, 9) * 1000) * (1 + sh!.tier * 0.5)) }),
+    build: (s, c, sh) => ({
+      title: 'Dükkan başsız kaldı',
+      icon: '🚪',
+      text: `Akşamüstü bir komşu aradı: "${sh!.name} açık ama içeride kimse yok. Çocuğun biri tezgahtan bir şeyler alıp kaçtı." Personel yetmediği için dükkan bazı saatler sahipsiz kalıyor. Kasada ${fmtTL(c.loss)} eksik çıktı.`,
+      choices: [
+        C('Hemen eleman ilanı ver', 'Yeni adaylar gelir.', 'good'),
+        C('Çalışma saatlerini kısalt', 'Kimsenin olmadığı saatlerde kepenk insin.', 'neutral'),
+        C('Komşudan göz kulak olmasını rica et', neighborAvg(sh!) >= 55 ? 'Aranız iyi, kabul eder.' : 'Aranız pek iyi değil.', 'risky'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      spend(s, c.loss, 'theft');
+      if (i === 0) {
+        refreshWalkIns(s, sh!);
+        return ['İlan asıldı, adaylar sıraya girdi. Personel bölümünden birini seçmeyi unutma.', 'neutral'];
+      }
+      if (i === 1) {
+        const h = shopHours(sh!);
+        const st = staffing(s, sh!);
+        const cut = Math.min(h.len - 6, Math.ceil(st.uncovered / st.crew));
+        sh!.open = h.open;
+        sh!.close = h.close - Math.max(1, cut);
+        return [`Kapanış ${sh!.close}:00'a çekildi. Artık dükkan sahipsiz kalmıyor.`, 'neutral'];
+      }
+      if (neighborAvg(sh!) >= 55) {
+        relAll(sh!, -2);
+        return ['Komşun "olur canım" dedi ve kapıya bir sandalye çekti. Ama bu böyle sürmez, sen de biliyorsun.', 'neutral'];
+      }
+      return ['Komşun bahane uydurdu. Ertesi gün yine kasa eksik çıktı.', 'bad'];
+    },
+  },
+  {
+    id: 'stajyer',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && sh.staff.length < [4, 8, 16][sh.tier] && (d.month === 8 || d.month === 9 || d.month === 1) ? 0.0012 : 0),
+    build: (s, c, sh) => ({
+      title: 'Meslek lisesinden stajyer',
+      icon: '🎓',
+      text: `Mahalledeki meslek lisesinin öğretmeni geldi. "Hocam, bir öğrencimizin işletmede beceri eğitimi alması lazım. Maaşının bir kısmını devlet karşılıyor, sigortası okuldan. Sizin yanınızda yetişsin isteriz."`,
+      choices: [C('Kabul et, yanımda yetişsin', 'Ucuz el emeği, biraz sabır ister.', 'good'), C('Şu an bakamam, teşekkürler', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Öğretmen anlayışla karşıladı, gelecek dönem tekrar uğrayacağını söyledi.', 'neutral'];
+      const st = makeStaff(s, 'cirak', sh!.cityId, 1.6, { student: true, insured: true });
+      st.wage = Math.round(s.econ.minWage * 0.3);
+      st.morale = 80;
+      st.prevJob = 'Meslek lisesi öğrencisi';
+      sh!.staff.push(st);
+      rep(sh!, 1);
+      return [`${st.name} önlüğünü giydi. Heyecanlı, biraz sakar ama öğrenmeye hevesli.`, 'good'];
+    },
+  },
+  {
+    id: 'rakipten_usta',
+    scope: 'shop',
+    cooldown: 200,
+    chance: (s, sh) => (sh && rivalsOf(s, sh).length && sh.staff.length < [4, 8, 16][sh.tier] && sh.reputation > 55 ? 0.0009 : 0),
+    prepare: (s, sh) => {
+      const rivals = rivalsOf(s, sh!);
+      return rivals.length ? { rival: pick(rivals).name, wage: Math.round(s.econ.minWage * 1.7) } : null;
+    },
+    build: (s, c, sh) => ({
+      title: 'Rakibin ustası kapıda',
+      icon: '🧑‍🔧',
+      text: `${c.rival}'in en iyi ustası gizlice uğradı. "Orada değerim bilinmiyor. ${fmtTL(c.wage)} verirsen yarın sende başlarım, müşterilerimin bir kısmı da benimle gelir."`,
+      choices: [C(`Al onu (${fmtTL(c.wage)}/ay)`, 'Usta ve müşteri gelir, rakip kızar.', 'good', !can(s, c.wage)), C('Rakibin elemanına göz dikmem', 'Esnaf ahlakı.', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) {
+        relAll(sh!, 3);
+        return ['Ustayı kibarca geri çevirdin. Bu hikaye çarşıda duyuldu, esnaf seni takdir ediyor.', 'good'];
+      }
+      const st = makeStaff(s, 'usta', sh!.cityId, 4.2, { insured: true });
+      st.wage = c.wage;
+      st.morale = 85;
+      st.prevJob = `${c.rival} ustası`;
+      sh!.staff.push(st);
+      aw(sh!, 4);
+      relAll(sh!, -3);
+      return [`${st.name} ertesi sabah işbaşı yaptı. Eski müşterilerinden birkaçı şimdiden kapıda. ${c.rival} çarşıda adını kötülüyor.`, 'good'];
+    },
+  },
+  {
+    id: 'bayram_ikramiye',
+    scope: 'shop',
+    cooldown: 150,
+    chance: (s, sh, d) => (sh && sh.staff.length >= 1 && d.special.includes('ramazan') ? 0.006 : 0),
+    build: (s, c, sh) => ({
+      title: 'Bayram yaklaşıyor',
+      icon: '🎁',
+      text: `Bayram yaklaşıyor. Çalışanların aralarında fısıldaşıyor: "Bu sene ikramiye olur mu acaba?" Çocuklarına bayramlık alacaklar.`,
+      choices: [
+        C(`Herkese yarım maaş ikramiye (${fmtTL(sh!.staff.reduce((a, x) => a + x.wage * 0.5, 0))})`, 'Moral tavan yapar.', 'good'),
+        C(`Bir kutu baklava ve bayram harçlığı (${fmtTL(P(s, 1500) * sh!.staff.length)})`, 'Küçük ama gönül alır.', 'neutral'),
+        C('Bu sene işler kötü, yok', 'Moral düşer.', 'bad'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, sh!.staff.reduce((a, x) => a + x.wage * 0.5, 0), 'wages');
+        morale(sh!, 18);
+        return ['Zarfları alınca gözleri doldu. "Allah razı olsun patron" dediler. Bayramdan sonra hepsi daha çok çalışıyor.', 'good'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 1500) * sh!.staff.length, 'wages');
+        morale(sh!, 7);
+        return ['Baklavalar dağıtıldı, el öpüldü. Küçük bir jest ama hatırlanır.', 'good'];
+      }
+      morale(sh!, -12);
+      return ['Kimse bir şey demedi ama bayram ertesi suratlar asık. Biri başka iş baktığını söyledi.', 'bad'];
+    },
+  },
+  // ---------- gece ve saatler ----------
+  {
+    id: 'gece_sarhos',
+    scope: 'shop',
+    cooldown: 70,
+    chance: (s, sh) => (late(sh) ? 0.0025 : 0),
+    build: (s, c, sh) => ({
+      title: 'Gece yarısı misafiri',
+      icon: '🌙',
+      text: `Saat gece yarısına yaklaşıyor. İçeri sallanarak bir adam girdi, yüksek sesle şarkı söylüyor ve tezgaha yaslandı. Diğer müşteriler tedirgin.`,
+      choices: [
+        C('Sakin konuş, bir su ver, yolcu et', 'Usul usul.', 'good'),
+        C('Bekçiyi ara', 'Garantili ama gürültülü.', 'neutral'),
+        C('Görmezden gel', 'Bakalım ne olacak.', 'risky'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        if (chance(0.75)) {
+          rep(sh!, 1);
+          return ['Su içince biraz kendine geldi, özür diledi ve çıktı. Müşteriler sakin tavrını beğendi.', 'good'];
+        }
+        spend(s, P(s, 1200), 'repairs');
+        return ['Konuşmaya çalışırken rafa çarptı, birkaç şişe kırıldı. Sonunda gitti ama zararı sana kaldı.', 'bad'];
+      }
+      if (i === 1) {
+        return ['Bekçi beş dakikada geldi, adamı kibarca evine yolladı. "Gece açık kalan esnafa hep göz kulak oluruz" dedi.', 'neutral'];
+      }
+      if (chance(0.5)) return ['Adam bir süre oyalandı, sonra kendi kendine çıkıp gitti.', 'neutral'];
+      rep(sh!, -3);
+      return ['Adam bir müşteriye laf attı, ortalık karıştı. İki müşteri alışverişi bırakıp çıktı.', 'bad'];
+    },
+  },
+  {
+    id: 'gece_bekci',
+    scope: 'shop',
+    cooldown: 400,
+    chance: (s, sh) => (late(sh) && ((s.flags[`bekci-${sh!.id}`] as number) ?? 0) < s.day ? 0.0012 : 0),
+    build: (s, c, sh) => ({
+      title: 'Mahalle bekçisi',
+      icon: '🔦',
+      text: `Mahallenin gece bekçisi uğradı. "Geç saate kadar açıksın, gece kepengini de ben kollarım. Yıllık ${fmtTL(P(s, 12000))} çay parası verirsen gönül rahatlığıyla uyursun."`,
+      choices: [C(`Anlaştık (${fmtTL(P(s, 12000))}/yıl)`, 'Gece hırsızlık riski yarıya iner.', 'good', !can(s, P(s, 12000))), C('Gerek yok', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Bekçi omuz silkti: "Sen bilirsin, kolay gelsin."', 'neutral'];
+      s.flags[`bekci-${sh!.id}`] = s.day + 365;
+      spend(s, P(s, 12000), 'other');
+      rep(sh!, 1);
+      return ['El sıkıştınız. Artık gece kepengin önünden fener ışığı eksik olmuyor.', 'good'];
+    },
+  },
+  {
+    id: 'gece_gurultu',
+    scope: 'shop',
+    cooldown: 120,
+    chance: (s, sh) => (sh && shopHours(sh).close >= 24 && getNb(sh.nbId).crime <= 3 ? 0.0016 : 0),
+    build: (s, c, sh) => ({
+      title: 'Üst kattan şikayet',
+      icon: '🔊',
+      text: `Üst kattaki apartman sakinleri imza toplamış: "Gece yarısına kadar kapı önünde gürültü, motor sesi, kahkaha. Uyuyamıyoruz. Bir daha olursa zabıtaya gideceğiz."`,
+      choices: [
+        C('Gece 23:00\'te kapat', 'Komşular sevinir, gece cirosu gider.', 'neutral'),
+        C(`Apartmana tatlı götür, kapıya uyarı yaz (${fmtTL(P(s, 1500))})`, 'Gönül al, açık kal.', 'good'),
+        C('Esnafım, açık kalırım', 'Zabıta riski.', 'risky'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        sh!.close = 23;
+        sh!.open = shopHours(sh!).open;
+        relAll(sh!, 4);
+        return ['Kapanışı 23:00\'e çektin. Apartman yöneticisi teşekkür etti.', 'neutral'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 1500), 'other');
+        if (chance(0.7)) {
+          relAll(sh!, 3);
+          return ['Tatlıyı alınca yumuşadılar. "Sen iyi adamsın, yeter ki kapı önü sessiz olsun" dediler.', 'good'];
+        }
+        return ['Tatlıyı aldılar ama dilekçeyi geri çekmediler. Bir süre dikkatli olmalısın.', 'neutral'];
+      }
+      if (chance(0.5)) {
+        spend(s, P(s, 6000), 'fines');
+        return [`Zabıta geldi, "gürültü kirliliği" diye ${fmtTL(P(s, 6000))} ceza yazdı.`, 'bad'];
+      }
+      relAll(sh!, -4);
+      return ['Bu sefer zabıta gelmedi ama apartmanla aran iyice bozuldu.', 'bad'];
+    },
+  },
+  {
+    id: 'sabah_kuyruk',
+    scope: 'shop',
+    cooldown: 90,
+    chance: (s, sh) => (sh && shopHours(sh).open <= 6 && ['firin', 'kahve', 'lokanta', 'bakkal'].includes(sh.lineId) ? 0.002 : 0),
+    build: (s, c, sh) => ({
+      title: 'Sabah kuyruğu',
+      icon: '🌅',
+      text: `Sabahın köründe kepengi kaldırdın, kapıda servis bekleyen işçiler ve namazdan çıkanlardan bir kuyruk var. "Usta bize her sabah 30 sıcak poğaça ayırır mısın? Hepsini peşin alırız."`,
+      choices: [C('Ayır, her sabah hazır olsun', 'Düzenli ve garantili sabah satışı.', 'good'), C('Ne gelirse ilk gelene', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Kuyruk sabah sabah söylendi ama alıştılar.', 'neutral'];
+      sh!.campaigns.push({ id: uid(s, 'cm'), kind: 'sabah', until: s.day + 45, boost: 0.08, discount: 0 });
+      aw(sh!, 3);
+      return ['Anlaştınız. Sabah servisi önünde durup paketleri alıyor. Erken saatler artık dolu.', 'good'];
+    },
+  },
+  // ---------- mahalle ----------
+  {
+    id: 'muhtar_iftar',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && (d.special.includes('ramazan') || d.special.includes('kandil')) ? 0.0025 : 0),
+    build: (s, c, sh) => ({
+      title: 'Muhtardan rica',
+      icon: '🤝',
+      text: `Muhtar uğradı: "Mahallede ihtiyaç sahipleri için bir sofra kuruyoruz. Esnafımızdan destek bekliyoruz. Adınızı da afişe yazarız."`,
+      choices: [
+        C(`Cömert ol (${fmtTL(P(s, 15000))})`, 'Afişte en üstte adın.', 'good', !can(s, P(s, 15000))),
+        C(`Elimden geldiğince (${fmtTL(P(s, 4000))})`, '', 'neutral'),
+        C('Bu ay sıkışığım', '', 'neutral'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 15000), 'marketing');
+        rep(sh!, 5);
+        aw(sh!, 5);
+        relAll(sh!, 4);
+        return ['Sofrada senin adın okundu, dualar edildi. Mahallede itibarın tavan.', 'good'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 4000), 'marketing');
+        rep(sh!, 2);
+        relAll(sh!, 2);
+        return ['Muhtar teşekkür etti, adını afişe ekledi.', 'good'];
+      }
+      return ['Muhtar anlayışla karşıladı. Yine de bazı esnaf "o vermedi" diye konuşuyor.', 'neutral'];
+    },
+  },
+  {
+    id: 'kayip_kedi',
+    scope: 'shop',
+    minor: true,
+    cooldown: 200,
+    chance: (s, sh) => (sh ? 0.0008 : 0),
+    build: (s, c, sh) => ({
+      title: 'Kayıp kedi ilanı',
+      icon: '🐈',
+      text: `Gözleri ağlamaktan kızarmış bir kız çocuğu geldi. "Kedim Pamuk kayboldu. İlanını camınıza asabilir miyim?"`,
+      choices: [C('Tabii, en görünür yere as', '', 'good'), C('Camım reklam panosu değil', '', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) {
+        rep(sh!, -1);
+        return ['Kız boynu bükük çıktı gitti. Annesi olayı mahalle grubunda anlattı.', 'bad'];
+      }
+      rep(sh!, 1);
+      if (chance(0.5)) {
+        aw(sh!, 3);
+        return ['Üç gün sonra bir müşteri ilanı görüp Pamuk’u bulduğunu söyledi. Kız sevinçten sana sarıldı, olay mahallede konuşuldu.', 'good'];
+      }
+      return ['İlanı camın en görünür yerine astın. Kız teşekkür edip koşarak gitti.', 'good'];
+    },
+  },
+  {
+    id: 'grafiti',
+    scope: 'shop',
+    cooldown: 200,
+    chance: (s, sh) => (sh ? 0.0008 * (getNb(sh.nbId).crime + 1) / 3 : 0),
+    build: (s, c, sh) => ({
+      title: 'Kepenge yazı yazılmış',
+      icon: '🎨',
+      text: `Sabah kepengi kaldırırken gördün: biri gece kepengin üstüne sprey boyayla kocaman yazılar yazmış.`,
+      choices: [
+        C(`Boyacı çağır, temizlensin (${fmtTL(P(s, 2500))})`, '', 'neutral'),
+        C(`Mahalledeki gence duvar resmi yaptır (${fmtTL(P(s, 7000))})`, 'Belki ilgi çeker.', 'good'),
+        C('Bırak öyle kalsın', 'Dükkan bakımı düşer.', 'bad'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 2500), 'repairs');
+        return ['Kepenk pırıl pırıl oldu. Bir dahaki sefere kamera mı taksan diye düşünüyorsun.', 'neutral'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 7000), 'marketing');
+        if (chance(0.65)) {
+          aw(sh!, 6);
+          return ['Genç ressam kepengine mahallenin eski halini çizdi. İnsanlar önünde fotoğraf çekiliyor, sosyal medyada paylaşılıyor.', 'good'];
+        }
+        return ['Resim fena olmadı ama kimse pek dikkat etmedi. En azından yazılar kapandı.', 'neutral'];
+      }
+      sh!.decor.condition = clamp(sh!.decor.condition - 8, 0, 100);
+      return ['Yazılar duruyor. Dükkan bakımsız görünüyor, müşteriler fark ediyor.', 'bad'];
+    },
+  },
+  {
+    id: 'unutulan_canta',
+    scope: 'shop',
+    minor: true,
+    cooldown: 150,
+    chance: (s, sh) => (sh ? 0.001 : 0),
+    prepare: (s) => ({ amount: P(s, randInt(5, 20) * 1000) }),
+    build: (s, c, sh) => ({
+      title: 'Unutulan çanta',
+      icon: '👜',
+      text: `Kapanışa doğru tezgahın yanında bir çanta buldun. İçinde cüzdan, ${fmtTL(c.amount)} para ve bir hastane randevu kağıdı var.`,
+      choices: [C('Kimlikten sahibini bul, ulaştır', '', 'good'), C('Karakola teslim et', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 3);
+        aw(sh!, 2);
+        return ['Sahibi yaşlı bir teyzeydi, ağlayarak teşekkür etti. Torunu olayı paylaştı, yorumlarda "dürüst esnaf" yazıyor.', 'good'];
+      }
+      return ['Karakolda tutanak tutuldu. Sahibi ertesi gün çantasını aldı, sana selam bıraktı.', 'neutral'];
+    },
+  },
+  {
+    id: 'yerel_gazete',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh) => (sh && sh.reputation > 60 ? 0.0008 : 0),
+    build: (s, c, sh) => ({
+      title: 'Yerel gazeteden röportaj',
+      icon: '📰',
+      text: `Semt gazetesinden genç bir muhabir geldi. "Mahallenin sevilen esnafını yazıyoruz. Size birkaç soru sorabilir miyim? Fotoğraf da çekeceğiz."`,
+      choices: [C('Memnuniyetle', 'Ücretsiz tanıtım.', 'good'), C(`Tam sayfa ilan da ver (${fmtTL(P(s, 8000))})`, 'Etkisi daha büyük.', 'good'), C('Uğraşamam', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 2) return ['Muhabir başka dükkana geçti. Haftaya komşunun fotoğrafı gazetede.', 'neutral'];
+      if (i === 1) spend(s, P(s, 8000), 'marketing');
+      aw(sh!, i === 1 ? 9 : 4);
+      rep(sh!, 1);
+      return ['Gazete çıktı. Müşteriler kupürü getirip gösteriyor, bazıları "gazetede gördük" diye geliyor.', 'good'];
+    },
+  },
+  {
+    id: 'bagis_kutusu',
+    scope: 'shop',
+    minor: true,
+    cooldown: 300,
+    chance: (s, sh) => (sh ? 0.0006 : 0),
+    build: (s, c, sh) => ({
+      title: 'Bağış kutusu',
+      icon: '🫙',
+      text: `Bir hayır derneğinden gönüllü geldi. Kasanın yanına küçük bir bağış kutusu koymak istiyor, toplananlar köy okullarına kitap olacak.`,
+      choices: [C('Koy, ben de ilk bağışı yapayım', '', 'good'), C('Kasa yanı dolu, olmaz', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Gönüllü teşekkür edip başka dükkana yöneldi.', 'neutral'];
+      spend(s, P(s, 500), 'other');
+      rep(sh!, 2);
+      return ['Kutu kasanın yanında. Müşteriler para üstünü kutuya atıyor, sana da güler yüzle bakıyorlar.', 'good'];
+    },
+  },
+  {
+    id: 'ev_sahibi_satis',
+    scope: 'shop',
+    cooldown: 720,
+    chance: (s, sh) => (sh && sh.rent > 0 && s.day > 180 ? 0.0005 : 0),
+    prepare: (s, sh) => ({ price: Math.round(sh!.rent * randInt(120, 160)) }),
+    build: (s, c, sh) => ({
+      title: 'Ev sahibi dükkanı satıyor',
+      icon: '🏷️',
+      text: `Ev sahibin aradı: "Çocuklar yurt dışında ev alacak, dükkanı satıyorum. Önce sana sordum, ${fmtTL(c.price)} verirsen tapuyu senin üstüne yaparım. Yoksa başkasına satacağım, yeni sahibi ne yapar bilmem."`,
+      choices: [
+        C(`Satın al (${fmtTL(c.price)})`, 'Bir daha kira ödemezsin.', 'good', !can(s, c.price)),
+        C('Param yok, yeni sahiple anlaşırım', 'Yeni sahip kirayı artırabilir.', 'risky'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, c.price, 'investment');
+        sh!.rent = 0;
+        s.flags[`owned-${sh!.id}`] = true;
+        stress(s, -5);
+        return ['Tapuda imzalar atıldı. Artık dükkan senin! Kira derdi bitti, ay sonları daha rahat.', 'good'];
+      }
+      if (chance(0.55)) {
+        sh!.rent = Math.round(sh!.rent * 1.25);
+        return [`Yeni sahip ilk iş kirayı yüzde 25 artırdı. Yeni kira ${fmtTL(sh!.rent)}.`, 'bad'];
+      }
+      return ['Yeni sahip emekli bir öğretmen çıktı. "Sen burada kal evladım" dedi, kira aynı.', 'good'];
+    },
+  },
+  {
+    id: 'fatura_hatasi',
+    scope: 'shop',
+    cooldown: 240,
+    chance: (s, sh) => (sh ? 0.0007 : 0),
+    prepare: (s, sh) => ({ amount: Math.round(P(s, randInt(8, 25) * 1000) * (1 + sh!.tier * 0.6)) }),
+    build: (s, c, sh) => ({
+      title: 'Fahiş elektrik faturası',
+      icon: '⚡',
+      text: `Bu ayki elektrik faturası normalin üç katı geldi: ${fmtTL(c.amount)}. Sayaç yanlış okunmuş olabilir. İtiraz için dağıtım şirketine gidip sıra beklemen gerekiyor.`,
+      choices: [C('İtiraz et, uğraşırım', 'Zaman ve sinir ister.', 'neutral'), C('Öde, kafam rahat etsin', '', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) {
+        spend(s, c.amount, 'utilities');
+        return ['Faturayı ödedin. İçin rahat değil ama en azından elektrik kesilmez.', 'bad'];
+      }
+      stress(s, 6);
+      if (chance(0.7)) {
+        spend(s, c.amount / 3, 'utilities');
+        return ['İki saat sıra bekledin ama haklı çıktın. Sayaç yanlış okunmuş, fatura düzeltildi.', 'good'];
+      }
+      spend(s, c.amount, 'utilities');
+      return ['İtirazın reddedildi. "Kaçak yok, tüketim doğru" dediler. Hem para gitti hem gün.', 'bad'];
+    },
+  },
+  {
+    id: 'kurye_kaza',
+    scope: 'shop',
+    cooldown: 200,
+    chance: (s, sh) => (sh && sh.platforms.length ? 0.0012 : 0),
+    build: (s, c, sh) => ({
+      title: 'Kurye kapının önünde düştü',
+      icon: '🛵',
+      text: `Siparişini almaya gelen genç kurye ıslak yolda kaydı, motoruyla birlikte kapının önüne düştü. Dizi kanıyor, paket dağılmış.`,
+      choices: [C('İçeri al, pansuman yap, siparişi yeniden hazırla', '', 'good'), C('Siparişi yeniden hazırla, gerisi platformun işi', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      spend(s, P(s, 800), 'other');
+      if (i === 0) {
+        rep(sh!, 2);
+        aw(sh!, 2);
+        return ['Kurye çayını içip kendine geldi. Ertesi gün kurye grubunda "en iyi dükkan" diye senden bahsetmiş, siparişlerin daha hızlı çıkıyor.', 'good'];
+      }
+      return ['Sipariş yeniden hazırlandı. Kurye topallayarak yoluna devam etti.', 'neutral'];
+    },
+  },
+  // ---------- mal ve tedarik ----------
+  {
+    id: 'yanlis_teslimat',
+    scope: 'shop',
+    cooldown: 120,
+    chance: (s, sh) => (goodsLine(sh) && sh!.orders.length ? 0.0018 : 0),
+    prepare: (s, sh) => ({ value: Math.round(P(s, randInt(5, 15) * 1000) * (1 + sh!.tier * 0.5)) }),
+    build: (s, c, sh) => ({
+      title: 'Yanlış mal geldi',
+      icon: '📦',
+      text: `Tedarikçinin kamyonu koliyi bıraktı ama açınca gördün: sipariş ettiğin değil, başka bir dükkanın malı. Değeri yaklaşık ${fmtTL(c.value)}. Şoför çoktan gitti.`,
+      choices: [
+        C('Tedarikçiyi ara, iade et', 'Doğrusu bu. Mal gecikebilir.', 'good'),
+        C('Bir şey deme, indirimle sat', 'Kısa vadede kâr, ortaya çıkarsa ayıp.', 'risky'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      const sup = s.suppliers[sh!.supplierId];
+      if (i === 0) {
+        if (sup) sup.relation = clamp(sup.relation + 6, 0, 100);
+        return ['Tedarikçi çok mahcup oldu, doğru malı ertesi gün getirdi ve bir koli de hediye bıraktı. İlişkiniz güçlendi.', 'good'];
+      }
+      if (chance(0.55)) {
+        earn(s, c.value * 0.6, 'income');
+        return [`Malları indirimle sattın, kasaya ${fmtTL(c.value * 0.6)} girdi. Kimse bir şey sormadı.`, 'neutral'];
+      }
+      if (sup) sup.relation = clamp(sup.relation - 15, 0, 100);
+      spend(s, c.value, 'other');
+      return ['Tedarikçi hatayı fark edip aradı. Malı sattığını öğrenince parasını faturaya ekledi ve sana güveni sarsıldı.', 'bad'];
+    },
+  },
+  {
+    id: 'semsiye_firsat',
+    scope: 'shop',
+    cooldown: 120,
+    chance: (s, sh) => (goodsLine(sh) && ['yagmur', 'saganak'].includes(s.econ.weather[sh!.cityId]) ? 0.004 : 0),
+    build: (s, c, sh) => ({
+      title: 'Şemsiyeci kapıda',
+      icon: '☔',
+      text: `Bardaktan boşanırcasına yağmur yağıyor. Bir seyyar toptancı ıslak ıslak girdi: "50 şemsiye var, tanesi ${fmtTL(P(s, 80))}. Kapının önüne koy, yarım saatte biter."`,
+      choices: [C(`Al hepsini (${fmtTL(P(s, 4000))})`, 'Yağmur sürerse iyi kâr.', 'risky'), C('Gerek yok', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Toptancı karşı dükkana geçti, şemsiyeleri orada sattı.', 'neutral'];
+      spend(s, P(s, 4000), 'cogs');
+      if (chance(0.65)) {
+        earn(s, P(s, 9500), 'income');
+        return [`Şemsiyeler kapış kapış gitti! Kasaya ${fmtTL(P(s, 9500))} girdi.`, 'good'];
+      }
+      earn(s, P(s, 2500), 'income');
+      return ['Yağmur yarım saat sonra dindi. Şemsiyelerin çoğu köşede kaldı.', 'bad'];
+    },
+  },
+  {
+    id: 'sicak_su',
+    scope: 'shop',
+    minor: true,
+    cooldown: 100,
+    chance: (s, sh) => (sh && s.econ.weather[sh.cityId] === 'sicak' ? 0.004 : 0),
+    build: (s, c, sh) => ({
+      title: 'Kavurucu sıcak',
+      icon: '🥵',
+      text: `Termometre 40 dereceyi gösteriyor. Kapının önünden geçenler gölge arıyor. Kapıya bir sürahi soğuk su ve bardak koymayı düşünüyorsun.`,
+      choices: [C(`Koy, herkes içsin (${fmtTL(P(s, 600))})`, '', 'good'), C('Gerek yok', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Sıcakta herkes kendi derdinde.', 'neutral'];
+      spend(s, P(s, 600), 'other');
+      rep(sh!, 2);
+      aw(sh!, 2);
+      return ['Gelen geçen su içip dua etti. Birkaçı serinlemek için içeri girip alışveriş de yaptı.', 'good'];
+    },
+  },
+  {
+    id: 'cocuk_cikolata',
+    scope: 'shop',
+    minor: true,
+    cooldown: 200,
+    chance: (s, sh) => (sh && ['bakkal', 'kuruyemis', 'kirtasiye', 'baklava', 'firin'].includes(sh.lineId) ? 0.0012 : 0),
+    build: (s, c, sh) => ({
+      title: 'Cebe atılan çikolata',
+      icon: '🍫',
+      text: `On yaşlarında bir çocuk raftan bir çikolata alıp cebine attı ve kapıya yöneldi. Göz göze geldiniz.`,
+      choices: [
+        C('Yanına çağır, sakince konuş', '', 'good'),
+        C('Ailesini bul, anlat', '', 'neutral'),
+        C('Bağır, herkes duysun', '', 'bad'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 1);
+        return ['Çocuk ağlayarak çikolatayı geri koydu. "Bir daha yapmayacağım" dedi. Ertesi gün babasıyla gelip özür dilediler, artık müdavimin oldular.', 'good'];
+      }
+      if (i === 1) {
+        relAll(sh!, 1);
+        return ['Annesi utançtan kıpkırmızı oldu, parasını ödedi ve teşekkür etti. Mahallede "ne güzel uyarmış" dediler.', 'neutral'];
+      }
+      rep(sh!, -2);
+      return ['Çocuk korkup kaçtı. İçerideki müşteriler sert tavrından rahatsız oldu.', 'bad'];
+    },
+  },
+  {
+    id: 'pos_teklif',
+    scope: 'global',
+    cooldown: 400,
+    chance: (s) => (s.day > 60 ? 0.0008 : 0),
+    build: (s) => ({
+      title: 'Bankadan POS teklifi',
+      icon: '💳',
+      text: `Bir bankanın temsilcisi geldi: "POS cihazınızı bize taşırsanız komisyonu düşürürüz, ilk üç ay da ${fmtTL(P(s, 3000))} iade veririz. Tek şart, hesabınız bizde olacak."`,
+      choices: [C('Taşı', 'Küçük ama düzenli kazanç.', 'good'), C('Bankamdan memnunum', '', 'neutral')],
+    }),
+    resolve: (s, c, i) => {
+      if (i === 1) return ['Temsilci kartını bırakıp gitti.', 'neutral'];
+      earn(s, P(s, 3000) * 3, 'income');
+      s.company.creditScore = clamp(s.company.creditScore + 2, 0, 100);
+      return [`POS cihazları değişti. Üç aylık iade olarak ${fmtTL(P(s, 9000))} hesabına geçti.`, 'good'];
+    },
+  },
+  // ---------- iş koluna özel ----------
+  {
+    id: 'ayakkabi_hatira',
+    scope: 'shop',
+    cooldown: 400,
+    chance: (s, sh) => (sh?.lineId === 'ayakkabi' ? 0.002 : 0),
+    build: (s, c, sh) => ({
+      title: 'Kırk yıllık ayakkabı',
+      icon: '👞',
+      text: `Yaşlı bir amca elinde bir kutuyla geldi. İçinde rahmetli eşiyle düğününde giydiği rugan ayakkabılar var. "Torunum evleniyor, bunları giyip düğüne gitmek istiyorum. Yapabilir misin evladım?"`,
+      choices: [C('Elimden gelenin fazlasını yaparım, para da istemem', '', 'good'), C('Yaparım, emeğin karşılığını alırım', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 4);
+        aw(sh!, 6);
+        return ['Ayakkabılar yepyeni gibi oldu. Amca düğünden fotoğraf getirdi, torunu da sosyal medyada paylaştı. Herkes "o usta kim" diye soruyor.', 'good'];
+      }
+      earn(s, P(s, 1500), 'revenue');
+      rep(sh!, 1);
+      return ['İki gün uğraştın, ayakkabılar parladı. Amca memnun ayrıldı.', 'good'];
+    },
+  },
+  {
+    id: 'ayakkabi_toplu',
+    scope: 'shop',
+    cooldown: 200,
+    chance: (s, sh) => (sh?.lineId === 'ayakkabi' ? 0.0015 : 0),
+    prepare: (s) => ({ value: P(s, randInt(15, 35) * 1000) }),
+    build: (s, c, sh) => ({
+      title: 'Okuldan toplu sipariş',
+      icon: '🏫',
+      text: `Yakındaki bir okulun müdürü, öğrencilerin tören ayakkabılarının ve çantalarının tamirini topluca yaptırmak istiyor. Toplam ${fmtTL(c.value)} iş var ama bir haftada bitmesi lazım.`,
+      choices: [C('Kabul et, gece de çalışırız', 'Stres ve mesai.', 'good'), C('Yetişmez, kibarca reddet', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Müdür başka bir ustaya gitti.', 'neutral'];
+      stress(s, 8);
+      morale(sh!, -4);
+      earn(s, c.value, 'revenue');
+      aw(sh!, 3);
+      return [`Bir hafta gece yarısına kadar çalıştınız ama yetişti. Kasaya ${fmtTL(c.value)} girdi, okul velileri artık sana geliyor.`, 'good'];
+    },
+  },
+  {
+    id: 'emlak_sahte_belge',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh) => (sh?.lineId === 'emlak' ? 0.0018 : 0),
+    prepare: (s) => ({ fee: P(s, randInt(60, 140) * 1000) }),
+    build: (s, c, sh) => ({
+      title: 'Şüpheli satış',
+      icon: '📄',
+      text: `Takım elbiseli biri, "amcamın dairesi" dediği bir evi acilen satmak istiyor. Vekaletname fotokopi, tapu bilgileri tutarsız. "Hızlı satarsan ${fmtTL(c.fee)} komisyon senin" diyor.`,
+      choices: [C('Belgeler tam olmadan iş yapmam', 'Güvenli.', 'good'), C('Alıcı bul, komisyonu al', 'Dolandırıcılık riski.', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 2);
+        return ['Adam söylenerek çıktı. Bir ay sonra haberlerde "sahte vekaletle ev satan çete" yakalandığını okudun. İyi ki bulaşmamışsın.', 'good'];
+      }
+      if (chance(0.35)) {
+        earn(s, c.fee, 'revenue');
+        return [`Satış gerçekleşti, ${fmtTL(c.fee)} komisyon aldın. Ama içinde bir kurt var.`, 'neutral'];
+      }
+      spend(s, c.fee * 1.5, 'fines');
+      rep(sh!, -12);
+      stress(s, 12);
+      return ['Gerçek ev sahibi yurt dışından dönüp savcılığa gitti. Sen de ifadeye çağrıldın, tazminat ödedin, adın gazetelere düştü.', 'bad'];
+    },
+  },
+  {
+    id: 'emlak_kira_tavan',
+    scope: 'shop',
+    cooldown: 240,
+    chance: (s, sh) => (sh?.lineId === 'emlak' ? 0.0015 : 0),
+    build: (s, c, sh) => ({
+      title: 'Ev sahibi kirayı uçurmak istiyor',
+      icon: '🏢',
+      text: `Portföyündeki bir ev sahibi, kiracısını çıkarıp kirayı iki katına çıkarmak istiyor. "Kiracıya bir yolunu bul, çıksın. Yeni kiracıdan komisyonun iki katı senin."`,
+      choices: [C('Yasal yoldan olmaz, kiracıyı korurum', 'Komisyon kaybı.', 'good'), C('Kiracıyı baskıyla çıkar', 'Hızlı para, kötü şöhret.', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 3);
+        return ['Ev sahibi portföyünü başka emlakçıya verdi ama kiracı aile mahallede seni anlattı. Dürüst emlakçı ünü yayılıyor.', 'good'];
+      }
+      earn(s, P(s, 40000), 'revenue');
+      rep(sh!, -8);
+      relAll(sh!, -4);
+      return [`Kiracı aile gözyaşlarıyla taşındı. ${fmtTL(P(s, 40000))} komisyon aldın ama mahallede herkes sana tuhaf bakıyor.`, 'bad'];
+    },
+  },
+  {
+    id: 'emlak_faiz',
+    scope: 'shop',
+    cooldown: 360,
+    chance: (s, sh) => (sh?.lineId === 'emlak' && s.econ.rate < 0.3 ? 0.002 : 0),
+    build: (s, c, sh) => ({
+      title: 'Konut kredisi kampanyası',
+      icon: '🏦',
+      text: `Bankalar düşük faizli konut kredisi kampanyası başlattı. Telefonun susmuyor, herkes "ev bakıyoruz" diyor. Danışman sayını artırmanın tam zamanı olabilir.`,
+      choices: [C(`İlan ve reklama yüklen (${fmtTL(P(s, 15000))})`, 'Talep patlamasından pay al.', 'good'), C('Mevcut düzenle devam', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      sh!.campaigns.push({ id: uid(s, 'cm'), kind: 'kredi', until: s.day + 60, boost: i === 0 ? 0.35 : 0.15, discount: 0 });
+      if (i === 0) {
+        spend(s, P(s, 15000), 'marketing');
+        aw(sh!, 6);
+        return ['İlanların her yerde. İki ay boyunca ofis tıklım tıklım olacak.', 'good'];
+      }
+      return ['Kampanya rüzgarı sana da biraz müşteri getirecek.', 'good'];
+    },
+  },
+  {
+    id: 'firin_elektrik_gece',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh) => (sh?.lineId === 'firin' ? 0.0012 : 0),
+    build: (s, c, sh) => ({
+      title: 'Hamur gece kabarmadı',
+      icon: '🥖',
+      text: `Sabah 4'te fırına geldiğinde gördün: gece elektrik gitmiş, mayalanma dolabı durmuş. Hamurların yarısı kabarmamış. Birazdan kapıda ilk müşteriler olacak.`,
+      choices: [C('Usta ile yeniden yoğur, geç aç', 'Sabah satışı kaçar.', 'neutral'), C('Ne varsa onu pişir', 'Kalite düşer.', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 3000), 'waste');
+        stress(s, 5);
+        return ['Kepengi bir saat geç kaldırdın. Bazı müşteriler başka fırına gitti ama ekmeğin yine nefis.', 'neutral'];
+      }
+      rep(sh!, -4);
+      return ['Ekmekler hamur gibi çıktı. Gün boyu "bugün ekmek kötü" lafını duydun.', 'bad'];
+    },
+  },
+  {
+    id: 'kahve_okey_turnuva',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh) => (sh?.lineId === 'kahve' ? 0.0012 : 0),
+    build: (s, c, sh) => ({
+      title: 'Okey turnuvası teklifi',
+      icon: '🀄',
+      text: `Müdavimlerden biri, hafta sonu dükkanda mahalle okey turnuvası düzenlemeyi öneriyor. "Ödül olarak bir teneke zeytinyağı koyarız, bütün mahalle gelir."`,
+      choices: [C(`Düzenle (${fmtTL(P(s, 3500))})`, 'Kalabalık ve ses.', 'good'), C('Dükkan sakin kalsın', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Müdavimler biraz bozuldu ama sustular.', 'neutral'];
+      spend(s, P(s, 3500), 'marketing');
+      sh!.campaigns.push({ id: uid(s, 'cm'), kind: 'turnuva', until: s.day + 10, boost: 0.25, discount: 0 });
+      aw(sh!, 5);
+      return ['Turnuva olay oldu! Hafta sonu masa bulunmadı, çay ocağı durmadı.', 'good'];
+    },
+  },
+  {
+    id: 'mahalle_dugun',
+    scope: 'shop',
+    cooldown: 240,
+    chance: (s, sh, d) => (sh && d.month >= 4 && d.month <= 8 ? 0.0012 : 0),
+    build: (s, c, sh) => ({
+      title: 'Mahallede düğün var',
+      icon: '💍',
+      text: `Mahallenin en eski ailelerinden birinin kızı evleniyor. Kapına davetiye bıraktılar. Esnaf olarak takı takmak adettendir.`,
+      choices: [
+        C(`Çeyrek altın tak (${fmtTL(P(s, 9000))})`, '', 'good', !can(s, P(s, 9000))),
+        C(`Zarf ver (${fmtTL(P(s, 2500))})`, '', 'neutral'),
+        C('Gidemem, işim var', '', 'neutral'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 9000), 'other');
+        relAll(sh!, 5);
+        rep(sh!, 2);
+        return ['Takıyı takarken anons edildi, alkış koptu. Aile seni hiç unutmayacak.', 'good'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 2500), 'other');
+        relAll(sh!, 2);
+        return ['Halay çektin, zarfı verdin. Güzel bir akşamdı.', 'good'];
+      }
+      relAll(sh!, -2);
+      return ['Düğüne gitmedin. Ertesi gün "esnaf geldi, o gelmedi" lafı kulağına çalındı.', 'neutral'];
+    },
+  },
+];
+
+void ownerPresent;
+void addLog;

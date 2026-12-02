@@ -103,7 +103,7 @@ export const COUNTER_EVENTS: EventDef[] = [
     id: 't_iade',
     scope: 'shop',
     cooldown: 25,
-    chance: (s, sh) => (sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId) ? 0.007 * counterFactor(s, sh) : 0),
+    chance: (s, sh) => (sh && !['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'].includes(sh.lineId) ? 0.007 * counterFactor(s, sh) : 0),
     prepare: (s) => ({ amount: P(s, randInt(1, 6) * 100), who: W() }),
     build: (s, c) => ({
       title: 'İade isteği',

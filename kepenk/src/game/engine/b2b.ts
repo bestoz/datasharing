@@ -156,6 +156,7 @@ export const PLATFORMS: PlatformDef[] = [
   { id: 'sepetgo', name: 'SepetGo', icon: '🛒', desc: 'Dakikalar içinde market teslimatı. Sadece büyümüş ve düzenli stoklu dükkanları kabul ediyor.', commission: 0.15, monthly: 4000, setup: 15000, reach: 0.14, lines: MARKET, minRating: 3.8, minTier: 1, minDays: 60 },
   { id: 'kuryekusu', name: 'Kurye Kuşu', icon: '🐦', desc: 'Yeni ve ucuz platform: komisyonu düşük, kullanıcısı az.', commission: 0.11, monthly: 1000, setup: 3000, reach: 0.06, lines: [...new Set([...FOOD, ...MARKET])], minRating: 0, minTier: 0, minDays: 0 },
   { id: 'randevucepte', name: 'Randevu Cepte', icon: '📅', desc: 'Online randevu uygulaması: boş koltuk kalmaz, yeni müşteri gelir.', commission: 0.08, monthly: 1500, setup: 2000, reach: 0.12, lines: ['kuafor', 'oto', 'kuru'], minRating: 3.5, minTier: 0, minDays: 14 },
+  { id: 'evsepeti', name: 'Ev Sepeti', icon: '🏠', desc: 'Kiralık ve satılık ilan portalı. İlanların binlerce kişiye görünür, aylık paket ücreti var.', commission: 0.04, monthly: 6000, setup: 4000, reach: 0.25, lines: ['emlak'], minRating: 0, minTier: 0, minDays: 7 },
 ];
 export const PLATFORM_MAP = Object.fromEntries(PLATFORMS.map((p) => [p.id, p]));
 

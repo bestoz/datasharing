@@ -95,7 +95,7 @@ export default function Market() {
                   <tr key={c.id}>
                     <td>{c.name}</td>
                     <td>
-                      {WEATHER_INFO[w]?.icon} {WEATHER_INFO[w]?.name}
+                      {WEATHER_INFO[w]?.name}
                     </td>
                     <td className="r">{e.temp[c.id]}°C</td>
                     <td className="small muted">{g.shops.filter((s) => s.cityId === c.id).length ? `${g.shops.filter((s) => s.cityId === c.id).length} dükkan` : ''}</td>

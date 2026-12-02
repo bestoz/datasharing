@@ -14,7 +14,9 @@ npm run build    # dist/ klasörüne statik site (her yerde barındırılabilir)
 
 ## Öne çıkanlar
 
-- **14 iş kolu:** Bakkal & Tekel, Manav, Çiğ Köfteci, Kıraathane → Kafe, Berber & Kuaför, Fırın & Simitçi, Dönerci, Kasap, Kuruyemişçi, Telefoncu, Çiçekçi, Esnaf Lokantası, Wafflecı, Balıkçı. Her birinin 3 büyüme seviyesi, reyonları, sezonları ve riskleri var.
+- **24 iş kolu:** Bakkal & Tekel, Manav, Çiğ Köfteci, Kıraathane → Kafe, Berber & Kuaför, Fırın & Simitçi, Dönerci, Kasap, Kuruyemişçi, Telefoncu, Çiçekçi, Esnaf Lokantası, Wafflecı, Balıkçı, Kırtasiye, Baklavacı, Pideci, Oto Yıkama, Butik, Pet Shop, Nalbur, Kuru Temizleme, Ayakkabı Tamircisi, Emlakçı. Her birinin 3 büyüme seviyesi, reyonları, sezonları ve riskleri var.
+- **Çalışma saatleri:** Her işin olağan saati var (fırın sabah 5'te açılır, tekel gece yarısına kadar açıktır). Birkaç hafta sonra saatleri kendin belirlersin. Uzun saat fazla mesai ve yeterli personel ister.
+- **Gece-gündüz:** Sahnede saat döner, kepenk açılış saatinde kalkar, kapanışta iner. Her şehrin kendi silüeti var.
 - **10 şehir, ~60 gerçek semt:** kira, alım gücü, yaya yoğunluğu, hırsızlık, rakip sayısı, su baskını ve kentsel dönüşüm riski, müşteri profili (öğrenci, emekli, işçi, beyaz yaka, aile, turist).
 - **Pixel art:** canvas ile prosedürel çizilen dükkan görünümü (tabela, tente, vitrin, personel, müşteriler, hava durumu, kırık cam, su baskını, kepenk) ve şehir & Türkiye haritası.
 - **Ekonomi:** enflasyon, kur, faiz, kriz dönemleri, asgari ücret zamları, arka planda seçim dönemi etkisi, salgın, deprem, hava durumu.

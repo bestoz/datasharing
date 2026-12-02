@@ -11,6 +11,7 @@ import { finishGame } from './endings';
 import { loanOffers, takeLoan, overdraftLimit, shopValue } from './finance';
 import { makeStaff, severance } from './staff';
 import { EXTRA_EVENTS } from './events_extra';
+import { MORE_EVENTS } from './events_more';
 import { COUNTER_EVENTS } from './events_counter';
 import { COMPLIANCE_EVENTS } from './compliance';
 import { PLATFORMS, joinPlatform } from './b2b';
@@ -35,7 +36,7 @@ export interface EventDef {
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const OK: EventChoiceView[] = [C('Tamam')];
-const goodsLine = (sh?: Shop) => !!sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId);
+const goodsLine = (sh?: Shop) => !!sh && !['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'].includes(sh.lineId);
 const foodLine = (sh?: Shop) => !!sh && ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'kasap', 'manav', 'pide', 'baklava', 'waffle', 'balikci'].includes(sh.lineId);
 const perishLine = (sh?: Shop) => !!sh && getLine(sh.lineId).categories.some((c) => c.perish >= 0.03 && !c.service);
 const insured = (sh?: Shop) => !!sh && sh.addons.includes('sigorta');
@@ -215,7 +216,7 @@ export const EVENTS: EventDef[] = [
       if (!sh) return 0;
       const nb = getNb(sh.nbId);
       const holiday = d.special.includes('bayram') || d.special.includes('kurban') || d.special.includes('yilbasi') ? 2.5 : 1;
-      return holiday * 0.00035 * Math.pow(nb.crime, 1.5) * (sh.addons.includes('alarm') ? 0.3 : 1) * (sh.addons.includes('kepenk') ? 0.6 : 1) * (hasRole(s, sh, 'guvenlik') ? 0.5 : 1) * (neighborAvg(sh) > 70 ? 0.8 : 1);
+      return holiday * 0.00035 * Math.pow(nb.crime, 1.5) * (sh.addons.includes('alarm') ? 0.3 : 1) * (sh.addons.includes('kepenk') ? 0.6 : 1) * (hasRole(s, sh, 'guvenlik') ? 0.5 : 1) * (neighborAvg(sh) > 70 ? 0.8 : 1) * (((s.flags[`bekci-${sh.id}`] as number) ?? 0) > s.day ? 0.5 : 1);
     },
     prepare: (s, sh) => {
       const cash = Math.round(sh!.register);
@@ -1593,6 +1594,8 @@ export const EVENTS: EventDef[] = [
         petshop: 'bir barınağın aylık mama ihtiyacı',
         nalbur: 'bir müteahhidin acil malzeme siparişi',
         kuru: 'bir otelin bayram öncesi perde ve halı yıkaması',
+        ayakkabi: 'bir otelin 60 çift personel ayakkabısının tamiri',
+        emlak: 'bir şirketin 12 çalışanı için kiralık daire araması',
         lokanta: 'bir fabrikanın 200 kişilik iftar yemeği',
       };
       const value = Math.round(P(s, randInt(15, 60) * 1000) * (1 + sh!.tier * 0.8));
@@ -3075,7 +3078,7 @@ export const EVENTS: EventDef[] = [
   },
 ];
 
-EVENTS.push(...EXTRA_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS);
+EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS);
 export const EVENT_MAP: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 
 // ======================================================================

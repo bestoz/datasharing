@@ -4,6 +4,7 @@ import type { EventChoiceView, GameState, Shop } from '../types';
 import { hasRole } from './demand';
 import type { EventDef } from './events';
 import { chance, clamp, fmtTL, P, spend } from './util';
+import { shopHours, staffing } from './hours';
 
 export interface ComplianceDef {
   id: string;
@@ -139,6 +140,7 @@ const INSPECTORS: Inspector[] = [
     items: (s, sh) => [
       { ok: isCompliant(s, sh, 'isg'), label: 'İş güvenliği uzmanı / işyeri hekimi' },
       { ok: sh.staff.every((x) => x.insured), label: 'Tüm çalışanlar kayıtlı' },
+      { ok: staffing(s, sh).otPerHead <= 2 || chance(0.5), label: 'Fazla mesai sınırına uyulması' },
     ],
   },
   {
@@ -158,7 +160,7 @@ const INSPECTORS: Inspector[] = [
     fine: 30000,
     chance: 0.0012,
     items: (s, sh) => [
-      { ok: !sh.addons.includes('tekel') || sh.hours < 2 || chance(0.4), label: '22:00’den sonra alkol satışı yapılmaması' },
+      { ok: !sh.addons.includes('tekel') || shopHours(sh).close <= 22 || chance(0.9), label: '22:00’den sonra alkol satışı yapılmaması' },
       { ok: !sh.addons.includes('tekel') || chance(0.85), label: '18 yaş altına satış yapılmaması' },
     ],
   },

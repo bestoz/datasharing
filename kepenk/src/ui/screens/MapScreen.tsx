@@ -45,7 +45,7 @@ export default function MapScreen() {
           <Panel title="Türkiye">
             <TurkeyMap selected={cityId} onSelect={(c) => (setCity(c), setNb(null))} counts={counts} />
             <div className="small muted" style={{ marginTop: 6 }}>
-              {WEATHER_INFO[g.econ.weather[cityId]]?.icon} {city.name}: {WEATHER_INFO[g.econ.weather[cityId]]?.name}, {g.econ.temp[cityId]}°C
+              {city.name}: {WEATHER_INFO[g.econ.weather[cityId]]?.name}, {g.econ.temp[cityId]}°C
             </div>
           </Panel>
           {nb ? (

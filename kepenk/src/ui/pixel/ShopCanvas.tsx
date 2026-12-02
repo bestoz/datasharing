@@ -2,6 +2,20 @@ import { useEffect, useRef } from 'react';
 import type { GameState, Shop } from '../../game/types';
 import { drawScene, drawStaticPreview, newSceneState, SH, SW, type SceneModel } from './shopScene';
 import { capacity, ownerPresent } from '../../game/engine/demand';
+import { shopHours } from '../../game/engine/hours';
+import { useGame } from '../../store';
+
+// Sahnelerin ortak saati: oyun akarken döner, durunca durur
+let clockHour = 7.6;
+let clockStamp = 0;
+const HOUR_MS = [0, 2500, 1600, 1000];
+function advanceClock(now: number) {
+  if (now <= clockStamp) return;
+  const dt = clockStamp ? Math.min(200, now - clockStamp) : 0;
+  clockStamp = now;
+  const sp = useGame.getState().speed;
+  if (sp > 0) clockHour = (clockHour + dt / HOUR_MS[sp]) % 24;
+}
 
 export function sceneModel(g: GameState, shop: Shop): SceneModel {
   const last = shop.stats[shop.stats.length - 1];
@@ -42,6 +56,9 @@ export function sceneModel(g: GameState, shop: Shop): SceneModel {
     delivery: shop.orders.some((o) => o.arriveDay === g.day + 1),
     brandColor: shop.usesBrand && g.company.brand.registered ? g.company.brand.color : undefined,
     seed: hash,
+    city: shop.cityId,
+    openH: shopHours(shop).open,
+    closeH: shopHours(shop).close,
   };
 }
 
@@ -67,8 +84,9 @@ export function ShopCanvas({ g, shop, animate = true }: { g: GameState; shop: Sh
       const dt = Math.min(100, now - last);
       last = now;
       acc += dt;
+      advanceClock(now);
       if (acc >= 66) {
-        drawScene(ctx, model.current, st, now, acc);
+        drawScene(ctx, { ...model.current, tod: clockHour }, st, now, acc);
         acc = 0;
       }
       raf = requestAnimationFrame(loop);

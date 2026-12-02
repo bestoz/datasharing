@@ -41,7 +41,7 @@ export default function TopBar() {
       <div className="date">
         <div className="date-d">{fmtDate(g.day, true)}</div>
         <div className="date-s">
-          {WEATHER_INFO[w]?.icon} {city.name} {e.temp[g.homeCityId]}°C {special.map((x) => SPECIAL_NAMES[x]).join(' ')}
+          {city.name} {e.temp[g.homeCityId]}°C {special.map((x) => SPECIAL_NAMES[x]).join(' ')}
         </div>
       </div>
       <div className="speed">

@@ -7,6 +7,7 @@ import { pandemicFactor, type DayCtx } from './economy';
 import { ratingFactor } from './reviews';
 import { socialFactor } from './social';
 import { clamp, diff } from './util';
+import { hoursCapacity, hoursDemand, hoursPhysical } from './hours';
 
 // ---------- Müşteri profili ----------
 export type Segment = 'ogrenci' | 'isci' | 'beyazyaka' | 'emekli' | 'aile' | 'turist';
@@ -71,6 +72,8 @@ const SEG_AFF: Record<string, Partial<Record<Segment, number>>> = {
   butik: { beyazyaka: 1.4, ogrenci: 1.2, aile: 1.0, turist: 1.1, isci: 0.7, emekli: 0.6 },
   petshop: { aile: 1.3, beyazyaka: 1.3, emekli: 1.0, ogrenci: 0.8, isci: 0.7, turist: 0.2 },
   nalbur: { isci: 1.4, aile: 1.2, emekli: 1.0, beyazyaka: 0.8, ogrenci: 0.3, turist: 0.1 },
+  ayakkabi: { emekli: 1.4, isci: 1.2, aile: 1.1, beyazyaka: 0.9, ogrenci: 0.6, turist: 0.2 },
+  emlak: { beyazyaka: 1.3, aile: 1.3, ogrenci: 1.2, emekli: 0.8, isci: 0.8, turist: 0.5 },
   kuru: { beyazyaka: 1.6, aile: 1.1, emekli: 0.9, isci: 0.6, ogrenci: 0.5, turist: 0.6 },
   waffle: { ogrenci: 1.7, aile: 1.1, beyazyaka: 1.0, turist: 1.4, isci: 0.7, emekli: 0.4 },
   balikci: { aile: 1.3, emekli: 1.25, beyazyaka: 1.0, isci: 0.9, turist: 1.0, ogrenci: 0.5 },
@@ -196,7 +199,7 @@ export function ownerSkill(s: GameState) {
 export function capacity(s: GameState, shop: Shop) {
   const line = getLine(shop.lineId);
   const tier = line.tiers[shop.tier];
-  const hoursCap = [0.88, 1, 1.22][shop.hours];
+  const hoursCap = hoursCapacity(s, shop);
   let cap = 0;
   for (const st of shop.staff) {
     if (!isWorking(st, s.day)) continue;
@@ -208,7 +211,7 @@ export function capacity(s: GameState, shop: Shop) {
   }
   cap *= hoursCap;
   if (shop.equipment.broken) cap *= 0.6;
-  const physical = tier.capacity * hoursCap * (shop.addons.includes('oturma') ? 1.15 : 1);
+  const physical = tier.capacity * hoursPhysical(shop) * (shop.addons.includes('oturma') ? 1.15 : 1);
   return Math.max(0, Math.min(cap, physical));
 }
 
@@ -345,13 +348,16 @@ export function potential(s: GameState, shop: Shop, ctx: DayCtx) {
   const trafficMult = [0, 0.58, 0.78, 1.0, 1.28, 1.62][nb.traffic];
   const seg = segments(nb, ctx);
   const segF = segmentFit(line.id, shop.tier, seg);
-  const hoursMult = [0.85, 1, 1.18][shop.hours];
+  const hoursMult = hoursDemand(shop);
   const trafficMod = shop.trafficModUntil > s.day ? shop.trafficMod : 1;
   const pand = pandemicFactor(s, line.pandemic, shop.platforms.length > 0);
   const quake = s.econ.quakeUntil > s.day && s.flags.quakeCity === shop.cityId ? 0.6 : 1;
   const mod = s.flags[`nbMod-${nb.id}`] as { mult: number; until?: number } | undefined;
   const nbMod = mod && (!mod.until || mod.until > s.day) ? mod.mult : 1;
+  // emlak: ekonomiye ve faize çok duyarlı
+  const lineEcon = line.id === 'emlak' ? Math.pow(Math.max(0.3, s.econ.demand), 0.7) * clamp(1.25 - s.econ.rate * 0.8, 0.7, 1.15) : 1;
   return (
+    lineEcon *
     line.potential *
     trafficMult *
     city.demand *

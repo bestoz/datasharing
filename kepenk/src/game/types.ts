@@ -60,6 +60,7 @@ export interface CategoryDef {
   tekel?: boolean; // tekel ruhsatı gerekir
   alcohol?: boolean;
   pl?: boolean; // kendi markan üretilebilir
+  deal?: boolean; // büyük ve seyrek işlem (komisyon): ya olur ya olmaz
   unit: string;
 }
 
@@ -223,7 +224,9 @@ export interface Shop {
   staff: Staff[];
   candidates: Staff[];
   candidatesDay: number;
-  hours: 0 | 1 | 2;
+  hours: 0 | 1 | 2; // eski kayıtlar için
+  open?: number; // açılış saati (0-23)
+  close?: number; // kapanış saati (1-24)
   sundayOpen: boolean;
   sktPolicy: 0 | 1 | 2; // 0 sıkı, 1 normal, 2 gevşek
   stockPolicy: 0 | 1 | 2; // az, normal, bol

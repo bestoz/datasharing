@@ -2,6 +2,7 @@
 import { drawText, fitText, textWidth, drawStyled, fitStyled, styledWidth } from './font';
 import { DECOR_MAP } from '../../game/data/decor';
 import type { Weather } from '../../game/types';
+import { bikeRider, cumba, lookOf, mix, roofTop, tramLine, wallStripes, windowDeco, type CityLook, type StreetState } from './cityLook';
 
 export const SW = 240;
 export const SH = 135;
@@ -38,6 +39,11 @@ export interface SceneModel {
   delivery?: boolean;
   brandColor?: string;
   seed: number;
+  city?: string;
+  tod?: number; // görsel saat (0-24)
+  openH?: number;
+  closeH?: number;
+  night?: boolean; // içeride hesaplanır
 }
 
 export interface Walker {
@@ -53,7 +59,7 @@ export interface Walker {
   bag: boolean;
 }
 
-export interface SceneState {
+export interface SceneState extends StreetState {
   coins: { x: number; y: number; life: number }[];
   courier: { x: number; dir: 1 | -1; stop: number; state: number } | null;
   walkers: Walker[];
@@ -151,12 +157,63 @@ const LINE_ACCENT: Record<string, string> = {
   petshop: '#e67e22',
   nalbur: '#7f8c8d',
   kuru: '#2c3e50',
+  ayakkabi: '#6d4c41',
+  emlak: '#1f6f8b',
 };
 export const lineColor = (id: string) => LINE_ACCENT[id] ?? '#e0a526';
 
-function sky(c: CanvasRenderingContext2D, m: SceneModel, t: number) {
-  const night = m.closed;
-  const [a, b] = night ? ['#141a33', '#2b3157'] : SKY[m.weather];
+const NIGHT_SKY: [string, string] = ['#141a33', '#2b3157'];
+const DUSK_SKY: [string, string] = ['#d9774f', '#f5c189'];
+const blend = (p: [string, string], q: [string, string], f: number): [string, string] => [mix(p[0], q[0], f), mix(p[1], q[1], f)];
+
+export interface Visual {
+  night: boolean;
+  shut: number; // 0 açık, 1 kepenk tamamen kapalı
+  sky: [string, string];
+  sun: { x: number; y: number } | null;
+  dark: number; // 0 gündüz, 1 gece
+  hour?: number;
+}
+
+/** Görsel saate göre gökyüzü, karanlık ve kepenk durumu */
+export function visual(m: SceneModel): Visual {
+  if (m.tod === undefined) return { night: m.closed, shut: m.closed ? 1 : 0, sky: m.closed ? NIGHT_SKY : SKY[m.weather], sun: m.closed ? null : { x: 205, y: 16 }, dark: m.closed ? 1 : 0 };
+  const h = m.tod;
+  const day = SKY[m.weather];
+  const dusk = m.weather === 'gunesli' || m.weather === 'sicak' ? DUSK_SKY : blend(DUSK_SKY, day, 0.55);
+  let sk: [string, string];
+  if (h < 5 || h >= 21) sk = NIGHT_SKY;
+  else if (h < 6) sk = blend(NIGHT_SKY, dusk, h - 5);
+  else if (h < 7.5) sk = blend(dusk, day, (h - 6) / 1.5);
+  else if (h < 17.5) sk = day;
+  else if (h < 19.5) sk = blend(day, dusk, (h - 17.5) / 2);
+  else sk = blend(dusk, NIGHT_SKY, (h - 19.5) / 1.5);
+  const dark = h < 5 || h >= 21 ? 1 : h < 6.5 ? 1 - (h - 5) / 1.5 : h >= 18.5 ? (h - 18.5) / 2.5 : 0;
+  const o = m.openH ?? 8;
+  const c = m.closeH ?? 22;
+  let shut = 1;
+  if (c - o >= 24) shut = 0;
+  else {
+    const since = (h - o + 24) % 24;
+    const len = c - o;
+    if (since < 0.4) shut = 1 - since / 0.4;
+    else if (since < len) shut = 0;
+    else if (since < len + 0.4) shut = (since - len) / 0.4;
+  }
+  if (m.closed) shut = 1;
+  const k = (h - 6.5) / 12.5;
+  const sun = k >= 0 && k <= 1 ? { x: 14 + k * 212, y: 40 - Math.sin(k * Math.PI) * 30 } : null;
+  return { night: h < 5.5 || h >= 20, shut, sky: sk, sun, dark, hour: h };
+}
+
+function sky(c: CanvasRenderingContext2D, m: SceneModel, t: number, look: CityLook, V: Visual) {
+  const night = V.night;
+  const [a, b] = V.sky;
+  skyBody(c, m, t, night, a, b, V.sun);
+  look.back(c, { sky: b, night, weather: m.weather, t });
+}
+
+function skyBody(c: CanvasRenderingContext2D, m: SceneModel, t: number, night: boolean, a: string, b: string, sun: { x: number; y: number } | null) {
   for (let y = 0; y < 100; y++) {
     const f = y / 100;
     rect(c, 0, y, SW, 1, f < 0.5 ? a : b);
@@ -169,8 +226,8 @@ function sky(c: CanvasRenderingContext2D, m: SceneModel, t: number) {
     rect(c, 202, 10, 4, 4, '#141a33');
     return;
   }
-  if (m.weather === 'gunesli' || m.weather === 'sicak') {
-    const sx = 205, sy = 16;
+  if ((m.weather === 'gunesli' || m.weather === 'sicak') && sun) {
+    const sx = Math.round(sun.x), sy = Math.round(sun.y);
     rect(c, sx - 4, sy - 6, 8, 12, '#ffe066');
     rect(c, sx - 6, sy - 4, 12, 8, '#ffe066');
     rect(c, sx - 5, sy - 5, 10, 10, '#ffe066');
@@ -194,28 +251,34 @@ function sky(c: CanvasRenderingContext2D, m: SceneModel, t: number) {
   if (m.weather === 'firtina' && Math.floor(t / 100) % 37 === 0) rect(c, 0, 0, SW, 100, 'rgba(255,255,255,0.35)');
 }
 
-function neighborBuilding(c: CanvasRenderingContext2D, x: number, w: number, trade: string, seed: number, m: SceneModel) {
+function neighborBuilding(c: CanvasRenderingContext2D, x: number, w: number, trade: string, seed: number, m: SceneModel, look: CityLook) {
   srand(seed);
-  const wall = rp(['#c9b79c', '#b5a48a', '#d4c4a8', '#a89f91', '#bfae9a', '#cdbfae']);
-  const top = 6 + Math.floor(r() * 16);
+  const wall = rp(look.walls);
+  const top = look.top[0] + Math.floor(r() * look.top[1]);
+  const win = look.window ?? '#3d566e';
   rect(c, x, top, w, 100 - top, wall);
+  wallStripes(c, look, x, top, w, 58);
   rect(c, x, top, w, 2, shade(wall, 0.8));
+  roofTop(c, look, x, top, w, seed, !!m.night);
+  const bay = look.cumba && r() > 0.35;
   // pencereler
   for (let y = top + 6; y < 54; y += 13) {
-    for (let wx = x + 4; wx < x + w - 8; wx += 12) {
-      rect(c, wx, y, 7, 8, m.closed && r() > 0.5 ? '#f4d27a' : '#3d566e');
+    for (let wx = x + 4 + (look.shutters ? 2 : 0); wx < x + w - 8; wx += look.shutters ? 14 : 12) {
+      rect(c, wx, y, 7, 8, m.night && r() > 0.5 ? '#f4d27a' : win);
       rect(c, wx, y + 8, 7, 1, shade(wall, 0.7));
-      if (!m.closed) rect(c, wx + 1, y + 1, 2, 2, '#6f8fae');
+      if (!m.night) rect(c, wx + 1, y + 1, 2, 2, '#6f8fae');
+      windowDeco(c, look, wx, y, 7, 8, wall);
     }
   }
+  if (bay) cumba(c, x, top, w, wall, win, !!m.night, seed);
   // vitrin
   const sw = w - 6;
   const sx = x + 3;
   rect(c, sx, 60, sw, 10, '#2d3436');
   const label = fitText(trade, sw - 4);
   drawText(c, label, sx + (sw - textWidth(label)) / 2, 62, '#f5f0e6');
-  rect(c, sx, 72, sw, 28, m.closed ? '#555c66' : '#5b7a91');
-  if (m.closed) for (let y = 72; y < 100; y += 2) rect(c, sx, y, sw, 1, '#6f7782');
+  rect(c, sx, 72, sw, 28, m.night ? '#555c66' : '#5b7a91');
+  if (m.night) for (let y = 72; y < 100; y += 2) rect(c, sx, y, sw, 1, '#6f7782');
   else {
     rect(c, sx + 2, 74, sw - 4, 2, '#7fa1b8');
     rect(c, sx + sw - 8, 76, 6, 24, '#3b4a57');
@@ -237,7 +300,7 @@ function signBoard(c: CanvasRenderingContext2D, m: SceneModel, x: number, y: num
       rect(c, x, y, w, h, '#f8f8f0');
       rect(c, x + 1, y + 1, w - 2, h - 2, bg || pal.sign);
       drawStyled(c, label, lx, y + 3, fg || pal.signText, f);
-      if (m.closed) rect(c, x - 1, y - 1, w + 2, h + 2, 'rgba(255,240,180,0.18)');
+      if (m.night) rect(c, x - 1, y - 1, w + 2, h + 2, 'rgba(255,240,180,0.18)');
       break;
     case 'led': {
       rect(c, x, y, w, h, '#111111');
@@ -504,6 +567,46 @@ function interior(c: CanvasRenderingContext2D, m: SceneModel, b: Box, t: number)
       shelves(c, b, ['#7f8c8d', '#95a5a6', '#bdc3c7', '#e74c3c', '#f1c40f', '#2c3e50'], seed, 4);
       for (let i = 0; i < 3; i++) rect(c, b.x + 4 + i * 6, b.y + b.h - 9, 5, 5, ['#ecf0f1', '#3498db', '#e67e22'][i]);
       break;
+    case 'ayakkabi': {
+      for (let row = 0; row < 2; row++) {
+        const y = b.y + 3 + row * 6;
+        rect(c, b.x + 3, y + 4, b.w - 26, 1, '#8d6e63');
+        srand(seed + row);
+        for (let xx = b.x + 4; xx < b.x + b.w - 26; xx += 6) {
+          const col = rp(['#3e2723', '#5d4037', '#1b1b1b', '#8d6e63', '#a1887f', '#c0392b']);
+          rect(c, xx, y + 2, 4, 2, col);
+          px(c, xx, y + 1, col);
+        }
+      }
+      const wx = b.x + b.w - 21;
+      rect(c, wx, b.y + b.h - 9, 17, 5, '#6d4c41');
+      rect(c, wx + 3, b.y + b.h - 14, 8, 5, '#2c3e50');
+      rect(c, wx + 9, b.y + b.h - 16, 2, 3, '#2c3e50');
+      if (Math.floor(t / 200) % 2) px(c, wx + 5, b.y + b.h - 9, '#ecf0f1');
+      rect(c, b.x + 3, b.y + b.h - 10, 15, 6, '#f1c40f');
+      for (let i = 0; i < 3; i++) rect(c, b.x + 5 + i * 4, b.y + b.h - 8, 2, 3, '#7f8c8d');
+      break;
+    }
+    case 'emlak': {
+      srand(seed);
+      const cols = Math.max(1, Math.floor((b.w - 26) / 9));
+      for (let i = 0; i < cols; i++) {
+        for (let row = 0; row < 2; row++) {
+          const x = b.x + 3 + i * 9;
+          const y = b.y + 2 + row * 8;
+          rect(c, x, y, 7, 7, '#fdfefe');
+          rect(c, x + 1, y + 1, 5, 3, rp(['#85c1e9', '#a9dfbf', '#f9e79f', '#f5b7b1']));
+          rect(c, x + 1, y + 5, 5, 1, '#c0392b');
+        }
+      }
+      const dx = b.x + b.w - 21;
+      rect(c, dx, b.y + b.h - 9, 17, 2, '#8d6e63');
+      rect(c, dx + 2, b.y + b.h - 7, 1, 3, '#6d4c41');
+      rect(c, dx + 14, b.y + b.h - 7, 1, 3, '#6d4c41');
+      rect(c, dx + 5, b.y + b.h - 15, 8, 6, '#2c3e50');
+      rect(c, dx + 6, b.y + b.h - 14, 6, 4, Math.floor(t / 900) % 2 ? '#5dade2' : '#48c9b0');
+      break;
+    }
     case 'kuru': {
       rect(c, b.x + 3, b.y + 3, b.w - 22, 1, '#95a5a6');
       srand(seed);
@@ -584,6 +687,14 @@ function glass(c: CanvasRenderingContext2D, m: SceneModel, b: Box) {
   }
 }
 
+function partialShutter(c: CanvasRenderingContext2D, b: Box, k: number) {
+  const h = Math.round(b.h * k);
+  if (h <= 0) return;
+  rect(c, b.x, b.y, b.w, h, '#8a9199');
+  for (let y = b.y; y < b.y + h; y += 2) rect(c, b.x, y, b.w, 1, '#a3aab1');
+  rect(c, b.x, b.y + h - 1, b.w, 1, '#5d646b');
+}
+
 function shutter(c: CanvasRenderingContext2D, b: Box, label: string) {
   rect(c, b.x, b.y, b.w, b.h, '#8a9199');
   for (let y = b.y; y < b.y + b.h; y += 2) rect(c, b.x, y, b.w, 1, '#a3aab1');
@@ -596,28 +707,35 @@ function shutter(c: CanvasRenderingContext2D, b: Box, label: string) {
 
 export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneState, t: number, dt: number) {
   c.imageSmoothingEnabled = false;
-  sky(c, m, t);
+  const look = lookOf(m.city);
+  const V = visual(m);
+  const fmtH = (h: number) => `${String(Math.floor(h) % 24).padStart(2, '0')}:00`;
+  m = { ...m, night: V.night, closed: V.shut >= 1, closedReason: m.closed ? m.closedReason : V.shut >= 1 ? `AÇILIŞ ${fmtH(m.openH ?? 8)}` : '' };
+  sky(c, m, t, look, V);
   const bw = [104, 128, 154][m.tier] ?? 104;
   const x0 = Math.floor((SW - bw) / 2);
   const pal = DECOR_MAP[m.style]?.palette ?? DECOR_MAP.klasik.palette;
 
   // komşular
-  neighborBuilding(c, 0, x0 - 2, m.leftTrade, m.seed + 1, m);
-  neighborBuilding(c, x0 + bw + 2, SW - x0 - bw - 2, m.rightTrade, m.seed + 2, m);
+  neighborBuilding(c, 0, x0 - 2, m.leftTrade, m.seed + 1, m, look);
+  neighborBuilding(c, x0 + bw + 2, SW - x0 - bw - 2, m.rightTrade, m.seed + 2, m, look);
 
   // ana bina
   srand(m.seed);
   if (m.tier < 2) {
     const wall = shade(pal.wall, 0.95);
-    const top = m.tier === 0 ? 14 : 8;
-    rect(c, x0, top, bw, 60 - top, '#d9cbb3');
-    rect(c, x0, top, bw, 2, '#b8a88f');
+    const top = look.mainTop[m.tier] ?? 14;
+    rect(c, x0, top, bw, 60 - top, look.main);
+    wallStripes(c, look, x0, top, bw, 58);
+    rect(c, x0, top, bw, 2, shade(look.main, 0.85));
+    roofTop(c, look, x0, top, bw, m.seed, !!m.night);
     for (let y = top + 6; y < 54; y += 13) {
-      for (let wx = x0 + 6; wx < x0 + bw - 10; wx += 14) {
-        const lit = m.closed && r() > 0.4;
-        rect(c, wx, y, 8, 9, lit ? '#f4d27a' : '#3d566e');
-        rect(c, wx - 1, y + 9, 10, 1, '#a89a82');
+      for (let wx = x0 + 6 + (look.shutters ? 2 : 0); wx < x0 + bw - 10; wx += 14) {
+        const lit = !!m.night && r() > 0.4;
+        rect(c, wx, y, 8, 9, lit ? '#f4d27a' : look.window ?? '#3d566e');
+        rect(c, wx - 1, y + 9, 10, 1, shade(look.main, 0.78));
         if (!lit) rect(c, wx + 1, y + 1, 2, 3, '#6f8fae');
+        windowDeco(c, look, wx, y, 8, 9, look.main);
         if (r() > 0.75) rect(c, wx, y + 6, 8, 3, rp(['#e17055', '#74b9ff', '#55efc4', '#ffeaa7']));
       }
     }
@@ -628,7 +746,7 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
     const clad = m.brandColor ?? pal.trim;
     rect(c, x0, top, bw, 78, shade(pal.wall, 0.95));
     rect(c, x0, top, bw, 4, clad);
-    for (let wx = x0 + 4; wx < x0 + bw - 4; wx += 12) rect(c, wx, top + 8, 10, 26, m.closed ? '#f4d27a' : '#4f6d86');
+    for (let wx = x0 + 4; wx < x0 + bw - 4; wx += 12) rect(c, wx, top + 8, 10, 26, m.night ? '#f4d27a' : '#4f6d86');
     rect(c, x0, top + 36, bw, 2, clad);
     if (m.weather === 'kar') rect(c, x0, top - 1, bw, 2, '#ffffff');
   }
@@ -689,6 +807,10 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
       drawText(c, 'TEKEL', door.x, door.y - 7 + 1, '#ffffff');
     }
   }
+  if (V.shut > 0 && V.shut < 1) {
+    partialShutter(c, win, V.shut);
+    partialShutter(c, door, V.shut);
+  }
   // kirlilik
   if (m.decorCond < 50) {
     srand(m.seed + 3);
@@ -697,12 +819,18 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
   }
 
   // kaldırım & yol
-  rect(c, 0, 100, SW, 12, m.weather === 'kar' ? '#e8eef2' : '#b8b2a7');
-  for (let xx = 0; xx < SW; xx += 8) rect(c, xx, 100, 1, 12, m.weather === 'kar' ? '#d5dde3' : '#a39d92');
-  rect(c, 0, 106, SW, 1, m.weather === 'kar' ? '#d5dde3' : '#a39d92');
+  const pave = m.weather === 'kar' ? '#e8eef2' : look.pave ?? '#b8b2a7';
+  const paveL = m.weather === 'kar' ? '#d5dde3' : look.paveLine ?? '#a39d92';
+  rect(c, 0, 100, SW, 12, pave);
+  for (let xx = 0; xx < SW; xx += 8) rect(c, xx, 100, 1, 12, paveL);
+  rect(c, 0, 106, SW, 1, paveL);
   rect(c, 0, 112, SW, 2, '#7f8c8d');
   rect(c, 0, 114, SW, 21, m.weather === 'yagmur' || m.weather === 'saganak' ? '#3b4148' : '#4a5057');
   for (let xx = (Math.floor(t / 40) % 16) - 16; xx < SW; xx += 16) rect(c, xx, 124, 8, 1, '#d6d6d6');
+
+  tramLine(c, look, st, t, dt, !!m.night);
+  bikeRider(c, look, st, t, dt);
+  look.front?.(c, { sky: V.sky[1], night: !!m.night, weather: m.weather, t }, !!m.night);
 
   // dış eklentiler
   if (m.lineId === 'kuafor') {
@@ -759,7 +887,7 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
   }
 
   // yayalar
-  const spawnEvery = m.closed ? 2400 : (2600 - 2100 * m.traffic) / (1 + m.tier * 0.35);
+  const spawnEvery = m.closed || m.night ? 2400 : (2600 - 2100 * m.traffic) / (1 + m.tier * 0.35);
   if (t - st.lastSpawn > spawnEvery && st.walkers.length < 14) {
     st.lastSpawn = t;
     const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
@@ -858,6 +986,30 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
     for (let xx = 0; xx < SW; xx += 6) px(c, xx + (Math.floor(t / 200) % 6), 96, '#cfe6ff');
   }
 
+  // akşam/gece karartması, vitrin ışığı ve sokak lambaları
+  if (V.dark > 0) {
+    c.fillStyle = `rgba(8,12,38,${(0.36 * V.dark).toFixed(3)})`;
+    c.fillRect(0, 0, SW, SH);
+    if (!m.closed) {
+      c.fillStyle = `rgba(255,214,140,${(0.24 * V.dark).toFixed(3)})`;
+      c.fillRect(win.x, win.y, win.w, win.h);
+      c.fillRect(door.x, door.y, door.w, door.h);
+      c.fillStyle = `rgba(255,214,140,${(0.1 * V.dark).toFixed(3)})`;
+      c.fillRect(win.x - 4, 100, door.x + door.w - win.x + 8, 12);
+    }
+  }
+  for (const lx of [x0 - 9, x0 + bw + 8]) {
+    if (lx < 6 || lx > SW - 6) continue;
+    rect(c, lx, 76, 1, 36, '#3d434a');
+    rect(c, lx - 3, 76, 4, 1, '#3d434a');
+    const lit = V.dark > 0.35;
+    rect(c, lx - 5, 77, 4, 2, lit ? '#ffe9a8' : '#59616a');
+    if (lit) {
+      c.fillStyle = `rgba(255,228,160,${(0.13 * V.dark).toFixed(3)})`;
+      for (let i = 0; i < 31; i++) c.fillRect(lx - 4 - Math.floor(i / 3), 79 + i, 2 + Math.floor((i * 2) / 3), 1);
+    }
+  }
+
   // yağış
   if (m.weather === 'yagmur' || m.weather === 'saganak' || m.weather === 'firtina' || m.weather === 'kar') {
     const target = m.weather === 'saganak' || m.weather === 'firtina' ? 110 : m.weather === 'kar' ? 70 : 60;
@@ -879,9 +1031,19 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
       if (d.x > SW) d.x = 0;
     }
   } else st.drops.length = 0;
-  if (m.weather === 'sicak' && !m.closed) {
+  if (m.weather === 'sicak' && !m.night) {
     for (let xx = 0; xx < SW; xx += 3) if ((xx + Math.floor(t / 90)) % 9 === 0) px(c, xx, 112 + Math.sin((t + xx * 40) / 300) * 2, 'rgba(255,240,200,0.6)');
   }
+  if (V.hour !== undefined) clockLabel(c, V.hour);
+}
+
+function clockLabel(c: CanvasRenderingContext2D, hour: number) {
+  const hh = Math.floor(hour) % 24;
+  const mm = Math.floor((hour - Math.floor(hour)) * 6) * 10;
+  const label = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  c.fillStyle = 'rgba(10,14,20,0.6)';
+  c.fillRect(SW - 28, 2, 26, 9);
+  drawText(c, label, SW - 26, 4, '#f5f0e6');
 }
 
 export function drawStaticPreview(c: CanvasRenderingContext2D, m: SceneModel) {

@@ -44,6 +44,8 @@ export const COMPETITOR_NAMES: Record<string, string[]> = {
   butik: ['Moda Butik', 'Stil Giyim', 'Trend Mağaza', 'Şık Butik', 'Kombin Moda'],
   petshop: ['Pati Pet Shop', 'Mama Dünyası', 'Dost Pet', 'Mırnav Pet'],
   nalbur: ['Usta Nalbur', 'Yapı Hırdavat', 'Vida Nalbur', 'Mahalle Hırdavatçısı'],
+  ayakkabi: ['Usta Kundura', 'Pençe Ayakkabı Tamiri', 'Anahtar & Kundura', 'Deri Usta', 'Kösele Atölyesi'],
+  emlak: ['Güven Emlak', 'Yuva Gayrimenkul', 'Köşe Emlak', 'Anahtar Emlak', 'Merkez Gayrimenkul'],
   kuru: ['Leke Kuru Temizleme', 'Ütü Evi', 'Terzi Usta', 'Beyaz Kuru Temizleme'],
   lokanta: ['Ev Yemekleri Ana Mutfak', 'Usta Lokantası', 'Tencere Lokanta', 'Sofra Lokantası', 'Kardeşler Lokantası'],
 };
@@ -69,6 +71,8 @@ export const CHAIN_NAMES: Record<string, string[]> = {
   butik: ['ModaMax (zincir)', 'Ucuz Giyim A.Ş. (zincir)'],
   petshop: ['PetDünya (zincir)'],
   nalbur: ['YapıMaster (zincir)'],
+  ayakkabi: ['Hızlı Tamir Köşesi (zincir)'],
+  emlak: ['Ev Bulur Gayrimenkul (zincir)', 'Portföy Plus (zincir)'],
   kuru: ['Express Temizleme (zincir)'],
   balikci: ['Balık Dünyası (zincir)'],
 };
@@ -94,6 +98,8 @@ export const NAME_IDEAS: Record<string, string[]> = {
   butik: ['Kombin Butik', 'Stil Moda', 'Şık Giyim', 'Trend Köşe'],
   petshop: ['Pati Dostu', 'Mırnav Pet Shop', 'Can Dostum', 'Pet Sokağı'],
   nalbur: ['Usta Nalbur', 'Vida & Somun', 'Mahalle Hırdavat', 'Yapı Usta'],
+  ayakkabi: ['Usta Eller Kundura', 'Pençe & Taban', 'Deri Atölye', 'Adım Ayakkabı Tamiri', 'Kösele'],
+  emlak: ['Kapı Gayrimenkul', 'Yuva Emlak', 'Anahtar Ofis', 'Köşebaşı Emlak', 'Tapu & Ev'],
   kuru: ['Pırıl Kuru Temizleme', 'Ütü & Terzi', 'Leke Yok', 'Beyaz Temizleme'],
   lokanta: ['Ana Eli Lokanta', 'Tencere Yemekleri', 'Esnaf Sofrası', 'Usta Lokantası'],
 };

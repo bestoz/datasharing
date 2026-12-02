@@ -34,7 +34,7 @@ const rollDiff = (back: string): Diff => {
   return arr[randInt(0, arr.length - 1)];
 };
 const COMPANY_WORD: Record<string, string> = {
-  bakkal: 'Gıda', manav: 'Manavcılık', cigkofte: 'Çiğ Köfte', kahve: 'Kafe', kuafor: 'Kuaför', firin: 'Unlu Mamuller', doner: 'Döner', kasap: 'Et Ürünleri', kuruyemis: 'Kuruyemiş', telefon: 'İletişim', cicekci: 'Çiçekçilik', lokanta: 'Yemek', waffle: 'Tatlı', balikci: 'Su Ürünleri', kirtasiye: 'Kırtasiye', baklava: 'Baklava', pide: 'Pide', oto: 'Oto Bakım', butik: 'Tekstil', petshop: 'Pet', nalbur: 'Yapı Malzemeleri', kuru: 'Tekstil Bakım',
+  bakkal: 'Gıda', manav: 'Manavcılık', cigkofte: 'Çiğ Köfte', kahve: 'Kafe', kuafor: 'Kuaför', firin: 'Unlu Mamuller', doner: 'Döner', kasap: 'Et Ürünleri', kuruyemis: 'Kuruyemiş', telefon: 'İletişim', cicekci: 'Çiçekçilik', lokanta: 'Yemek', waffle: 'Tatlı', balikci: 'Su Ürünleri', kirtasiye: 'Kırtasiye', baklava: 'Baklava', pide: 'Pide', oto: 'Oto Bakım', butik: 'Tekstil', petshop: 'Pet', nalbur: 'Yapı Malzemeleri', kuru: 'Tekstil Bakım', ayakkabi: 'Kundura', emlak: 'Gayrimenkul',
 };
 
 export default function NewGame() {

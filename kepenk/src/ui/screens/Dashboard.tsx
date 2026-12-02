@@ -79,7 +79,7 @@ export function Feed({ g, shopId, limit = 80 }: { g: GameState; shopId?: string;
 
 function FirstSteps({ g }: { g: GameState }) {
   const steps = [
-    { t: 'Zamanı başlat (üstteki ▶ düğmesi)', done: g.day > 2 },
+    { t: 'Zamanı başlat (oynat düğmesine bas)', done: g.day > 2 },
     { t: 'Dükkanına gir, ürün fiyatlarına bak', done: !!g.flags.seenProducts },
     { t: 'Personel sekmesinde adaylara göz at', done: !!g.flags.seenStaff || g.shops.some((s) => s.staff.length >= 2) },
     { t: 'Komşu esnafa bir çay ısmarla', done: g.shops.some((s) => s.neighbors.some((n) => n.lastAction >= 0)) },
