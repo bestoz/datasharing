@@ -1117,6 +1117,38 @@ export const EVENTS: EventDef[] = [
     },
   },
   {
+    id: 'kira_artisi',
+    scope: 'shop',
+    cooldown: 60,
+    prepare: (s, sh, ctx) => {
+      const infl = clamp(ctx.infl ?? 0.12, 0.02, 0.6);
+      return { infl, newRent: Math.round(sh!.rent * (1 + infl)), old: sh!.rent };
+    },
+    build: (s, c, sh) => ({
+      title: 'Kira artışı',
+      icon: '🏠',
+      text: `${ek(sh!.name, 'in')} ev sahibi aradı: "Biliyorsun, her şeye zam geldi. Kirayı TÜFE kadar, %${Math.round(c.infl * 100)} artırıyorum." Kira ${fmtTL(c.old)} yerine ${fmtTL(c.newRent)} olacak.`,
+      choices: [C('Tamam, kabul', 'Ev sahibiyle aran iyi kalır.', 'neutral'), C('Biraz pazarlık et', 'Belki biraz iner, belki ev sahibi bozulur.', 'risky')],
+    }),
+    resolve: (s, c, i, sh) => {
+      const sh2 = sh!;
+      if (i === 0) {
+        sh2.rent = c.newRent;
+        sh2.landlordMood = clamp(sh2.landlordMood + 3, 0, 100);
+        return [`Yeni kira ${fmtTL(c.newRent)}. Ev sahibi teşekkür etti.`, 'neutral'];
+      }
+      if (chance(0.45 + sh2.landlordMood / 300)) {
+        const r = Math.round(sh2.rent * (1 + c.infl * 0.6));
+        sh2.rent = r;
+        sh2.landlordMood = clamp(sh2.landlordMood - 3, 0, 100);
+        return [`Çay içip konuştunuz, biraz indi: yeni kira ${fmtTL(r)}.`, 'good'];
+      }
+      sh2.rent = c.newRent;
+      sh2.landlordMood = clamp(sh2.landlordMood - 8, 0, 100);
+      return [`"Benim de masrafım var" dedi, inmedi. Yeni kira ${fmtTL(c.newRent)}, ev sahibi de biraz bozuldu.`, 'bad'];
+    },
+  },
+  {
     id: 'ev_sahibi_zam',
     scope: 'shop',
     prepare: (s, sh, ctx) => ({ infl: ctx.infl ?? 0.3, demand: (ctx.infl ?? 0.3) + randRange(0.05, 0.22) }),

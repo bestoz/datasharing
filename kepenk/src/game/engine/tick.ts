@@ -568,15 +568,19 @@ export function monthlyUpdate(s: GameState) {
 
   // 11. kira artışları & personel
   for (const sh of s.shops) {
+    // kira altı ayda bir güncellenir: ev sahibi TÜFE kadar ister, yılda bir fazlasını da isteyebilir
+    const half = sh.rentAnniversary - 182;
+    if (s.day >= half && !sh.flagsHalf) {
+      sh.flagsHalf = true;
+      const infl = s.econ.history.slice(-6).reduce((a, h) => a * (1 + h.inflation), 1) - 1;
+      if (infl > 0.02) triggerEvent(s, 'kira_artisi', sh, { infl }, true);
+    }
     if (s.day >= sh.rentAnniversary) {
       sh.rentAnniversary += 365;
-      const yearInfl = s.econ.history.slice(-12).reduce((a, h) => a * (1 + h.inflation), 1) - 1;
-      // çoğu yıl TÜFE kadar artar; ev sahibi arada bir fazlasını ister
-      if (chance(0.18 + (60 - sh.landlordMood) / 300)) triggerEvent(s, 'ev_sahibi_zam', sh, { infl: yearInfl }, true);
-      else {
-        sh.rent = Math.round(sh.rent * (1 + yearInfl));
-        addLog(s, `🏠 ${sh.name}: Yıllık kira artışı ${Math.round(yearInfl * 100)}% (TÜFE). Yeni kira ${fmtTL(sh.rent)}.`, 'info', sh.id);
-      }
+      sh.flagsHalf = false;
+      const infl = s.econ.history.slice(-6).reduce((a, h) => a * (1 + h.inflation), 1) - 1;
+      if (chance(0.18 + (60 - sh.landlordMood) / 300)) triggerEvent(s, 'ev_sahibi_zam', sh, { infl: s.econ.history.slice(-12).reduce((a, h) => a * (1 + h.inflation), 1) - 1 }, true);
+      else triggerEvent(s, 'kira_artisi', sh, { infl }, true);
     }
     for (const st of [...sh.staff]) {
       // yasal asgari ücret

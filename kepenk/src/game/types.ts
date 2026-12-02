@@ -207,6 +207,7 @@ export interface Shop {
   openedDay: number;
   rent: number; // güncel aylık kira (tier çarpanı dahil)
   rentAnniversary: number; // bir sonraki kira artışı günü
+  flagsHalf?: boolean; // altı aylık kira güncellemesi yapıldı mı
   decor: { style: string; condition: number };
   equipment: { level: number; condition: number; brokenUntil: number; broken: boolean };
   addons: string[];

@@ -140,7 +140,7 @@ async function renderShare(w: Wrapped, g: GameState): Promise<Blob> {
   c.font = '800 60px system-ui, -apple-system, sans-serif';
   c.fillText(w.persona.title, 540, y + 128, 920);
   y += 235;
-  c.fillStyle = w.endingGood ? '#7fe0ad' : '#ff9f97';
+  c.fillStyle = w.endingGood ? '#8ccbef' : '#f2a877';
   c.font = '700 40px system-ui, -apple-system, sans-serif';
   c.fillText(w.endingTitle, 540, y, 980);
   c.fillStyle = '#6f7d8e';
