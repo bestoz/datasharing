@@ -1019,3 +1019,13 @@ body:has(.modal-bg) .toasts { top: calc(10px + env(safe-area-inset-top)); bottom
 .past-i .r { text-align: right; flex-shrink: 0; }
 .past-i .r b { color: var(--accent); }
 @media (max-width: 420px) { .past-recs { grid-template-columns: 1fr; } }
+
+/* senaryolar */
+.scen-card { text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, #232a35, #1b2029); color: var(--text); cursor: pointer; font: inherit; }
+.scen-card:hover, .scen-card.on { border-color: var(--accent); }
+.scen-card p { margin: 0; line-height: 1.5; font-size: 14px; }
+.scen-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.scen-h b { font-size: 16px; }
+.scen-tag { color: var(--muted); }
+.scen-goal { font-size: 13px; color: #f0c674; }
+.goal.scen { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }

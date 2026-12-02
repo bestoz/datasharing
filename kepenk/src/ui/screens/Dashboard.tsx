@@ -15,6 +15,7 @@ import { adviceFor, statusSentences } from '../advisor';
 import { activeCategories } from '../../game/engine/demand';
 import type { GameState } from '../../game/types';
 import { LineIcon } from '../pixel/LineIcon';
+import { getScenario } from '../../game/engine/scenarios';
 
 export function alertsFor(g: GameState) {
   const out: { text: string; tone: 'bad' | 'warn' | 'info'; shopId?: string; tab?: string }[] = [];
@@ -119,6 +120,23 @@ function nextGoal(g: GameState): { title: string; why: string; pct?: number; det
 
 function NextGoal({ g }: { g: GameState }) {
   const openShop = useGame((s) => s.openShop);
+  const sc = getScenario(g.flags.scenarioId as string | undefined);
+  const scState = g.flags.scenarioState as string | undefined;
+  if (sc && scState === 'active') {
+    const r = sc.check(g);
+    return (
+      <div className="goal scen">
+        <div className="goal-h">Senaryo · {sc.name}</div>
+        <b className="goal-t">{sc.goal}</b>
+        <p className="goal-w">{r.progress}</p>
+        {r.pct !== undefined && (
+          <div className="goal-bar">
+            <div style={{ width: `${Math.round(Math.max(0.02, Math.min(1, r.pct)) * 100)}%` }} />
+          </div>
+        )}
+      </div>
+    );
+  }
   const goal = nextGoal(g);
   if (!goal) return null;
   return (

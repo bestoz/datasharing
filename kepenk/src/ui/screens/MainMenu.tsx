@@ -5,6 +5,9 @@ import { ShopCanvas } from '../pixel/ShopCanvas';
 import { createPreviewGame } from '../preview';
 import type { GameState } from '../../game/types';
 import { loadHistory, records } from '../../game/engine/wrapped';
+import { SCENARIOS } from '../../game/engine/scenarios';
+import { getLine } from '../../game/data/lines';
+import { getNb, getCity } from '../../game/data/cities';
 import { fmtTL } from '../../game/engine/util';
 
 export function HowTo() {
@@ -49,6 +52,7 @@ export default function MainMenu() {
   const [how, setHow] = useState(false);
   const [showLoad, setShowLoad] = useState(false);
   const [past, setPast] = useState(false);
+  const [scen, setScen] = useState(false);
   const history = useMemo(() => loadHistory(), []);
   const saves = listSaves();
   const auto = saves.find((s) => s.slot === 'auto');
@@ -77,6 +81,7 @@ export default function MainMenu() {
               Kayıt yükle
             </Btn>
             <Btn onClick={() => fileRef.current?.click()}>Dosyadan yükle</Btn>
+            <Btn onClick={() => setScen(true)}>Senaryolar</Btn>
             {history.length > 0 && <Btn onClick={() => setPast(true)}>Geçmiş oyunlar ({history.length})</Btn>}
             <Btn onClick={() => setHow(true)}>Nasıl oynanır?</Btn>
           </div>
@@ -102,6 +107,11 @@ export default function MainMenu() {
           <ShopCanvas g={preview.g} shop={preview.shop} />
         </div>
       </div>
+      {scen && (
+        <Modal title="Senaryolar" onClose={() => setScen(false)}>
+          <Scenarios />
+        </Modal>
+      )}
       {past && (
         <Modal title="Geçmiş oyunlar" onClose={() => setPast(false)}>
           <PastGames />
@@ -181,6 +191,67 @@ function PastGames() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+const DIFF_NAME = { kolay: 'Kolay', normal: 'Normal', zor: 'Zor' } as const;
+
+function Scenarios() {
+  const startScenario = useGame((s) => s.startScenario);
+  const [pick, setPick] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [gender, setGender] = useState<'kadin' | 'erkek'>('kadin');
+  const sc = SCENARIOS.find((x) => x.id === pick);
+  if (sc) {
+    const nb = getNb(sc.nbId);
+    return (
+      <div className="col" style={{ gap: 12 }}>
+        <div className="scen-card on">
+          <div className="scen-h">
+            <b>{sc.name}</b>
+            <span className={`diff-tag ${sc.difficulty}`}>{DIFF_NAME[sc.difficulty]}</span>
+          </div>
+          <p>{sc.desc}</p>
+          <div className="scen-goal">Hedef: {sc.goal}</div>
+          <small className="muted">
+            {getLine(sc.lineId).name} · {nb.name}, {getCity(nb.cityId).name}
+          </small>
+        </div>
+        <div className="field">
+          <label>Adın soyadın</label>
+          <input value={name} maxLength={28} placeholder="ör. Ayşe Yılmaz" onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="pill-group">
+          <button className={gender === 'kadin' ? 'on' : ''} onClick={() => setGender('kadin')}>
+            Kadın
+          </button>
+          <button className={gender === 'erkek' ? 'on' : ''} onClick={() => setGender('erkek')}>
+            Erkek
+          </button>
+        </div>
+        <div className="row between">
+          <Btn onClick={() => setPick(null)}>← Senaryolar</Btn>
+          <Btn kind="primary" disabled={!name.trim()} onClick={() => startScenario(sc.id, name.trim(), gender)}>
+            Başla
+          </Btn>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <p className="small muted">Hazır bir durumla başla, belli bir sürede hedefe ulaşmaya çalış. Hedefe ulaşsan da ulaşamasan da oyuna serbestçe devam edebilirsin.</p>
+      {SCENARIOS.map((x) => (
+        <button key={x.id} className="scen-card" onClick={() => setPick(x.id)}>
+          <div className="scen-h">
+            <b>{x.name}</b>
+            <span className={`diff-tag ${x.difficulty}`}>{DIFF_NAME[x.difficulty]}</span>
+          </div>
+          <small className="scen-tag">{x.tagline}</small>
+          <div className="scen-goal">{x.goal}</div>
+        </button>
+      ))}
     </div>
   );
 }

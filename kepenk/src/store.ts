@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import type { GameState, NewGameSetup } from './game/types';
 import { newGame as createGame, SAVE_VERSION } from './game/engine/init';
+import { checkScenario, getScenario, scenarioStartCash } from './game/engine/scenarios';
 import { advanceDay } from './game/engine/tick';
 import { resolveEvent, dismissEvent, triggerEvent } from './game/engine/events';
 import { fmtDate, fmtTL } from './game/engine/util';
@@ -84,7 +85,8 @@ interface Store {
   ask: { msg: string; onYes: () => void } | null;
   confirm: (msg: string, onYes: () => void) => void;
   closeAsk: () => void;
-  startGame: (setup: NewGameSetup) => void;
+  startGame: (setup: NewGameSetup, scenarioId?: string) => void;
+  startScenario: (id: string, ownerName: string, gender: 'kadin' | 'erkek') => void;
   tick: () => void;
   act: (fn: (s: GameState) => { ok: boolean; msg: string } | void, silent?: boolean) => boolean;
   setSpeed: (v: 0 | 1 | 2 | 3) => void;
@@ -204,8 +206,21 @@ export const useGame = create<Store>()(
     ask: null,
     confirm: (msg, onYes) => set((st) => void (st.ask = { msg, onYes })),
     closeAsk: () => set((st) => void (st.ask = null)),
-    startGame: (setup) => {
+    startScenario: (id, ownerName, gender) => {
+      const sc = getScenario(id);
+      if (!sc) return;
+      const surname = ownerName.trim().split(/\s+/).slice(-1)[0] || 'Esnaf';
+      get().startGame({ ownerName, gender, backstoryId: sc.backstoryId, difficulty: sc.difficulty, startCash: scenarioStartCash(sc), startDebt: 0, cityId: sc.nbId.split('-')[0], nbId: sc.nbId, lineId: sc.lineId, shopName: sc.shopName, decorStyle: 'klasik', companyName: `${surname} Ticaret`, sign: 'boya' } as NewGameSetup, id);
+    },
+    startGame: (setup, scenarioId?: string) => {
       const g = createGame(setup);
+      const sc = getScenario(scenarioId);
+      if (sc) {
+        sc.apply(g);
+        g.flags.scenarioId = sc.id;
+        g.flags.scenarioName = sc.name;
+        g.flags.scenarioState = 'active';
+      }
       set((st) => {
         st.game = g;
         st.screen = 'game';
@@ -213,7 +228,9 @@ export const useGame = create<Store>()(
         st.shopId = null;
         // karşılama: kısa bir pencere, kapatınca zaman akmaya başlar
         const sh = g.shops[0];
-        st.notice = {
+        st.notice = sc
+          ? { title: sc.name, text: `${sc.desc} Hedefin: ${sc.goal} İlerlemeni ana sayfada göreceksin.`, cta: 'Başlayalım' }
+          : {
           title: 'Kepenkler açıldı!',
           text: `${sh?.name ?? 'Dükkanın'} artık açık. Alttaki oynat düğmesiyle zaman akar, müşteriler gelir. Ara ara karşına kararlar çıkacak, sonuçlarını Son olaylar listesinde göreceksin. Dükkanın yeni bölümleri sen alıştıkça açılacak.`,
           cta: 'Başlayalım',
@@ -234,7 +251,8 @@ export const useGame = create<Store>()(
         // bir olay varken ya da yeni çözülmüşken bildirim gösterme: önce sonucu görsün
         const calm = !st.game.pendingEvents.length && st.game.day - ((st.game.flags.lastEventDay as number) ?? -99) >= 2;
         if (st.game.day !== dayBefore && calm) {
-          const n = checkUnlocks(st.game);
+          const sn = checkScenario(st.game);
+          const n = sn ? { ...sn, cta: 'Tamam' } : checkUnlocks(st.game);
           if (n && !st.game.ending) {
             // yeni bölüm: kısa bir bilgi penceresi, okurken oyun durur
             st.notice = n;
