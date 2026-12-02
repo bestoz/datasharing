@@ -10,7 +10,7 @@ import { modalsOpen } from '../components';
 // Sahnelerin ortak saati: oyun akarken döner, durunca durur
 let clockHour = 7.6;
 let clockStamp = 0;
-const HOUR_MS = [0, 2500, 1600, 1000];
+const HOUR_MS = [0, 3200, 2000, 1200];
 function advanceClock(now: number) {
   if (now <= clockStamp) return;
   const dt = clockStamp ? Math.min(200, now - clockStamp) : 0;

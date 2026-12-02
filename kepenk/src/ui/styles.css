@@ -907,3 +907,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .mspeed.paused button.play { color: #241604; background: var(--accent); animation: playpulse 1.6s ease-in-out infinite; }
 @keyframes playpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(240, 169, 59, .55); } 50% { box-shadow: 0 0 0 6px rgba(240, 169, 59, 0); } }
 .mspeed.paused .mspeed-d::after { content: 'Durdu'; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.trait { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 10px; background: #1d232b; border-left: 3px solid var(--accent); }
+.trait b { font-size: 14px; }
+.trait span { font-size: 13px; color: var(--muted); line-height: 1.45; }

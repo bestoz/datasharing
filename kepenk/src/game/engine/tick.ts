@@ -28,6 +28,7 @@ import { checkEndings } from './endings';
 import { dailyReviews } from './reviews';
 import { complianceMonthly } from './compliance';
 import { hoursUtility, ownerHoursStress, staffing } from './hours';
+import { ensureTraits } from './traits';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
@@ -87,6 +88,7 @@ function receiveOrders(s: GameState, shop: Shop) {
 }
 
 function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
+  ensureTraits(s, shop.nbId);
   const line = getLine(shop.lineId);
   const nb = getNb(shop.nbId);
   const sup = SUPPLIER_MAP[shop.supplierId];

@@ -12,6 +12,7 @@ import { loanOffers, takeLoan, overdraftLimit, shopValue } from './finance';
 import { makeStaff, severance } from './staff';
 import { EXTRA_EVENTS } from './events_extra';
 import { MORE_EVENTS } from './events_more';
+import { eventMix } from './traits';
 import { COUNTER_EVENTS } from './events_counter';
 import { COMPLIANCE_EVENTS } from './compliance';
 import { PLATFORMS, joinPlatform } from './b2b';
@@ -3181,7 +3182,7 @@ export function rollEvents(s: GameState, d: DayCtx) {
       for (const sh of s.shops) {
         if (sh.closedUntil > s.day) continue;
         if ((s.cooldowns[`${def.id}-${sh.id}`] ?? -1) > s.day) continue;
-        const p = def.chance(s, sh, d);
+        const p = def.chance(s, sh, d) * eventMix(s, def.id);
         if (p > 0) cands.push({ def, sh, p });
       }
     }

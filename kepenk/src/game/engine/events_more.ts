@@ -4,6 +4,7 @@ import type { EventChoiceView, GameState, Shop } from '../types';
 import { neighborAvg, ownerPresent, rivalsOf } from './demand';
 import type { EventDef } from './events';
 import { shopHours, staffing } from './hours';
+import { hasTrait } from './traits';
 import { makeStaff, refreshWalkIns } from './staff';
 import { addLog, chance, clamp, earn, fmtTL, P, pick, randInt, spend, uid, ek } from './util';
 
@@ -20,6 +21,190 @@ const late = (sh?: Shop) => !!sh && shopHours(sh).close >= 23;
 const can = (s: GameState, amount: number) => s.cash >= amount;
 
 export const MORE_EVENTS: EventDef[] = [
+  // ---------- semt karakterine özel olaylar ----------
+  {
+    id: 'tr_pazarci',
+    scope: 'shop',
+    cooldown: 90,
+    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'pazar') && d.weekday === 2 ? 0.01 : 0),
+    build: (s, c, sh) => ({
+      title: 'Pazarcı kapının önünde',
+      icon: '🧺',
+      text: `Salı pazarı kurulurken bir pazarcı tezgahını tam ${ek(sh!.name, 'in')} önüne açmak istiyor. "Abla/abi, bir haftalık ${fmtTL(P(s, 1500))} veririm, yerini kapatmam, söz."`,
+      choices: [C(`Kabul et (+${fmtTL(P(s, 1500))})`, 'Kapının önü kalabalıklaşır.', 'neutral'), C('Vitrinimin önü kapanmasın', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Pazarcı söylenerek tezgahını iki metre öteye kurdu.', 'neutral'];
+      earn(s, P(s, 1500), 'income');
+      if (chance(0.6)) {
+        aw(sh!, 3);
+        return ['Pazar kalabalığı tezgahın yanından senin dükkana da taştı. İyi bir gündü.', 'good'];
+      }
+      rep(sh!, -2);
+      return ['Tezgah vitrinini kapattı, bazı müşteriler kapını göremedi. Bir dahakine daha dikkatli olursun.', 'bad'];
+    },
+  },
+  {
+    id: 'tr_okul_kermes',
+    scope: 'shop',
+    cooldown: 200,
+    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'okul') && !(d.month >= 5 && d.month <= 7) ? 0.0025 : 0),
+    build: (s) => ({
+      title: 'Okulun kermesi',
+      icon: '🎈',
+      text: `Köşedeki okulun aile birliği uğradı. "Kermes yapıyoruz, köy okullarına kitap alacağız. Esnafımızdan küçük bir destek bekliyoruz."`,
+      choices: [C(`Ürün bağışla (${fmtTL(P(s, 4000))})`, 'Veliler seni tanır.', 'good'), C('Adımı afişe yazın yeter, para veremem', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) return ['Afişte adın yok ama kimse bozulmadı.', 'neutral'];
+      spend(s, P(s, 4000), 'marketing');
+      aw(sh!, 5);
+      rep(sh!, 2);
+      return ['Kermeste adın anons edildi, veliler okul çıkışı dükkana uğramaya başladı.', 'good'];
+    },
+  },
+  {
+    id: 'tr_cami_hayir',
+    scope: 'shop',
+    cooldown: 150,
+    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'cami') && (d.weekday === 5 || d.special.includes('kandil')) ? 0.006 : 0),
+    build: (s) => ({
+      title: 'Cuma çıkışı hayır',
+      icon: '🕌',
+      text: `Caminin derneğinden Hacı Rıza Bey geldi: "Bu cuma namaz çıkışı cemaate lokma dağıtacağız. Katkın olur mu evladım?"`,
+      choices: [C(`Lokmanın masrafını üstlen (${fmtTL(P(s, 6000))})`, 'Cemaat adını anar.', 'good'), C(`Çay ve su ikram et (${fmtTL(P(s, 1500))})`, '', 'neutral'), C('Bu hafta olmaz', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 2) return ['Hacı Rıza Bey "Allah kolaylık versin" deyip gitti.', 'neutral'];
+      spend(s, i === 0 ? P(s, 6000) : P(s, 1500), 'marketing');
+      rep(sh!, i === 0 ? 4 : 2);
+      relAll(sh!, 2);
+      return [i === 0 ? 'Cemaat lokmayı yerken dükkanının adı duyuldu, bir sürü dua aldın.' : 'Namaz çıkışı çay ikramın sevildi.', 'good'];
+    },
+  },
+  {
+    id: 'tr_sanayi_toplu',
+    scope: 'shop',
+    cooldown: 120,
+    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'sanayi') && !d.weekend ? 0.003 : 0),
+    prepare: (s, sh) => ({ value: Math.round(P(s, randInt(8, 25) * 1000) * (1 + sh!.tier * 0.5)) }),
+    build: (s, c) => ({
+      title: 'Sanayiden toplu sipariş',
+      icon: '🔧',
+      text: `Sanayi sitesinin ustabaşı geldi: "Atölyede yirmi kişiyiz. Her hafta toplu alalım, sen de bize fiyat yap. Haftada ${fmtTL(c.value)} iş var."`,
+      choices: [C('Yüzde on indirimle anlaş', 'Düzenli müşteri, küçük kâr.', 'good'), C('Fiyatım belli', 'Belki gider.', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 1) {
+        if (chance(0.5)) {
+          earn(s, c.value * 0.3, 'revenue');
+          return ['Ustabaşı homurdandı ama bu haftalık aldı. Gelecek hafta gelir mi belli değil.', 'neutral'];
+        }
+        return ['Ustabaşı başka dükkana gitti.', 'neutral'];
+      }
+      earn(s, c.value * 0.9 * 0.3, 'revenue');
+      sh!.campaigns.push({ id: uid(s, 'cm'), kind: 'sanayi', until: s.day + 60, boost: 0.08, discount: 0 });
+      aw(sh!, 3);
+      return ['El sıkıştınız. Atölyeler her hafta sana geliyor, ustalar arasında adın yayıldı.', 'good'];
+    },
+  },
+  {
+    id: 'tr_derbi',
+    scope: 'shop',
+    cooldown: 120,
+    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'stadyum') && (d.weekday === 0 || d.weekday === 6) ? 0.006 : 0),
+    build: (s) => ({
+      title: 'Derbi günü',
+      icon: '⚽',
+      text: `Bugün derbi var. Öğleden itibaren sokak forma giymiş taraftarla dolacak. Kalabalık iyi para demek ama maç sonrası ortalık gerilebilir.`,
+      choices: [C(`Ekstra stok ve bir yardımcı (${fmtTL(P(s, 5000))})`, 'Kalabalıktan pay al.', 'good'), C('Normal devam', '', 'neutral'), C('Maç bitmeden kepengi indir', 'Güvenli ama kazanç yok.', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 2) return ['Kepengi erken indirdin. Sokakta bağırış çağırış vardı ama dükkanına bir şey olmadı.', 'neutral'];
+      if (i === 0) spend(s, P(s, 5000), 'other');
+      const gain = P(s, i === 0 ? 14000 : 7000) * (1 + sh!.tier * 0.5);
+      earn(s, gain, 'revenue');
+      if (chance(0.25)) {
+        spend(s, P(s, 6000), 'repairs');
+        return [`Kasa doldu (${fmtTL(gain)}) ama maç çıkışı biri camına tekme attı, cam değişecek.`, 'bad'];
+      }
+      return [`Taraftar akını oldu, kasaya ${fmtTL(gain)} girdi. Maç da güzeldi.`, 'good'];
+    },
+  },
+  {
+    id: 'tr_hastane_gece',
+    scope: 'shop',
+    cooldown: 160,
+    chance: (s, sh) => (sh && hasTrait(s, sh.nbId, 'hastane') ? 0.0018 : 0),
+    build: (s) => ({
+      title: 'Hastane yakınının ricası',
+      icon: '🏥',
+      text: `Yorgun bir kadın geldi. Annesi karşıdaki hastanede yatıyormuş, gece refakatçi kalacakmış. "Biraz yiyecek alacağım ama kartım çekmiyor, yarın getirsem olur mu?"`,
+      choices: [C('Al, parası önemli değil', '', 'good'), C('Yarın getir, deftere yazayım', '', 'neutral'), C('Kusura bakma, olmaz', '', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        rep(sh!, -1);
+        return ['Kadın sessizce çıktı. İçinde bir burukluk kaldı.', 'bad'];
+      }
+      spend(s, P(s, 300), 'other');
+      if (i === 1 && chance(0.85)) return ['Ertesi sabah borcunu ödedi, annesinin iyileştiğini söyledi.', 'good'];
+      rep(sh!, 3);
+      aw(sh!, 2);
+      return ['Kadın ağlayarak teşekkür etti. Hastanede herkese senden bahsetmiş, refakatçiler artık senden alışveriş yapıyor.', 'good'];
+    },
+  },
+  {
+    id: 'tr_yurt_kulup',
+    scope: 'shop',
+    cooldown: 200,
+    chance: (s, sh, d) => (sh && hasTrait(s, sh.nbId, 'yurt') && !(d.month >= 5 && d.month <= 7) ? 0.0022 : 0),
+    build: (s) => ({
+      title: 'Öğrenci kulübü',
+      icon: '🎓',
+      text: `Yurtta kalan iki öğrenci geldi. "Üniversitenin girişimcilik kulübüyüz. Etkinliğimize sponsor olursanız logonuzu afişe koyarız, öğrencilere de indirim kartı dağıtırız."`,
+      choices: [C(`Sponsor ol (${fmtTL(P(s, 5000))})`, 'Öğrenciler gelir.', 'good'), C('Sadece öğrenci indirimi ver', 'Kâr biraz düşer.', 'neutral'), C('Şimdilik değil', '', 'neutral')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 2) return ['Öğrenciler başka mekan aramaya gitti.', 'neutral'];
+      if (i === 0) {
+        spend(s, P(s, 5000), 'marketing');
+        aw(sh!, 7);
+        return ['Etkinlik dolu geçti, logon her yerdeydi. Yurtta herkes seni biliyor artık.', 'good'];
+      }
+      sh!.campaigns.push({ id: uid(s, 'cm'), kind: 'ogrenci', until: s.day + 45, boost: 0.12, discount: 0.05 });
+      return ['Öğrenci kartıyla gelenler çoğaldı. Kârın biraz azaldı ama kapı hiç boş kalmıyor.', 'good'];
+    },
+  },
+  {
+    id: 'tr_santiye_toz',
+    scope: 'shop',
+    cooldown: 120,
+    chance: (s, sh) => (sh && hasTrait(s, sh.nbId, 'insaat') ? 0.0025 : 0),
+    build: (s) => ({
+      title: 'Şantiye tozu',
+      icon: '🏗️',
+      text: `Karşıdaki şantiyede beton dökülüyor. Toz bulutu vitrinini kapladı, müşteriler gözlerini kısarak geçiyor.`,
+      choices: [C(`Vitrini her gün sildir (${fmtTL(P(s, 2000))})`, '', 'neutral'), C('Belediyeye şikayet et', 'Zaman alır.', 'neutral'), C('İşçilere çay götür, sulama yapsınlar', 'Komşuluk.', 'good')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 2000), 'repairs');
+        return ['Vitrin pırıl pırıl. Toz bitmez ama dükkan bakımlı görünüyor.', 'neutral'];
+      }
+      if (i === 1) {
+        if (chance(0.5)) return ['Belediye zabıtası geldi, şantiyeye sulama şartı koydu. Toz azaldı.', 'good'];
+        sh!.decor.condition = clamp(sh!.decor.condition - 6, 0, 100);
+        return ['Şikayetin sıraya girdi, toz sürüyor. Dükkan yıprandı.', 'bad'];
+      }
+      spend(s, P(s, 400), 'other');
+      if (chance(0.75)) {
+        aw(sh!, 2);
+        return ['Ustabaşı çaydan sonra her öğlen yolu sulattı. İşçiler de öğle yemeğini artık senden alıyor.', 'good'];
+      }
+      return ['Çayı içtiler, teşekkür ettiler ama toz devam etti.', 'neutral'];
+    },
+  },
   {
     id: 'siftah',
     scope: 'shop',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useGame, type Tab } from '../store';
+import { markIntendedScroll, useGame, type Tab } from '../store';
 import { dateOf } from '../game/engine/util';
 import { TAB_UNLOCKS, navOpen, tabIsNew } from '../game/engine/unlocks';
 import TopBar from './TopBar';
@@ -28,7 +28,7 @@ const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
 ];
 
 // Bir oyun gününün gerçek süresi (ms): normal, hızlı, çok hızlı
-const INTERVAL = [0, 2400, 1100, 450];
+const INTERVAL = [0, 4000, 1800, 700];
 
 /** Tek, sürekli çalışan saat: geçen süreyi biriktirir, gün süresi dolunca bir gün ilerletir.
  *  Tarayıcı zamanlayıcıyı geciktirse ya da arayüz yeniden çizilse de ilerleme kaybolmaz. */
@@ -196,6 +196,7 @@ function GameView() {
   const lastFocus = useRef(navFocus);
   // sekme değişince sayfa en üstten açılsın. "Göster" ile gelindiyse dükkan bölümlerine kay
   useEffect(() => {
+    markIntendedScroll();
     if (navFocus !== lastFocus.current) {
       lastFocus.current = navFocus;
       requestAnimationFrame(() => document.querySelector('.shop-nav')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));

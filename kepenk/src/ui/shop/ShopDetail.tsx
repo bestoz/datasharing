@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, stripEmoji, type IconName } from '../icons';
-import { useGame } from '../../store';
+import { markIntendedScroll, useGame } from '../../store';
 import type { GameState, Shop, StaffRole } from '../../game/types';
 import { getLine } from '../../game/data/lines';
 import { getCity, getNb } from '../../game/data/cities';
@@ -17,6 +17,7 @@ import { replyReview, reviewIncentive, buyFakeReviews } from '../../game/engine/
 import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engine/social';
 import { shopValue } from '../../game/engine/finance';
 import { ownerSpot, SPOT_TEXT } from '../../game/engine/ownerSpot';
+import { traitsOf } from '../../game/engine/traits';
 import { TAB_INTRO, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
 import { NewsList } from '../shared/News';
 import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
@@ -74,7 +75,10 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
     if (t === 'urunler' && !g.flags.seenProducts) act((s) => void (s.flags.seenProducts = true), true);
     if (t === 'personel' && !g.flags.seenStaff) act((s) => void (s.flags.seenStaff = true), true);
     if (!g.flags[`seenTab-${t}`]) act((s) => void (s.flags[`seenTab-${t}`] = true), true);
-    if (scroll) requestAnimationFrame(() => navRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (scroll) {
+      markIntendedScroll();
+      requestAnimationFrame(() => navRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   };
   return (
     <div>
@@ -1022,10 +1026,24 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
   const sibs = siblingsOf(g, shop);
   const total = myA + rivals.reduce((a, c) => a + competitorAttract(g, c), 0) + sibs.reduce((a, s) => a + attractiveness(g, s).A, 0) + OUTSIDE;
   const seg = segments(nb, dayCtx(g.day));
+  const traits = traitsOf(g, shop.nbId);
   return (
     <div className="col" style={{ gap: 14 }}>
+      {traits.length > 0 && (
+        <Panel title="Semtin karakteri">
+          <div className="col" style={{ gap: 8 }}>
+            {traits.map((t) => (
+              <div key={t.id} className="trait">
+                <b>{t.name}</b>
+                <span>{t.desc}</span>
+              </div>
+            ))}
+            <div className="small muted">Her semtin karakteri farklıdır. Yeni bir semtte dükkan açınca orada başka hikâyelerle karşılaşırsın.</div>
+          </div>
+        </Panel>
+      )}
       <div className="grid g2">
-        <Panel title={`${nb.name} (${nb.district})`}>
+        <Panel title={nb.district && nb.district !== nb.name ? `${nb.name} (${nb.district})` : nb.name}>
           <div className="col">
             <p className="muted" style={{ margin: 0 }}>
               {nb.note}

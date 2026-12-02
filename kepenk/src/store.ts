@@ -146,6 +146,34 @@ export function deleteSave(slot: string) {
   }
 }
 
+/** Bir işlemden sonra sayfa kendi kendine yukarı kaymasın (iPhone Safari kaydırma konumunu korumuyor) */
+let lastIntendedScroll = 0;
+/** Bilerek yapılan kaydırmalar (sekme değiştirme, Göster) korumayı devre dışı bırakır */
+export const markIntendedScroll = () => (lastIntendedScroll = performance.now());
+
+function keepScroll(run: () => void) {
+  if (typeof document === 'undefined') return run();
+  const el = document.querySelector('.content') as HTMLElement | null;
+  const y = el?.scrollTop ?? 0;
+  const wy = window.scrollY;
+  const t0 = performance.now();
+  const sig = () => {
+    const st = useGame.getState();
+    return `${st.tab}|${st.shopId}|${st.shopTab}`;
+  };
+  const s0 = sig();
+  run();
+  const fix = () => {
+    if (lastIntendedScroll >= t0 || sig() !== s0) return;
+    if (el && el.isConnected && Math.abs(el.scrollTop - y) > 80) el.scrollTop = y;
+    if (Math.abs(window.scrollY - wy) > 80) window.scrollTo(0, wy);
+  };
+  requestAnimationFrame(() => {
+    fix();
+    requestAnimationFrame(fix);
+  });
+}
+
 export const useGame = create<Store>()(
   immer((set, get) => ({
     game: null,
@@ -214,9 +242,11 @@ export const useGame = create<Store>()(
     },
     act: (fn, silent) => {
       let res: { ok: boolean; msg: string } | void = undefined;
-      set((st) => {
-        if (st.game) res = fn(st.game);
-      });
+      keepScroll(() =>
+        set((st) => {
+          if (st.game) res = fn(st.game);
+        }),
+      );
       const r = res as { ok: boolean; msg: string } | undefined;
       if (r && !silent && r.msg) get().toast(r.msg, r.ok);
       return r ? r.ok : true;

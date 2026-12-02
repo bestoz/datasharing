@@ -9,6 +9,7 @@ import { makeStaff, refreshWalkIns } from './staff';
 import { addLog, chance, clamp, emptyMonth, pick, randInt, randRange, shuffle, uid } from './util';
 import { categoryAvailable, potential, marketShare, categoryDemandPerCustomer, shopMix, capacity } from './demand';
 import { defaultHours } from './hours';
+import { ensureTraits } from './traits';
 
 export const SAVE_VERSION = 1;
 
@@ -207,6 +208,7 @@ export function createShop(s: GameState, o: CreateShopOpts): Shop {
   }
   refreshWalkIns(s, shop);
   s.shops.push(shop);
+  ensureTraits(s, o.nbId);
   ensureCompetitors(s, o.lineId, o.nbId);
   initProducts(s, shop);
   s.stats.shopsOpened += 1;
@@ -287,6 +289,8 @@ export function newGame(setup: NewGameSetup): GameState {
     stats: { totalRevenue: 0, eventsSeen: 0, thievesCaught: 0, shopsOpened: 0, shopsClosed: 0 },
   };
   s.flags.difficulty = setup.difficulty ?? 'normal';
+  // her oyunda olayların sıklığı farklı karışsın
+  s.flags.mixSeed = randInt(1, 999999999);
   if (setup.difficulty === 'kolay') s.cash = Math.round(s.cash * 1.25);
   updateWeather(s, dayCtx(0));
   if (setup.startDebt > 0) {

@@ -8,6 +8,7 @@ import { ratingFactor } from './reviews';
 import { socialFactor } from './social';
 import { clamp, diff } from './util';
 import { hoursCapacity, hoursDemand, hoursPhysical } from './hours';
+import { traitFactor } from './traits';
 
 // ---------- Müşteri profili ----------
 export type Segment = 'ogrenci' | 'isci' | 'beyazyaka' | 'emekli' | 'aile' | 'turist';
@@ -365,6 +366,7 @@ export function potential(s: GameState, shop: Shop, ctx: DayCtx) {
     tier.ppAffinity[nb.pp - 1] *
     segF *
     seasonalFactor(s, shop, ctx) *
+    traitFactor(s, shop, ctx) *
     weatherFactor(s, shop) *
     s.econ.demand *
     hoursMult *
