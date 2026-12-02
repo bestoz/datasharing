@@ -15,6 +15,10 @@ import { ensureRival } from './rivals';
 
 export const SAVE_VERSION = 1;
 
+/** Açılış kredisi: 36 ay, aylık %1,75 */
+export const START_LOAN_RATE = 0.0175;
+export const startLoanInstallment = (amount: number) => Math.round((amount * START_LOAN_RATE) / (1 - Math.pow(1 + START_LOAN_RATE, -36)));
+
 export function rollStartCash(backstoryId: string) {
   const b = BACKSTORIES.find((x) => x.id === backstoryId) ?? BACKSTORIES[0];
   return Math.round(randRange(b.min, b.max) / 5000) * 5000;
@@ -302,6 +306,12 @@ export function newGame(setup: NewGameSetup): GameState {
     const r = 0.035;
     const inst = Math.round((setup.startDebt * r) / (1 - Math.pow(1 + r, -months)));
     s.loans.push({ id: uid(s, 'ln'), kind: 'ticari', name: 'İhtiyaç Kredisi (başlangıç)', principal: setup.startDebt, balance: setup.startDebt, monthlyRate: r, monthsLeft: months, installment: inst, missed: 0, takenDay: 0 });
+  }
+  if (setup.startLoan && setup.startLoan > 0) {
+    const months = 36;
+    const inst = Math.round((setup.startLoan * START_LOAN_RATE) / (1 - Math.pow(1 + START_LOAN_RATE, -months)));
+    s.loans.push({ id: uid(s, 'ln'), kind: 'esnaf', name: 'Esnaf Destek Kredisi (açılış)', principal: setup.startLoan, balance: setup.startLoan, monthlyRate: START_LOAN_RATE, monthsLeft: months, installment: inst, missed: 0, takenDay: 0 });
+    s.flags.esnafLoanUsed = true;
   }
   const cost = openingCost(s, setup.lineId, setup.nbId, setup.decorStyle, setup.sign);
   s.cash -= cost.total;

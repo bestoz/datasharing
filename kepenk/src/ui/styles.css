@@ -975,3 +975,4 @@ body:has(.modal-bg) .toasts { top: calc(10px + env(safe-area-inset-top)); bottom
 .bulk-l { display: flex; flex-direction: column; min-width: 0; }
 .bulk-l small { color: var(--muted); font-size: 11.5px; }
 @media (max-width: 760px) { .bulk-r { flex-direction: column; align-items: flex-start; gap: 6px; } }
+.loan-pick { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #4a3f2a; display: flex; flex-direction: column; gap: 8px; }

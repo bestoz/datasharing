@@ -521,6 +521,8 @@ export interface NewGameSetup {
   backstoryId: string;
   startCash: number;
   startDebt: number;
+  /** açılışta çekilen esnaf kredisi (startCash'e dahil) */
+  startLoan?: number;
   cityId: string;
   nbId: string;
   lineId: string;

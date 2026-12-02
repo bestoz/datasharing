@@ -3,7 +3,7 @@ import { useGame } from '../../store';
 import { BACKSTORIES, DECOR_MAP, SIGN_MAP } from '../../game/data/decor';
 import { getCity, getNb } from '../../game/data/cities';
 import { getLine } from '../../game/data/lines';
-import { rollStartCash, openingCost, titleCase } from '../../game/engine/init';
+import { rollStartCash, openingCost, titleCase, startLoanInstallment } from '../../game/engine/init';
 import { fmtTL, randInt } from '../../game/engine/util';
 import { Btn, Panel } from '../components';
 import { CITIES } from '../../game/data/cities';
@@ -60,7 +60,8 @@ export default function NewGame() {
   const [signFg, setSignFg] = useState('');
   const [signBg, setSignBg] = useState('');
   const backstory = BACKSTORIES.find((b) => b.id === back)!;
-  const totalCash = cash + backstory.debt;
+  const [loan, setLoan] = useState(0);
+  const totalCash = cash + backstory.debt + loan;
   const cost = nbId ? openingCost(null, lineId, nbId, decor, sign) : null;
 
   const preview = useMemo(() => (nbId ? createPreviewGame({ lineId, nbId, name: name || 'Dükkanım', decor, sign, signFont, signFg, signBg }) : null), [lineId, nbId, name, decor, sign, signFont, signFg, signBg]);
@@ -82,7 +83,7 @@ export default function NewGame() {
       setStep(step + 1);
       return;
     }
-    start({ ownerName: owner.trim(), gender, difficulty, companyName: companyName.trim(), backstoryId: back, startCash: totalCash, startDebt: backstory.debt, cityId, nbId, lineId, shopName: name.trim(), decorStyle: decor, sign, signFont, signFg, signBg });
+    start({ ownerName: owner.trim(), gender, difficulty, companyName: companyName.trim(), backstoryId: back, startCash: totalCash, startDebt: backstory.debt, startLoan: loan, cityId, nbId, lineId, shopName: name.trim(), decorStyle: decor, sign, signFont, signFg, signBg });
   };
 
   return (
@@ -148,6 +149,23 @@ export default function NewGame() {
               <b>{fmtTL(totalCash, false)}</b>
             </div>
             {backstory.debt > 0 && <div className="alert">Bunun {fmtTL(backstory.debt)} kadarı kredi. 24 ay boyunca her ay taksit ödeyeceksin.</div>}
+            <div className="loan-pick">
+              <div className="loan-h">
+                <b>Esnaf kredisi</b> <span className="muted small">isteğe bağlı</span>
+              </div>
+              <div className="pill-group">
+                {[0, 250000, 500000].map((v) => (
+                  <button key={v} className={loan === v ? 'on' : ''} onClick={() => setLoan(v)}>
+                    {v ? `${v / 1000} bin ₺` : 'Kredi yok'}
+                  </button>
+                ))}
+              </div>
+              <div className="small muted">
+                {loan
+                  ? `36 ay boyunca her ay ${fmtTL(startLoanInstallment(loan))} taksit. Daha büyük ya da daha iyi bir yerde başlarsın ama işler kötü giderse borç da büyür.`
+                  : 'Kredi çekersen daha pahalı işlere ve semtlere gücün yeter, ama her ay taksit ödersin.'}
+              </div>
+            </div>
           </div>
         </div>
       )}
