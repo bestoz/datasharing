@@ -19,6 +19,7 @@ import { shopValue } from '../../game/engine/finance';
 import { ownerSpot, SPOT_TEXT } from '../../game/engine/ownerSpot';
 import { traitsOf } from '../../game/engine/traits';
 import { PERSONA } from '../../game/engine/rivals';
+import { CAST_INFO, castOf, relWord } from '../../game/engine/cast';
 import { TAB_INTRO, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
 import { NewsList } from '../shared/News';
 import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
@@ -1043,6 +1044,22 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
               </div>
             ))}
             <div className="small muted">Her semtin karakteri farklıdır. Yeni bir semtte dükkan açınca orada başka hikâyelerle karşılaşırsın.</div>
+          </div>
+        </Panel>
+      )}
+      {castOf(g, shop.nbId).length > 0 && (
+        <Panel title="Mahallenin tanıdık yüzleri">
+          <div className="col" style={{ gap: 6 }}>
+            {castOf(g, shop.nbId).map((m) => (
+              <div key={m.role} className="cast-row">
+                <div>
+                  <b>{m.name}</b>
+                  <span>{CAST_INFO[m.role].title} · {CAST_INFO[m.role].desc}</span>
+                </div>
+                <span className={`cast-rel ${m.rel >= 58 ? 'good' : m.rel < 40 ? 'bad' : ''}`}>{relWord(m.rel)}</span>
+              </div>
+            ))}
+            <div className="small muted">Onlarla aran zamanla değişir. Arası iyi olanlar sana müşteri, iş ve iyilik getirir.</div>
           </div>
         </Panel>
       )}

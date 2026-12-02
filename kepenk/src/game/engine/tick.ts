@@ -30,6 +30,7 @@ import { complianceMonthly } from './compliance';
 import { hoursUtility, ownerHoursStress, staffing } from './hours';
 import { ensureTraits } from './traits';
 import { rivalsDaily } from './rivals';
+import { castDaily, ensureCast } from './cast';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
@@ -50,6 +51,7 @@ export function advanceDay(s: GameState) {
   updateWeather(s, ctx);
   dailyMacro(s);
   rivalsDaily(s);
+  castDaily(s, (a) => earn(s, a, 'income'), (t, id) => addLog(s, t, 'good', id));
   for (const shop of [...s.shops]) simulateShop(s, shop, ctx);
   ownerDaily(s, ctx);
   brandDaily(s);
@@ -91,6 +93,7 @@ function receiveOrders(s: GameState, shop: Shop) {
 
 function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
   ensureTraits(s, shop.nbId);
+  ensureCast(s, shop.nbId);
   const line = getLine(shop.lineId);
   const nb = getNb(shop.nbId);
   const sup = SUPPLIER_MAP[shop.supplierId];

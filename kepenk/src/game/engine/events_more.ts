@@ -5,6 +5,7 @@ import { neighborAvg, ownerPresent, rivalsOf } from './demand';
 import type { EventDef } from './events';
 import { shopHours, staffing } from './hours';
 import { hasTrait } from './traits';
+import { castMember } from './cast';
 import { makeStaff, refreshWalkIns } from './staff';
 import { addLog, chance, clamp, earn, fmtTL, P, pick, randInt, spend, uid, ek } from './util';
 
@@ -658,7 +659,7 @@ export const MORE_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Muhtardan rica',
       icon: '🤝',
-      text: `Muhtar uğradı: "Mahallede ihtiyaç sahipleri için bir sofra kuruyoruz. Esnafımızdan destek bekliyoruz. Adınızı da afişe yazarız."`,
+      text: `Muhtar${castMember(s, sh!.nbId, 'muhtar') ? ' ' + castMember(s, sh!.nbId, 'muhtar')!.name : ''} uğradı: "Mahallede ihtiyaç sahipleri için bir sofra kuruyoruz. Esnafımızdan destek bekliyoruz. Adınızı da afişe yazarız."`,
       choices: [
         C(`Cömert ol (${fmtTL(P(s, 15000))})`, 'Afişte en üstte adın.', 'good', !can(s, P(s, 15000))),
         C(`Elimden geldiğince (${fmtTL(P(s, 4000))})`, '', 'neutral'),

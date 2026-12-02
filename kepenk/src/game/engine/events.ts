@@ -13,6 +13,7 @@ import { makeStaff, severance } from './staff';
 import { EXTRA_EVENTS } from './events_extra';
 import { MORE_EVENTS } from './events_more';
 import { RIVAL_EVENTS } from './events_rivals';
+import { CAST_EVENTS } from './events_cast';
 import { eventMix } from './traits';
 import { COUNTER_EVENTS } from './events_counter';
 import { COMPLIANCE_EVENTS } from './compliance';
@@ -3080,7 +3081,7 @@ export const EVENTS: EventDef[] = [
   },
 ];
 
-EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS);
+EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS);
 export const EVENT_MAP: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 
 // ======================================================================

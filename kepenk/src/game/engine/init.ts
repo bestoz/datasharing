@@ -10,6 +10,7 @@ import { addLog, chance, clamp, emptyMonth, pick, randInt, randRange, shuffle, u
 import { categoryAvailable, potential, marketShare, categoryDemandPerCustomer, shopMix, capacity } from './demand';
 import { defaultHours } from './hours';
 import { ensureTraits } from './traits';
+import { ensureCast } from './cast';
 import { ensureRival } from './rivals';
 
 export const SAVE_VERSION = 1;
@@ -211,6 +212,7 @@ export function createShop(s: GameState, o: CreateShopOpts): Shop {
   refreshWalkIns(s, shop);
   s.shops.push(shop);
   ensureTraits(s, o.nbId);
+  ensureCast(s, o.nbId);
   ensureCompetitors(s, o.lineId, o.nbId);
   initProducts(s, shop);
   s.stats.shopsOpened += 1;

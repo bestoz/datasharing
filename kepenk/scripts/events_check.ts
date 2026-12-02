@@ -4,6 +4,7 @@ import { advanceDay } from '../src/game/engine/tick';
 import { resolveEvent, dismissEvent, triggerEvent } from '../src/game/engine/events';
 import { MORE_EVENTS } from '../src/game/engine/events_more';
 import { RIVAL_EVENTS } from '../src/game/engine/events_rivals';
+import { CAST_EVENTS } from '../src/game/engine/events_cast';
 import { setSeed } from '../src/game/engine/util';
 import { getNb } from '../src/game/data/cities';
 import type { GameState } from '../src/game/types';
@@ -21,7 +22,7 @@ for (const lineId of lines) {
     advanceDay(base);
   }
   const snap = JSON.stringify(base);
-  for (const def of [...MORE_EVENTS, ...RIVAL_EVENTS]) {
+  for (const def of [...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS]) {
     for (let choice = 0; choice < 4; choice++) {
       const s = JSON.parse(snap) as GameState;
       s.pendingEvents = [];
