@@ -445,7 +445,7 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
                   </td>
                   <td>
                     <Btn small onClick={() => act((s) => A.toggleCategory(s, shop.id, c.id))}>
-                      {p.enabled ? 'Kaldır' : 'Sat'}
+                      {p.enabled ? 'Satıştan kaldır' : 'Satışa koy'}
                     </Btn>
                   </td>
                 </tr>
@@ -578,7 +578,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
                     <div className="row" style={{ gap: 4 }}>
                       {!cur && (
                         <Btn small onClick={() => act((s) => A.setSupplier(s, shop.id, sp.id))}>
-                          Geç
+                          Bu toptancıya geç
                         </Btn>
                       )}
                       <Btn small kind="primary" onClick={() => startNego(sp.id)}>
@@ -748,7 +748,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
                         Kurs
                       </Btn>
                       <Btn small kind="danger" onClick={() => ask(`${st.name} işten çıkarılsın mı? Kıdem tazminatı: ${fmtTL(severance(g, st))}`, () => act((s) => A.fire(s, shop.id, st.id)))}>
-                        Kov
+                        İşten çıkar
                       </Btn>
                     </div>
                   </td>
@@ -974,11 +974,11 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
                     <td>
                       {has ? (
                         <Btn small kind="good" onClick={() => act((s) => A.removeAddon(s, shop.id, a.id))}>
-                          ✓ Var
+                          ✓ Var (kaldır)
                         </Btn>
                       ) : (
                         <Btn small onClick={() => act((s) => A.buyAddon(s, shop.id, a.id))}>
-                          Al
+                          Satın al
                         </Btn>
                       )}
                     </td>

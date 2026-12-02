@@ -214,6 +214,15 @@ export function createShop(s: GameState, o: CreateShopOpts): Shop {
   return shop;
 }
 
+/** "fatma yılmaz" -> "Fatma Yılmaz" (Türkçe harflerle) */
+export function titleCase(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((w) => (w ? w[0].toLocaleUpperCase('tr-TR') + w.slice(1) : w))
+    .join(' ');
+}
+
 export function newGame(setup: NewGameSetup): GameState {
   const back = BACKSTORIES.find((b) => b.id === setup.backstoryId) ?? BACKSTORIES[0];
   const s: GameState = {
@@ -221,7 +230,7 @@ export function newGame(setup: NewGameSetup): GameState {
     seed: Date.now() >>> 0,
     day: 0,
     owner: {
-      name: setup.ownerName,
+      name: titleCase(setup.ownerName),
       gender: setup.gender ?? 'erkek',
       backstory: back.id,
       shopId: null,

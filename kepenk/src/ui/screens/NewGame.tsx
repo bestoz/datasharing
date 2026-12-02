@@ -3,7 +3,7 @@ import { useGame } from '../../store';
 import { BACKSTORIES, DECOR_MAP, SIGN_MAP } from '../../game/data/decor';
 import { getCity, getNb } from '../../game/data/cities';
 import { getLine } from '../../game/data/lines';
-import { rollStartCash, openingCost } from '../../game/engine/init';
+import { rollStartCash, openingCost, titleCase } from '../../game/engine/init';
 import { fmtTL, randInt } from '../../game/engine/util';
 import { Btn, Panel } from '../components';
 import { CityPicker, LinePicker, NbPicker, ShopSetup } from '../shared/Pickers';
@@ -64,7 +64,7 @@ export default function NewGame() {
 
   const preview = useMemo(() => (nbId ? createPreviewGame({ lineId, nbId, name: name || 'Dükkanım', decor, sign, signFont, signFg, signBg }) : null), [lineId, nbId, name, decor, sign, signFont, signFg, signBg]);
 
-  const surname = owner.trim().split(/\s+/).slice(-1)[0] || 'Esnaf';
+  const surname = titleCase(owner).split(' ').slice(-1)[0] || 'Esnaf';
   const autoCompany = `${surname} ${COMPANY_WORD[lineId] ?? 'Ticaret'}`;
   const companyName = companyTouched ? company : autoCompany;
   const can = [owner.trim(), !!lineId, !!cityId, !!nbId && cost && totalCash >= cost.total, name.trim() && companyName.trim() && cost && totalCash >= cost.total][step];

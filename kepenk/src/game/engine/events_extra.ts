@@ -171,7 +171,7 @@ export const EXTRA_EVENTS: EventDef[] = [
       title: 'Bir kedi seni seçti',
       icon: '🐈',
       text: `Bir sokak kedisi (${c.name} diyelim) bir haftadır ${ek(sh!.name, 'in')} vitrininde güneşleniyor. Müşteriler fotoğrafını çekiyor, çocuklar sevmek için uğruyor.`,
-      choices: [C('🐾 Sahiplen, dükkanın maskotu olsun', foodLine(sh) ? 'Hijyen denetiminde sorun olabilir.' : 'Müşteriler bayılır!', 'good'), C(`🏥 Veterinere götür, kısırlaştır, bakımını üstlen (${fmtTL(P(s, 3000))})`, '', 'good'), C('🧹 Kovala', 'Mahallenin hayvanseverleri kızar.', 'bad')],
+      choices: [C('🐾 Sahiplen, dükkanın maskotu olsun', foodLine(sh) ? 'Hijyen denetiminde sorun olabilir.' : 'Müşteriler bayılır!', 'good'), C(`🏥 Veterinere götür, kısırlaştır, bakımını üstlen (${fmtTL(P(s, 3000))})`, '', 'good'), C('🧹 Kibarca uzaklaştır', 'Mahallenin hayvanseverleri kızar.', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {

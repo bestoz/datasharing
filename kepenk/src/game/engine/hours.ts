@@ -41,7 +41,7 @@ export const lateIsNormal = (lineId: string) => LATE.has(lineId);
 export const earlyIsNormal = (lineId: string) => EARLY.has(lineId);
 
 /** Saat ayarı kaçıncı günden sonra açılır */
-export const HOURS_UNLOCK_DAY = 30;
+export const HOURS_UNLOCK_DAY = 50;
 export const hoursUnlocked = (g: GameState) => !!g.flags.hoursAnnounced || g.shops.length > 1 || !!g.flags['tab-saat'];
 
 export function shopHours(shop: Shop) {

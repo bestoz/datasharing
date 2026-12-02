@@ -55,7 +55,7 @@ export const MORE_EVENTS: EventDef[] = [
     scope: 'shop',
     cooldown: 60,
     chance: (s, sh) => (sh && sh.staff.length && staffing(s, sh).otPerHead >= 1.2 ? 0.004 : 0),
-    prepare: (s, sh) => ({ ot: Math.round(staffing(s, sh!).otPerHead * 10) / 10, who: pick(sh!.staff).name }),
+    prepare: (s, sh) => (sh && sh.staff.length ? { ot: Math.round(staffing(s, sh).otPerHead * 10) / 10, who: pick(sh.staff).name } : null),
     build: (s, c, sh) => ({
       title: 'Fazla mesai şikayeti',
       icon: '😩',
@@ -166,7 +166,7 @@ export const MORE_EVENTS: EventDef[] = [
       title: 'Rakibin ustası kapıda',
       icon: '🧑‍🔧',
       text: `${c.rival}'in en iyi ustası gizlice uğradı. "Orada değerim bilinmiyor. ${fmtTL(c.wage)} verirsen yarın sende başlarım, müşterilerimin bir kısmı da benimle gelir."`,
-      choices: [C(`Al onu (${fmtTL(c.wage)}/ay)`, 'Usta ve müşteri gelir, rakip kızar.', 'good', !can(s, c.wage)), C('Rakibin elemanına göz dikmem', 'Esnaf ahlakı.', 'neutral')],
+      choices: [C(`İşe al (${fmtTL(c.wage)}/ay)`, 'Usta ve müşteri gelir, rakip kızar.', 'good', !can(s, c.wage)), C('Rakibin elemanına göz dikmem', 'Esnaf ahlakı.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 1) {
@@ -588,7 +588,7 @@ export const MORE_EVENTS: EventDef[] = [
       title: 'Şemsiyeci kapıda',
       icon: '☔',
       text: `Bardaktan boşanırcasına yağmur yağıyor. Bir seyyar toptancı ıslak ıslak girdi: "50 şemsiye var, tanesi ${fmtTL(P(s, 80))}. Kapının önüne koy, yarım saatte biter."`,
-      choices: [C(`Al hepsini (${fmtTL(P(s, 4000))})`, 'Yağmur sürerse iyi kâr.', 'risky'), C('Gerek yok', '', 'neutral')],
+      choices: [C(`Hepsini satın al (${fmtTL(P(s, 4000))})`, 'Yağmur sürerse iyi kâr.', 'risky'), C('Gerek yok', '', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 1) return ['Toptancı karşı dükkana geçti, şemsiyeleri orada sattı.', 'neutral'];
@@ -659,7 +659,7 @@ export const MORE_EVENTS: EventDef[] = [
       title: 'Bankadan POS teklifi',
       icon: '💳',
       text: `Bir bankanın temsilcisi geldi: "POS cihazınızı bize taşırsanız komisyonu düşürürüz, ilk üç ay da ${fmtTL(P(s, 3000))} iade veririz. Tek şart, hesabınız bizde olacak."`,
-      choices: [C('Taşı', 'Küçük ama düzenli kazanç.', 'good'), C('Bankamdan memnunum', '', 'neutral')],
+      choices: [C('POS’u bu bankaya taşı', 'Küçük ama düzenli kazanç.', 'good'), C('Bankamdan memnunum', '', 'neutral')],
     }),
     resolve: (s, c, i) => {
       if (i === 1) return ['Temsilci kartını bırakıp gitti.', 'neutral'];
@@ -812,7 +812,7 @@ export const MORE_EVENTS: EventDef[] = [
       title: 'Okey turnuvası teklifi',
       icon: '🀄',
       text: `Müdavimlerden biri, hafta sonu dükkanda mahalle okey turnuvası düzenlemeyi öneriyor. "Ödül olarak bir teneke zeytinyağı koyarız, bütün mahalle gelir."`,
-      choices: [C(`Düzenle (${fmtTL(P(s, 3500))})`, 'Kalabalık ve ses.', 'good'), C('Dükkan sakin kalsın', '', 'neutral')],
+      choices: [C(`Turnuvayı düzenle (${fmtTL(P(s, 3500))})`, 'Kalabalık ve ses.', 'good'), C('Dükkan sakin kalsın', '', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 1) return ['Müdavimler biraz bozuldu ama sustular.', 'neutral'];

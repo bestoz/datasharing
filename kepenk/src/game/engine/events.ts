@@ -281,8 +281,8 @@ export const EVENTS: EventDef[] = [
       icon: '🕵️',
       text: `Defterleri karşılaştırınca gerçek ortaya çıktı: Sen yokken dükkanı emanet ettiğin ${c.name}, aylardır kasadan para alıyormuş. Toplam açık: ${fmtTL(c.loss)}.`,
       choices: [
-        C('🚓 Kov ve şikayetçi ol', 'Paranın bir kısmı dönebilir. Dava uzun sürer.', 'neutral'),
-        C('🚪 Kov, sessizce', 'Tazminatsız çıkış, kimse duymaz.', 'neutral'),
+        C('🚓 İşten çıkar ve şikayetçi ol', 'Paranın bir kısmı dönebilir. Dava uzun sürer.', 'neutral'),
+        C('🚪 Sessizce işten çıkar', 'Tazminatsız çıkış, kimse duymaz.', 'neutral'),
         C('🗣️ Son bir şans ver, maaşından kes', 'Belki adam olur… belki olmaz.', 'risky'),
         C('📹 Kamera + akıllı kasa taktır, kovma', 'Teknolojiyle önlem al.', 'good'),
       ],
@@ -671,7 +671,7 @@ export const EVENTS: EventDef[] = [
       title: 'Video viral oldu (kötü anlamda)',
       icon: '📹',
       text: `Bir müşteri, ${ek(c.name, 'in')} kendisine bağırdığı anı kaydedip paylaştı. Video yayılıyor: “${ek(sh!.name, 'e')} gitmeyin!”`,
-      choices: [C('🚪 Çalışanı kov, özür dile'), C('🎥 Özür videosu çek, çalışanı uyar', 'Samimi özür işe yarayabilir.', 'good'), C('🛡️ Çalışanının arkasında dur', 'Belki müşteri haksızdı?', 'risky')],
+      choices: [C('🚪 Çalışanı işten çıkar, özür dile'), C('🎥 Özür videosu çek, çalışanı uyar', 'Samimi özür işe yarayabilir.', 'good'), C('🛡️ Çalışanının arkasında dur', 'Belki müşteri haksızdı?', 'risky')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {
@@ -789,7 +789,7 @@ export const EVENTS: EventDef[] = [
       title: 'Haber vermeden gelmedi',
       icon: '⏰',
       text: `${c.name} bugün işe gelmedi. Öğleden sonra ${c.reason} bahsederek mesaj attı.`,
-      choices: [C('🗣️ Uyar, bir daha olmasın'), C('💸 Yevmiyesini kes', 'Moral düşer.', 'neutral'), C('🚪 Kov', 'Örnek olsun.', 'risky')],
+      choices: [C('🗣️ Uyar, bir daha olmasın'), C('💸 Yevmiyesini kes', 'Moral düşer.', 'neutral'), C('🚪 İşten çıkar', 'Örnek olsun.', 'risky')],
     }),
     resolve: (s, c, i, sh) => {
       const st = staffOf(sh, c.staffId);
@@ -1868,7 +1868,7 @@ export const EVENTS: EventDef[] = [
       choices: [
         C(sh!.addons.includes('eksoz') || !ADDON_MAP.eksoz.lines?.includes(sh!.lineId) ? `🙏 Özür dile, sorunu çöz (${fmtTL(P(s, 6000))})` : `🌬️ Davlumbaz taktır`, 'İlişki düzelir.', 'good'),
         C('🍬 Özür dile, tatlı götür', '', 'neutral'),
-        C('🤷 Kafana göre takıl', 'Zabıta gelebilir.', 'bad'),
+        C('🤷 Umursama', 'Zabıta gelebilir.', 'bad'),
       ],
     }),
     resolve: (s, c, i, sh) => {
@@ -2411,7 +2411,7 @@ export const EVENTS: EventDef[] = [
       title: 'Tarihi yakın mal kelepiri',
       icon: '🏷️',
       text: `Toptancı fısıldadı: "Son kullanma tarihi bir haftaya yakın mallar var, yarı fiyatına. ${fmtTL(c.value)}'lik mal ${fmtTL(c.value / 2)}'ye senin."`,
-      choices: [C('🛒 Al, hızlı satarım', 'Marj güzel. SKT riski artar.', 'risky', s.cash < c.value / 2), C('🙅 Almam')],
+      choices: [C('🛒 Satın al, hızlı satarım', 'Marj güzel. SKT riski artar.', 'risky', s.cash < c.value / 2), C('🙅 Almam')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 1) return ['Pas geçtin.', 'neutral'];
@@ -2498,7 +2498,7 @@ export const EVENTS: EventDef[] = [
       title: 'Kaçak mal teklifi',
       icon: '🕶️',
       text: `Tanımadığın biri arka kapıya geldi: "${c.what[0].toUpperCase() + c.what.slice(1)} var, yarı fiyatına. Kimse anlamaz, ${fmtTL(c.profit)} temiz kâr."`,
-      choices: [C('💰 Al', 'Yakalanırsan ağır ceza ve sicil.', 'bad'), C('🙅 Reddet'), C('🚓 Polise ihbar et', 'Doğrusu. Adamlar kızabilir.', 'good')],
+      choices: [C('💰 Malı satın al', 'Yakalanırsan ağır ceza ve sicil.', 'bad'), C('🙅 Reddet, almam'), C('🚓 Polise ihbar et', 'Doğrusu. Adamlar kızabilir.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {

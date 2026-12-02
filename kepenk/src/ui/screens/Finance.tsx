@@ -148,7 +148,7 @@ export default function Finance() {
                   <small>{o.available ? o.desc : o.reason}</small>
                 </div>
                 <Btn small disabled={!o.available} onClick={() => ask(`${o.name} %${Math.round(o.share * 100)} payla ortak olsun mu? Kâr payı alacak ve kararlarına karışacak.`, () => act((s) => acceptPartner(s, o)))}>
-                  Anlaş
+                  Ortaklığı kabul et
                 </Btn>
               </div>
             ))}

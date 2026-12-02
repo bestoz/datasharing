@@ -16,13 +16,13 @@ export interface TabUnlock {
 export const BASE_TABS = ['ozet', 'urunler', 'personel'];
 
 export const TAB_UNLOCKS: TabUnlock[] = [
-  { id: 'tedarik', day: 10, name: 'Tedarik', text: 'Malı aldığın toptancıyı burada görürsün. Pazarlık yapabilir, daha ucuz ya da daha kaliteli birine geçebilirsin.' },
-  { id: 'ayar', day: 22, name: 'İşletme Ayarları', text: 'Pazar günü açık mı kapalı mı, veresiye defteri ve stok düzeni gibi günlük kararlar burada.' },
-  { id: 'mahalle', day: 34, name: 'Mahalle & Rakipler', text: 'Semtteki rakiplerini ve komşu esnafı tanı. Komşularla iyi geçinmek müşteri getirir.' },
-  { id: 'gorunum', day: 48, name: 'Dükkan & Ekipman', text: 'Dekoru, tabelayı ve ekipmanı yenileyebilirsin. Bakımlı dükkan daha çok müşteri çeker.' },
-  { id: 'pazarlama', day: 62, name: 'Pazarlama & Yorumlar', text: 'Kampanya yap, sosyal medya hesabı aç, müşteri yorumlarına cevap ver.' },
-  { id: 'evrak', day: 80, name: 'Evrak & Denetim', text: 'Ruhsat, sigorta ve izinlerini buradan takip et. Eksik evrak denetimde cezaya döner.' },
-  { id: 'toptan', day: 110, name: 'Toptan Dağıtım', text: 'Ürettiğin malı başka dükkanlara satarak ek gelir kurabilirsin.', b2b: true },
+  { id: 'tedarik', day: 15, name: 'Tedarik', text: 'Malı aldığın toptancıyı burada görürsün. Pazarlık yapabilir, daha ucuz ya da daha kaliteli birine geçebilirsin.' },
+  { id: 'ayar', day: 35, name: 'İşletme Ayarları', text: 'Pazar günü açık mı kapalı mı, veresiye defteri ve stok düzeni gibi günlük kararlar burada.' },
+  { id: 'mahalle', day: 55, name: 'Mahalle & Rakipler', text: 'Semtteki rakiplerini ve komşu esnafı tanı. Komşularla iyi geçinmek müşteri getirir.' },
+  { id: 'gorunum', day: 80, name: 'Dükkan & Ekipman', text: 'Dekoru, tabelayı ve ekipmanı yenileyebilirsin. Bakımlı dükkan daha çok müşteri çeker.' },
+  { id: 'pazarlama', day: 105, name: 'Pazarlama & Yorumlar', text: 'Kampanya yap, sosyal medya hesabı aç, müşteri yorumlarına cevap ver.' },
+  { id: 'evrak', day: 135, name: 'Evrak & Denetim', text: 'Ruhsat, sigorta ve izinlerini buradan takip et. Eksik evrak denetimde cezaya döner.' },
+  { id: 'toptan', day: 180, name: 'Toptan Dağıtım', text: 'Ürettiğin malı başka dükkanlara satarak ek gelir kurabilirsin.', b2b: true },
 ];
 
 /** Her bölüme ilk girişte gösterilen kısa tanıtım */
@@ -40,8 +40,8 @@ export const TAB_INTRO: Record<string, { title: string; text: string }> = {
 
 /** Ana sayfalar da sırayla açılır: yeni başlayan biri ilk gün şirket kurmayı düşünmez */
 export const NAV_UNLOCKS: { id: string; day: number; name: string; text: string }[] = [
-  { id: 'harita', day: 40, name: 'Harita', text: 'Şehirleri ve semtleri haritada görebilir, rakiplerinin nerede olduğuna bakabilirsin. İleride yeni dükkan açacağın yeri buradan seçersin.' },
-  { id: 'sirket', day: 75, name: 'Şirket', text: 'Şirketleşme, marka, kendi ürünün, franchise ve yurt dışı. Esnaflıktan holdinge giden yol burada başlıyor.' },
+  { id: 'harita', day: 70, name: 'Harita', text: 'Şehirleri ve semtleri haritada görebilir, rakiplerinin nerede olduğuna bakabilirsin. İleride yeni dükkan açacağın yeri buradan seçersin.' },
+  { id: 'sirket', day: 150, name: 'Şirket', text: 'Şirketleşme, marka, kendi ürünün, franchise ve yurt dışı. Esnaflıktan holdinge giden yol burada başlıyor.' },
 ];
 
 export function navOpen(g: GameState, id: string) {
@@ -51,8 +51,8 @@ export function navOpen(g: GameState, id: string) {
 }
 
 const UNLOCK_MAP: Record<string, TabUnlock> = Object.fromEntries(TAB_UNLOCKS.map((u) => [u.id, u]));
-const MIN_GAP = 8; // iki bölüm arasında en az gün
-const FORCE_GAP = 25; // önceki bölüme bakılmasa da açılır
+const MIN_GAP = 15; // iki bölüm arasında en az gün
+const FORCE_GAP = 35; // önceki bölüme bakılmasa da açılır
 
 const list = (g: GameState) => (Array.isArray(g.flags.unlockedTabs) ? (g.flags.unlockedTabs as string[]) : null);
 
