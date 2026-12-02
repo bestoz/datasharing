@@ -29,6 +29,7 @@ import { dailyReviews } from './reviews';
 import { complianceMonthly } from './compliance';
 import { hoursUtility, ownerHoursStress, staffing } from './hours';
 import { ensureTraits } from './traits';
+import { rivalsDaily } from './rivals';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
@@ -48,6 +49,7 @@ export function advanceDay(s: GameState) {
   if (dateOf(s.day).getUTCDate() === 1) monthlyUpdate(s);
   updateWeather(s, ctx);
   dailyMacro(s);
+  rivalsDaily(s);
   for (const shop of [...s.shops]) simulateShop(s, shop, ctx);
   ownerDaily(s, ctx);
   brandDaily(s);

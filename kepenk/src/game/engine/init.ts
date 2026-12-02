@@ -10,6 +10,7 @@ import { addLog, chance, clamp, emptyMonth, pick, randInt, randRange, shuffle, u
 import { categoryAvailable, potential, marketShare, categoryDemandPerCustomer, shopMix, capacity } from './demand';
 import { defaultHours } from './hours';
 import { ensureTraits } from './traits';
+import { ensureRival } from './rivals';
 
 export const SAVE_VERSION = 1;
 
@@ -68,6 +69,7 @@ export function addCompetitor(s: GameState, lineId: string, nbId: string, chain 
     openedDay: s.day,
     share: 0,
   };
+  ensureRival(comp);
   s.competitors.push(comp);
   return comp;
 }

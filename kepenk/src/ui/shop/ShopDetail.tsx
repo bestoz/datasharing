@@ -18,6 +18,7 @@ import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engin
 import { shopValue } from '../../game/engine/finance';
 import { ownerSpot, SPOT_TEXT } from '../../game/engine/ownerSpot';
 import { traitsOf } from '../../game/engine/traits';
+import { PERSONA } from '../../game/engine/rivals';
 import { TAB_INTRO, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
 import { NewsList } from '../shared/News';
 import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
@@ -1152,6 +1153,13 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
                   <td>
                     <b>{c.name}</b> {c.isChain && <Tag tone="bad">Zincir</Tag>}
                     {c.campaignUntil > g.day && <Tag tone="warn">Kampanyada</Tag>}
+                    {c.owner && (
+                      <div className="small muted">
+                        {c.owner}
+                        {c.met && c.persona ? ` · ${PERSONA[c.persona].name}` : ' · henüz tanışmadınız'}
+                        {c.met && <span className={(c.rel ?? 50) >= 60 ? 'good' : (c.rel ?? 50) < 35 ? 'bad' : ''}> · arası {(c.rel ?? 50) >= 70 ? 'çok iyi' : (c.rel ?? 50) >= 55 ? 'iyi' : (c.rel ?? 50) >= 35 ? 'mesafeli' : 'kötü'}</span>}
+                      </div>
+                    )}
                   </td>
                   <td style={{ minWidth: 120 }}>
                     <Bar value={sh * 100} tone="bad" small /> %{Math.round(sh * 100)}

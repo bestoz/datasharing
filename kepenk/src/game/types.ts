@@ -277,6 +277,11 @@ export interface Competitor {
   inspected: boolean;
   openedDay: number;
   share: number;
+  owner?: string; // dükkan sahibi
+  persona?: 'agresif' | 'kurnaz' | 'centilmen' | 'yorgun' | 'kurumsal';
+  rel?: number; // seninle arası (0-100)
+  met?: boolean; // tanıştınız mı
+  cutUntil?: number; // fiyat kırma süresi
 }
 
 export interface SupplierRel {
