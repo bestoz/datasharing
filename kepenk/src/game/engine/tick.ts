@@ -36,6 +36,7 @@ import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
 import { rollEvents, processScheduled, triggerEvent, checkDeadlines } from './events';
+import { adviceDecisions } from './events_advice';
 import { monthlyFixedCosts, netWorth, overdraftLimit, shopValue } from './finance';
 import { addCompetitor } from './init';
 import { monthlyPartners } from './company';
@@ -59,6 +60,7 @@ export function advanceDay(s: GameState) {
   weeklySummary(s);
   processScheduled(s);
   checkDeadlines(s);
+  adviceDecisions(s, (id, sh) => triggerEvent(s, id, sh));
   rollEvents(s, ctx);
   const nw = netWorth(s);
   s.peakNetWorth = Math.max(s.peakNetWorth, nw / s.econ.priceIndex);

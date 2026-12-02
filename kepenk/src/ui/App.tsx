@@ -29,7 +29,7 @@ const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
 ];
 
 // Bir oyun gününün gerçek süresi (ms): normal, hızlı, çok hızlı
-const INTERVAL = [0, 4000, 1800, 700];
+const INTERVAL = [0, 7000, 3000, 1200];
 
 /** Tek, sürekli çalışan saat: geçen süreyi biriktirir, gün süresi dolunca bir gün ilerletir.
  *  Tarayıcı zamanlayıcıyı geciktirse ya da arayüz yeniden çizilse de ilerleme kaybolmaz. */

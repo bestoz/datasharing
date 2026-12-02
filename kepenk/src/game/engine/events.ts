@@ -14,6 +14,7 @@ import { EXTRA_EVENTS } from './events_extra';
 import { MORE_EVENTS } from './events_more';
 import { RIVAL_EVENTS } from './events_rivals';
 import { CAST_EVENTS } from './events_cast';
+import { ADVICE_EVENTS } from './events_advice';
 import { eventMix } from './traits';
 import { COUNTER_EVENTS } from './events_counter';
 import { COMPLIANCE_EVENTS } from './compliance';
@@ -3081,7 +3082,7 @@ export const EVENTS: EventDef[] = [
   },
 ];
 
-EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS);
+EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS, ...ADVICE_EVENTS);
 export const EVENT_MAP: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 
 // ======================================================================
@@ -3101,7 +3102,8 @@ export function isMinorEvent(defId: string) {
   return defId.startsWith('t_') || !!EVENT_MAP[defId]?.minor;
 }
 
-export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = {}, force = false): boolean {
+/** manual: oyuncu kendisi açtı, müdür devreye girmesin */
+export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = {}, force = false, manual = false): boolean {
   const def = EVENT_MAP[defId];
   if (!def || s.ending) return false;
   const key = `${defId}${sh ? '-' + sh.id : ''}`;
@@ -3119,7 +3121,7 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
     return true;
   }
   // müdür küçük olayları halleder
-  if (def.minor && sh && !ownerPresent(s, sh) && hasRole(s, sh, 'mudur')) {
+  if (!manual && def.minor && sh && !ownerPresent(s, sh) && hasRole(s, sh, 'mudur')) {
     const view = def.build(s, full, sh);
     const idx = Math.min(def.auto ?? 0, view.choices.length - 1);
     const [text, tone] = def.resolve(s, full, idx, sh);

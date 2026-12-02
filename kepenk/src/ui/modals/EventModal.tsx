@@ -30,6 +30,7 @@ export default function EventModal() {
         <div className="event-icon">{shop ? <LineIcon id={shop.lineId} size={40} /> : <Icon name="news" size={30} />}</div>
         <div style={{ flex: 1 }}>
           <div className="event-meta">
+            {ev.defId.startsWith('dn_') && <span className="ev-tag">Danışman</span>}
             {fmtDate(ev.day, true)}
             {shop && <> · <LineIcon id={shop.lineId} size={16} /> {shop.name}</>}
             {left > 0 && ` · ${left} olay daha bekliyor`}

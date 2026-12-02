@@ -154,7 +154,8 @@ export default function Dashboard() {
   const ups = upcomingSpecials(g.day, 30);
   const [liveId, setLiveId] = useState<string | null>(null);
   const live = g.shops.find((s) => s.id === liveId) ?? g.shops.find((s) => s.id === g.owner.shopId) ?? g.shops[0];
-  const tips = adviceFor(g).slice(0, 4);
+  const tips = adviceFor(g).slice(0, 3);
+  const advise = useGame((st) => st.advise);
   const status = statusSentences(g);
   const profitMonths = months.filter((m) => m.profit >= 0).length;
   const hour = 8;
@@ -215,7 +216,7 @@ export default function Dashboard() {
             {tips.map((t, i) => (
               <div key={i} className={`tip-card ${t.tone}`}>
                 <span>{t.text}</span>
-                <Btn small onClick={() => (t.shopId ? openShop(t.shopId, t.shopTab) : go(t.tab))}>
+                <Btn small onClick={() => (t.decision && advise(t.decision, t.shopId)) || (t.shopId ? openShop(t.shopId, t.shopTab) : go(t.tab))}>
                   {t.btn}
                 </Btn>
               </div>

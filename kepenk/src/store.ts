@@ -3,7 +3,7 @@ import { immer } from 'zustand/middleware/immer';
 import type { GameState, NewGameSetup } from './game/types';
 import { newGame as createGame, SAVE_VERSION } from './game/engine/init';
 import { advanceDay } from './game/engine/tick';
-import { resolveEvent, dismissEvent } from './game/engine/events';
+import { resolveEvent, dismissEvent, triggerEvent } from './game/engine/events';
 import { fmtDate, fmtTL } from './game/engine/util';
 import { checkUnlocks, type Notice } from './game/engine/unlocks';
 import { checkAchievements } from './game/engine/achievements';
@@ -96,6 +96,8 @@ interface Store {
   setScreen: (s: Screen) => void;
   resolve: (uid: string, choice: number) => void;
   dismiss: (uid: string) => void;
+  /** Danışmanın karar penceresini şimdi aç. Sorun çözülmüşse false döner. */
+  advise: (defId: string, shopId?: string) => boolean;
   toast: (msg: string, ok?: boolean) => void;
   dropToast: (id: number) => void;
   save: (slot: string) => boolean;
@@ -250,7 +252,7 @@ export const useGame = create<Store>()(
       });
       if (autosave && get().game) writeSave('auto', get().game!);
       if (badges.length) playBadge();
-      for (const b of badges) get().toast(`Yeni rozet: ${b}`);
+      if (badges.length) get().toast(badges.length === 1 ? `Yeni rozet: ${badges[0]}` : `${badges.length} yeni rozet: ${badges.join(', ')}`);
     },
     act: (fn, silent) => {
       let res: { ok: boolean; msg: string } | void = undefined;
@@ -305,6 +307,16 @@ export const useGame = create<Store>()(
           dismissEvent(st.game, uid);
         }
       }),
+    advise: (defId, shopId) => {
+      let ok = false;
+      set((st) => {
+        const g = st.game;
+        if (!g || g.pendingEvents.length) return;
+        const sh = shopId ? g.shops.find((x) => x.id === shopId) : undefined;
+        ok = triggerEvent(g, defId, sh, {}, true, true);
+      });
+      return ok;
+    },
     dismiss: (uid) =>
       set((st) => {
         if (st.game) dismissEvent(st.game, uid);
