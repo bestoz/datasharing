@@ -49,7 +49,7 @@ for (const lineId of lines) {
       for (let d = 0; d < months * 30.4 && !s.ending; d++) {
         botEvents(s, stats, mode === 'dikkatsiz');
         const away = s.owner.awayUntil;
-        botDay(s, { expand: mode === 'buyu', careless: mode === 'dikkatsiz' });
+        botDay(s, { expand: mode === 'buyu', careless: mode === 'dikkatsiz', noMid: mode === 'eski' });
         if (s.owner.awayUntil > away && s.owner.awayReason === 'tatil') vac++;
         advanceDay(s);
         checkAchievements(s);

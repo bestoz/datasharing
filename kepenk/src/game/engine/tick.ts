@@ -33,6 +33,7 @@ import { rivalsDaily } from './rivals';
 import { castDaily, ensureCast } from './cast';
 import { weeklySummary } from './weekly';
 import { explainMonth, snapMonth, type MonthSnap } from './monthwhy';
+import { pactsDaily, regularsDaily } from './midgame';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
@@ -54,6 +55,7 @@ export function advanceDay(s: GameState) {
   updateWeather(s, ctx);
   dailyMacro(s);
   rivalsDaily(s);
+  pactsDaily(s);
   castDaily(s, (a) => earn(s, a, 'income'), (t, id) => addLog(s, t, 'good', id));
   for (const shop of [...s.shops]) simulateShop(s, shop, ctx);
   ownerDaily(s, ctx);
@@ -247,6 +249,7 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
     target = clamp(target, 5, 98);
     shop.reputation = clamp(shop.reputation + (target - shop.reputation) * 0.025 + gauss(0, 0.15), 0, 100);
     dailyReviews(s, shop, { customers, stockout, turned: turnedRatio, priceGap: FAIR_PRICE[nb.pp] - mix.price, qualityGap: q - QUALITY_EXPECT[nb.pp] });
+    regularsDaily(shop, { customers, turnedRatio, stockout });
   }
 
   // ---- bozulma (SKT)
@@ -628,13 +631,14 @@ function monthlyCompetitors(s: GameState) {
     else if (c.share < 0.14) c.health -= randRange(2, 6);
     else c.health = Math.min(100, c.health + randRange(2, 6));
     c.reputation = clamp(c.reputation + randRange(-2, 2), 20, 95);
-    if (c.health < 45 && chance(0.25) && c.priceLevel > 0.84) {
+    const pact = !!c.pactUntil && c.pactUntil > s.day;
+    if (!pact && c.health < 45 && chance(0.25) && c.priceLevel > 0.84) {
       c.priceLevel -= 0.05;
       addLog(s, `🏷️ Rakip ${c.name} (${getNb(c.nbId).name}) fiyat kırdı!`, 'bad', myShop.id);
       if (chance(0.5)) triggerEvent(s, 'rakip_fiyat', myShop, { compId: c.id });
     }
     const myShare = myShop.stats.length ? myShop.stats[myShop.stats.length - 1].share : 0;
-    if (myShare > 0.3 && chance(0.12)) {
+    if (!pact && myShare > 0.3 && chance(0.12)) {
       c.campaignUntil = s.day + 20;
       addLog(s, `📣 Rakip ${c.name} büyük bir kampanya başlattı.`, 'bad', myShop.id);
     }

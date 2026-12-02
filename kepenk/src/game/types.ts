@@ -235,6 +235,7 @@ export interface Shop {
   trafficMod: number; // geçici trafik çarpanı (yol çalışması vb.)
   trafficModUntil: number;
   priceShock: number; // geçici fiyat algısı cezası
+  regulars?: number; // müdavim oranı 0-100: rakibe karşı kalkan
   landlordMood: number; // 0..100
   campaigns: ActiveCampaign[];
   neighbors: Neighbor[];
@@ -282,6 +283,7 @@ export interface Competitor {
   rel?: number; // seninle arası (0-100)
   met?: boolean; // tanıştınız mı
   cutUntil?: number; // fiyat kırma süresi
+  pactUntil?: number; // seninle fiyat anlaşması
 }
 
 export interface SupplierRel {

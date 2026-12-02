@@ -3118,7 +3118,9 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
   if (def.prepare) full = def.prepare(s, sh, ctx);
   if (!full) return false;
   full = { ...ctx, ...full };
-  if (!force && !def.silent && s.day - ((s.flags.lastEventDay as number) ?? -99) < eventGap(s) && !(def.minor && sh && !ownerPresent(s, sh) && hasRole(s, sh, 'mudur'))) return false;
+  // müdürlü dükkanda küçük olayları ve (oyuncu izin verdiyse) danışman kararlarını müdür halleder
+  const managed = !!sh && !manual && !ownerPresent(s, sh) && hasRole(s, sh, 'mudur') && (!!def.minor || (defId.startsWith('dn_') && s.flags.managerDecides !== false));
+  if (!force && !def.silent && s.day - ((s.flags.lastEventDay as number) ?? -99) < eventGap(s) && !managed) return false;
   s.cooldowns[key] = s.day + (def.cooldown ?? 30);
   if (def.silent) {
     const [text, tone] = def.resolve(s, full, 0, sh);
@@ -3126,7 +3128,7 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
     return true;
   }
   // müdür küçük olayları halleder
-  if (!manual && def.minor && sh && !ownerPresent(s, sh) && hasRole(s, sh, 'mudur')) {
+  if (managed && sh) {
     const view = def.build(s, full, sh);
     const idx = Math.min(def.auto ?? 0, view.choices.length - 1);
     const [text, tone] = def.resolve(s, full, idx, sh);

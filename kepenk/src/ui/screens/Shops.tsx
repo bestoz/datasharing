@@ -22,6 +22,8 @@ function PreviewScene(p: { lineId: string; nbId: string; name: string; decor: st
 }
 import { cheapestOpening } from '../../game/engine/endings';
 import { LineIcon } from '../pixel/LineIcon';
+import * as B from '../../game/engine/bulk';
+import { hoursUnlocked } from '../../game/engine/hours';
 
 export function OpenShopModal({ onClose, initCity, initNb, initLine }: { onClose: () => void; initCity?: string; initNb?: string; initLine?: string }) {
   const g = useGame((s) => s.game)!;
@@ -183,7 +185,85 @@ export default function Shops() {
           );
         })}
       </div>
+      {g.shops.length >= 2 && <BulkPanel />}
       {open && <OpenShopModal onClose={() => setOpen(false)} />}
     </div>
+  );
+}
+
+/** Bütün dükkanlara birden uygulanan ayarlar */
+function BulkPanel() {
+  const g = useGame((s) => s.game)!;
+  const act = useGame((s) => s.act);
+  const pill = <T,>(cur: T | undefined, opts: [T, string][], set: (v: T) => void) => (
+    <div className="pill-group">
+      {opts.map(([v, l]) => (
+        <button key={String(v)} className={cur === v ? 'on' : ''} onClick={() => set(v)}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+  const managed = g.shops.filter((sh) => sh.staff.some((x) => x.role === 'mudur')).length;
+  return (
+    <Panel title="Toplu yönetim" right={<span className="small muted">{g.shops.length} dükkanın hepsine uygulanır</span>}>
+      <div className="col bulk">
+        <div className="bulk-r">
+          <div className="bulk-l">
+            <b>Fiyatlar</b>
+            <small>Her dükkan kendi semtine göre ayarlanır</small>
+          </div>
+          <div className="row" style={{ gap: 6 }}>
+            <Btn small onClick={() => act((s) => B.bulkPriceAdjust(s, 0.95))}>%5 indir</Btn>
+            <Btn small kind="primary" onClick={() => act((s) => B.bulkFairPrices(s))}>Semte göre ayarla</Btn>
+            <Btn small onClick={() => act((s) => B.bulkPriceAdjust(s, 1.05))}>%5 artır</Btn>
+          </div>
+        </div>
+        <div className="bulk-r">
+          <div className="bulk-l">
+            <b>Pazar günü</b>
+            <small>Kapalı Pazar patronu dinlendirir</small>
+          </div>
+          {pill(B.common(g, 'sundayOpen'), [[true, 'Açık'], [false, 'Kapalı']], (v) => act((s) => B.bulkSetting(s, 'sundayOpen', v)))}
+        </div>
+        <div className="bulk-r">
+          <div className="bulk-l">
+            <b>Stok</b>
+            <small>Otomatik sipariş ne kadar mal tutsun</small>
+          </div>
+          {pill(B.common(g, 'stockPolicy'), [[0, 'Az'], [1, 'Normal'], [2, 'Bol']] as [0 | 1 | 2, string][], (v) => act((s) => B.bulkSetting(s, 'stockPolicy', v)))}
+        </div>
+        <div className="bulk-r">
+          <div className="bulk-l">
+            <b>Otomatik sipariş</b>
+            <small>Kapalıysa siparişi sen verirsin</small>
+          </div>
+          {pill(B.common(g, 'autoOrder'), [[true, 'Açık'], [false, 'Kapalı']], (v) => act((s) => B.bulkSetting(s, 'autoOrder', v)))}
+        </div>
+        <div className="bulk-r">
+          <div className="bulk-l">
+            <b>Son kullanma kontrolü</b>
+            <small>Sıkı: fire artar, ceza riski düşer</small>
+          </div>
+          {pill(B.common(g, 'sktPolicy'), [[0, 'Sıkı'], [1, 'Normal'], [2, 'Gevşek']] as [0 | 1 | 2, string][], (v) => act((s) => B.bulkSetting(s, 'sktPolicy', v)))}
+        </div>
+        {hoursUnlocked(g) && (
+          <div className="bulk-r">
+            <div className="bulk-l">
+              <b>Çalışma saatleri</b>
+              <small>Her dükkan kendi işinin alışılmış saatine döner</small>
+            </div>
+            <Btn small onClick={() => act((s) => B.bulkDefaultHours(s))}>Varsayılana döndür</Btn>
+          </div>
+        )}
+        <div className="bulk-r">
+          <div className="bulk-l">
+            <b>Müdürler karar versin</b>
+            <small>{managed ? `Müdürü olan ${managed} dükkanda, sen yokken danışmanın önerilerini müdür uygular` : 'Müdür alınca, sen yokken danışmanın önerilerini müdür uygular'}</small>
+          </div>
+          {pill(g.flags.managerDecides !== false, [[true, 'Evet'], [false, 'Bana sor']], (v) => act((s) => void (s.flags.managerDecides = v), true))}
+        </div>
+      </div>
+    </Panel>
   );
 }

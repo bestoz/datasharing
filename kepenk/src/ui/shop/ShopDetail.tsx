@@ -17,6 +17,7 @@ import { replyReview, reviewIncentive, buyFakeReviews } from '../../game/engine/
 import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engine/social';
 import { shopValue } from '../../game/engine/finance';
 import { ownerSpot, spotText } from '../../game/engine/ownerSpot';
+import * as M from '../../game/engine/midgame';
 import { traitsOf } from '../../game/engine/traits';
 import { PERSONA } from '../../game/engine/rivals';
 import { CAST_INFO, castOf, relWord } from '../../game/engine/cast';
@@ -260,6 +261,17 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
           </div>
           <Bar value={shop.reputation} tone="auto" label={<><span>Müşteri memnuniyeti (itibar) <Hint text={GLOSSARY.itibar} /></span><span>{Math.round(shop.reputation)}/100</span></>} />
           <Bar value={shop.awareness} label={<><span>Bilinirlik <Hint text={GLOSSARY.bilinirlik} /></span><span>{Math.round(shop.awareness)}/100</span></>} />
+          {g.day - shop.openedDay >= 30 && (
+            <div className="regs">
+              <Bar value={shop.regulars ?? 0} tone="good" label={<><span>Müdavimler <Hint text="Seni tercih eden sadık müşteriler. İyi hizmetle yavaş yavaş birikir, sıra ve boş raf onları kaçırır. Müdavimi çok olan dükkan, yanına rakip açılınca daha az müşteri kaybeder." /></span><span>{Math.round(shop.regulars ?? 0)}/100</span></>} />
+              <div className="row between regs-f">
+                <span className="small muted">{M.regularsWord(shop.regulars ?? 0)}</span>
+                <Btn small onClick={() => act((s) => M.regularsNight(s, shop.id))}>
+                  Müdavim akşamı ({fmtTL(M.regularsNightCost(g, shop))})
+                </Btn>
+              </div>
+            </div>
+          )}
           {shop.decor.condition < 60 && <Bar value={shop.decor.condition} tone="auto" label={<><span>Dükkan bakımı (düşük)</span><span>{Math.round(shop.decor.condition)}%</span></>} />}
           {shop.equipment.condition < 60 && <Bar value={shop.equipment.condition} tone="auto" label={<><span>{line.equipment} (yıpranmış)</span><span>{Math.round(shop.equipment.condition)}%</span></>} />}
           <div className="row between">
@@ -886,8 +898,24 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
   const line = getLine(shop.lineId);
   const nb = getNb(shop.nbId);
   const addons = ADDONS.filter((a) => !a.lines || a.lines.includes(shop.lineId));
+  const conceptOk = M.conceptReady(g, shop);
   return (
     <div className="col" style={{ gap: 14 }}>
+      {g.day - shop.openedDay >= 180 && (
+        <Panel title="Konsept yenileme">
+          <div className="col">
+            <div className="small">
+              Yıllar geçtikçe dükkan eskir, mahalle sana alışır, yenilik bekler. Menüyü, vitrini ve tabelayı tazele: 4 gün kapalı kalırsın, sonra bir ay yeniden açılış kalabalığı olur. Bilinirlik ve itibar artar.
+            </div>
+            <div className="row between">
+              <span className="small muted">{conceptOk ? 'Yenileme yapılabilir.' : 'Son yenilemeden beri en az 10 ay geçmeli.'}</span>
+              <Btn small kind="primary" disabled={!conceptOk || g.cash < M.conceptCost(g, shop)} onClick={() => act((s) => M.refreshConcept(s, shop.id))}>
+                Konsepti yenile ({fmtTL(M.conceptCost(g, shop))})
+              </Btn>
+            </div>
+          </div>
+        </Panel>
+      )}
       <div className="grid g2">
         <Panel title="Dekorasyon">
           <div className="col">
@@ -1172,6 +1200,7 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
                   <td>
                     <b>{c.name}</b> {c.isChain && <Tag tone="bad">Zincir</Tag>}
                     {c.campaignUntil > g.day && <Tag tone="warn">Kampanyada</Tag>}
+                    {!!c.pactUntil && c.pactUntil > g.day && <Tag tone="info">Anlaşmalı · {c.pactUntil - g.day} gün</Tag>}
                     {c.owner && (
                       <div className="small muted">
                         {c.owner}
@@ -1192,6 +1221,16 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
                       {!c.inspected && (
                         <Btn small onClick={() => act((s) => A.inspectCompetitor(s, c.id))}>
                           İncele
+                        </Btn>
+                      )}
+                      {M.canPropose(g, c.id) && (
+                        <Btn small onClick={() => act((s) => M.proposePact(s, c.id))} title="Altı ay boyunca birbirinizin fiyatını kırmazsınız. Kabul edip etmemesi kişiliğine ve aranıza bağlı.">
+                          Fiyat anlaşması öner
+                        </Btn>
+                      )}
+                      {M.canFriendlyBuy(g, c.id) && (
+                        <Btn small kind="primary" onClick={() => act((s) => M.friendlyBuy(s, c.id))}>
+                          Devralmayı teklif et ({fmtTL(M.friendlyBuyCost(g, c.id))})
                         </Btn>
                       )}
                       {c.health <= 45 && !c.isChain && (

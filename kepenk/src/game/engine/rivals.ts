@@ -29,6 +29,9 @@ export function ensureRival(c: Competitor) {
 /** Bu dükkanın rakipleri arasında kişiliği uyan biri */
 export function rivalFor(s: GameState, sh: Shop, personas: Competitor['persona'][], filter?: (c: Competitor) => boolean) {
   const list = s.competitors.filter((c) => c.nbId === sh.nbId && c.lineId === sh.lineId && c.health > 0 && personas.includes(c.persona) && (!filter || filter(c)));
+  // anlaşmalı rakip sadece dostça olaylarda çıkar
+  const hostile = personas.length && personas.every((p) => p === 'agresif' || p === 'kurnaz');
+  if (hostile) return pick(list.filter((c) => !(c.pactUntil && c.pactUntil > s.day))) ?? undefined;
   return list.length ? pick(list) : undefined;
 }
 

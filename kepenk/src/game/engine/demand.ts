@@ -289,6 +289,7 @@ export function attractiveness(s: GameState, shop: Shop): AttractParts {
   if (shop.priceShock > 0) otherF *= 1 - shop.priceShock;
   otherF *= ratingFactor(shop, pp);
   otherF *= socialFactor(shop, pp);
+  otherF *= 1 + (shop.regulars ?? 0) / 600; // müdavimler
   const A = priceF * qualityF * repF * decorF * awF * tierF * condF * campF * neighF * otherF;
   return { A, priceF, qualityF, repF, decorF, awF, tierF, condF, campF, neighF, otherF, price: mix.price, quality: mix.quality };
 }
@@ -391,7 +392,8 @@ export function potential(s: GameState, shop: Shop, ctx: DayCtx) {
 
 export function marketShare(s: GameState, shop: Shop, A?: number) {
   const a = A ?? attractiveness(s, shop).A;
-  const rivals = rivalsOf(s, shop).reduce((acc, c) => acc + competitorAttract(s, c), 0);
+  // müdavimler rakibe kolay kaymaz
+  const rivals = rivalsOf(s, shop).reduce((acc, c) => acc + competitorAttract(s, c), 0) * (1 - (shop.regulars ?? 0) / 500);
   const sib = siblingsOf(s, shop).reduce((acc, o) => acc + attractiveness(s, o).A, 0);
   return a / (a + rivals + sib + OUTSIDE);
 }

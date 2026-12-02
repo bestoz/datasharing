@@ -10,10 +10,12 @@ import { campaignCost, canUpgradeTier, giveRaise, hire, jobAd, maintainDecor, op
 import { openingCost } from '../src/game/engine/init';
 import { staffCost } from '../src/game/engine/staff';
 import { estimateShop } from '../src/game/engine/estimate';
+import * as M from '../src/game/engine/midgame';
 
 export interface BotOpts {
   expand?: boolean; // ikinci dükkan, büyütme
   careless?: boolean; // danışmana kulak asmayan oyuncu (karşılaştırma için)
+  noMid?: boolean; // orta oyun araçlarını kullanmaz
 }
 
 const CAP_ROLE: Record<string, number> = { cirak: 0.5, personel: 1, usta: 1.15 };
@@ -106,6 +108,12 @@ export function botDay(s: GameState, opt: BotOpts = {}) {
     if (sh.decor.condition < 50) maintainDecor(s, sh.id);
     // tanıtım
     if (s.day > 20 && sh.awareness < 40 && !sh.campaigns.length && s.cash > campaignCost(s, 'ilan', sh) * 4) startCampaign(s, 'ilan', sh.id);
+    // orta oyun araçları
+    if (!opt.noMid) {
+      if (s.cash > M.regularsNightCost(s, sh) * 8) M.regularsNight(s, sh.id);
+      if (s.day - sh.openedDay > 600 && M.conceptReady(s, sh) && s.cash > M.conceptCost(s, sh) * 2.5) M.refreshConcept(s, sh.id);
+      for (const c of s.competitors.filter((x) => x.nbId === sh.nbId && x.lineId === sh.lineId)) if (M.canPropose(s, c.id)) M.proposePact(s, c.id);
+    }
     // büyütme
     if (opt.expand && canUpgradeTier(s, sh).ok && turned > demand * 0.12 && s.cash > tierUpgradeCost(s, sh) * 1.6) upgradeTier(s, sh.id);
   }
