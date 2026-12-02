@@ -752,3 +752,6 @@ body { overflow-wrap: break-word; }
 .tab-intro p { margin: 0; font-size: 13.5px; line-height: 1.5; }
 .tab-intro .btn { flex-shrink: 0; align-self: center; }
 @media (max-width: 480px) { .tab-intro { flex-wrap: wrap; } .tab-intro .btn { width: 100%; } }
+tr.t-sep td { background: #1d2128; color: var(--accent); font-weight: 700; font-size: 13px; padding: 9px 12px; text-align: left; border-top: 1px solid var(--line2); }
+tr.t-sep td span { color: var(--muted); font-weight: 500; }
+tr.t-sep:hover td { background: #1d2128; }

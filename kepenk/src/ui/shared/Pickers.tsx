@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { createPreviewGame } from '../preview';
 import { SPECIAL_NAMES } from '../../game/engine/economy';
@@ -209,6 +209,9 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
     const balance = perShop / (n.rent / 1000);
     return { n, cost, pot, comps, mine, balance };
   });
+  // önce bütçenin yettiği semtler, ucuzdan pahalıya
+  rows.sort((a, b) => Number(cash < a.cost.total) - Number(cash < b.cost.total) || a.cost.total - b.cost.total);
+  const firstOver = rows.findIndex((r) => cash < r.cost.total);
   const maxBal = Math.max(...rows.map((r) => r.balance));
   const sel = rows.find((r) => r.n.id === value);
   const selDetail = sel ? (
@@ -257,10 +260,18 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const can = cash >= r.cost.total;
               return (
-                <tr key={r.n.id} className={`click ${value === r.n.id ? 'sel' : ''} ${can ? '' : 'disabled'}`} onClick={() => {
+                <Fragment key={r.n.id}>
+                {i === firstOver && (
+                  <tr className="t-sep">
+                    <td colSpan={8}>
+                      Bütçeni aşan semtler <span>· büyüdükçe buralarda da dükkan açabilirsin</span>
+                    </td>
+                  </tr>
+                )}
+                <tr className={`click ${value === r.n.id ? 'sel' : ''} ${can ? '' : 'disabled'}`} onClick={() => {
                     onChange(r.n.id);
                     if (mobile) setSheet(true);
                   }}>
@@ -284,6 +295,7 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
                   </td>
                   <td className="r">{can ? fmtTL(r.cost.total) : <span className="bad">{fmtTL(r.cost.total)}</span>}</td>
                 </tr>
+                </Fragment>
               );
             })}
           </tbody>
