@@ -94,11 +94,11 @@ function noiseBuffer(c: AudioContext, seconds: number, brown = false) {
   return buf;
 }
 
-/** Kasa: iki tiz çınlama */
+/** Kasa: ay kârla kapanınca yumuşak bir çınlama (her müşteride çalmaz) */
 export function playCoin() {
   if (!prefs.fx || !allow('coin', 4000)) return;
-  tone(1568, 0, 0.12, 0.05);
-  tone(2093, 0.07, 0.22, 0.045);
+  tone(659, 0, 0.35, 0.022);
+  tone(988, 0.09, 0.5, 0.018);
 }
 
 /** Kepenk: tırtıklı metal sesi */
@@ -133,14 +133,14 @@ export function playShutter(up: boolean) {
 /** Olay penceresi: yumuşak zil */
 export function playDing() {
   if (!prefs.fx || !allow('ding', 800)) return;
-  tone(880, 0, 0.6, 0.05);
-  tone(1320, 0.02, 0.5, 0.025);
+  tone(660, 0, 0.55, 0.026);
+  tone(990, 0.02, 0.45, 0.012);
 }
 
 /** Seçim: kısa tık */
 export function playClick() {
   if (!prefs.fx || !allow('click', 120)) return;
-  tone(620, 0, 0.05, 0.035, 'triangle');
+  tone(440, 0, 0.04, 0.015);
 }
 
 /** Rozet: neşeli dört nota */

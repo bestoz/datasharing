@@ -6,7 +6,7 @@ import { shopHours } from '../../game/engine/hours';
 import { ownerSpot } from '../../game/engine/ownerSpot';
 import { useGame } from '../../store';
 import { modalsOpen } from '../components';
-import { ambienceDark, playCoin, playShutter } from '../sound';
+import { ambienceDark, playShutter } from '../sound';
 
 // Sahnelerin ortak saati: oyun akarken döner, durunca durur
 let clockHour = 7.6;
@@ -87,7 +87,6 @@ export function ShopCanvas({ g, shop, animate = true }: { g: GameState; shop: Sh
     let raf = 0;
     let last = performance.now();
     let acc = 0;
-    let coins = 0;
     let shut = -1;
     const loop = (now: number) => {
       const dt = Math.min(100, now - last);
@@ -105,8 +104,6 @@ export function ShopCanvas({ g, shop, animate = true }: { g: GameState; shop: Sh
     // canlı sahnenin sesleri: kasaya para girince, kepenk inip kalkınca
     const sounds = (m: SceneModel) => {
       const running = useGame.getState().speed > 0 && !modalsOpen() && !document.hidden;
-      if (running && st.coins.length > coins) playCoin();
-      coins = st.coins.length;
       const V = visual(m);
       ambienceDark(V.dark);
       if (shut >= 0 && running && !m.closed) {

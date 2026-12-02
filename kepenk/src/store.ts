@@ -7,7 +7,7 @@ import { resolveEvent, dismissEvent, triggerEvent } from './game/engine/events';
 import { fmtDate, fmtTL } from './game/engine/util';
 import { checkUnlocks, type Notice } from './game/engine/unlocks';
 import { checkAchievements } from './game/engine/achievements';
-import { playBadge } from './ui/sound';
+import { playBadge, playCoin } from './ui/sound';
 
 export type Screen = 'menu' | 'new' | 'game';
 export type Tab = 'genel' | 'dukkanlar' | 'harita' | 'finans' | 'sirket' | 'piyasa' | 'ayarlar';
@@ -227,10 +227,13 @@ export const useGame = create<Store>()(
     tick: () => {
       let autosave = false;
       let badges: string[] = [];
+      let monthProfit = false;
       set((st) => {
         if (!st.game || st.game.ending) return;
         const dayBefore = st.game.day;
+        const monthsBefore = st.game.monthly.length;
         advanceDay(st.game);
+        if (st.game.monthly.length > monthsBefore && (st.game.monthly[st.game.monthly.length - 1]?.profit ?? 0) > 0) monthProfit = true;
         if (st.game.day !== dayBefore && !st.game.ending) badges = checkAchievements(st.game).map((b) => b.name);
         // bir olay varken ya da yeni çözülmüşken bildirim gösterme: önce sonucu görsün
         const calm = !st.game.pendingEvents.length && st.game.day - ((st.game.flags.lastEventDay as number) ?? -99) >= 2;
@@ -252,6 +255,7 @@ export const useGame = create<Store>()(
       });
       if (autosave && get().game) writeSave('auto', get().game!);
       if (badges.length) playBadge();
+      else if (monthProfit) playCoin();
       if (badges.length) get().toast(badges.length === 1 ? `Yeni rozet: ${badges[0]}` : `${badges.length} yeni rozet: ${badges.join(', ')}`);
     },
     act: (fn, silent) => {

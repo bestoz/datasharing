@@ -201,7 +201,7 @@ function SoundPanel() {
         <div className="setting">
           <div className="sl">
             <b>Oyun sesleri</b>
-            <small>Kasa, kepenk, olay zili, rozet</small>
+            <small>Kepenk, olay zili, rozet, kârlı ay sonu</small>
           </div>
           <button
             className={`switch ${p.fx ? 'on' : ''}`}
