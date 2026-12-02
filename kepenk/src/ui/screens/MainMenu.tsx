@@ -25,6 +25,9 @@ export function HowTo() {
           <b>Para:</b> Kira, maaş ve faturalar ay başında ödenir. Kasa eksiye düşerse banka limiti (KMH) devreye girer; limit de aşılırsa icra ve iflas kapıda.
         </li>
         <li>
+          <b>Stres:</b> Üstteki stres göstergesi 80’i geçerse verimin ve çalışanların morali düşer. 90’ı geçerse kalp krizi riski var. Tatil yap, müdür al, Pazar günü kapat.
+        </li>
+        <li>
           <b>Büyüme:</b> Dükkanı büyüt (Bakkal → Mini Market → Süpermarket), yeni şubeler aç, marka tescil et, şirketleş, kendi ürününü üret, franchise ver, yurt dışına açıl.
         </li>
         <li>

@@ -1,10 +1,10 @@
 import { getLine } from '../data/lines';
 import type { GameState, Loan, Shop } from '../types';
 import { activeCategories } from './demand';
-import { P, clamp, uid, addLog } from './util';
+import { P, clamp, uid, addLog, diff } from './util';
 
 export function overdraftLimit(s: GameState) {
-  return Math.round(P(s, 120000) * (0.4 + s.company.creditScore / 50) * (1 + s.shops.length * 0.3));
+  return Math.round(P(s, 120000) * (0.4 + s.company.creditScore / 50) * (1 + s.shops.length * 0.3) * diff(s).overdraft);
 }
 
 export function avgMonthlyRevenue(s: GameState, months = 3) {

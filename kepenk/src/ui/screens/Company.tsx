@@ -15,6 +15,7 @@ import { CareerLadder } from './Dashboard';
 export default function Company() {
   const g = useGame((s) => s.game)!;
   const act = useGame((s) => s.act);
+  const ask = useGame((s) => s.confirm);
   const [brand, setBrand] = useState(g.company.name);
   const [color, setColor] = useState('#c0392b');
   const [plLine, setPlLine] = useState(g.shops[0]?.lineId ?? 'bakkal');
@@ -307,7 +308,7 @@ export default function Company() {
             <div key={f.id} className={`card ${f.can ? '' : 'off'}`} style={{ cursor: 'default' }}>
               <b>{f.label}</b>
               <p>{f.req}</p>
-              <Btn small kind={f.can ? 'primary' : 'normal'} disabled={!f.can} onClick={() => confirm('Bu karar hikâyeni bitirir. Emin misin?') && act((s) => finishGame(s, f.id))}>
+              <Btn small kind={f.can ? 'primary' : 'normal'} disabled={!f.can} onClick={() => ask('Bu karar hikâyeni bitirir. Emin misin?', () => act((s) => finishGame(s, f.id)))}>
                 Bu sonu seç
               </Btn>
             </div>

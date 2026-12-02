@@ -2,6 +2,8 @@ import { useGame } from '../../store';
 import { fmtDate } from '../../game/engine/util';
 import { Btn, Modal } from '../components';
 import { getLine } from '../../game/data/lines';
+import { LineIcon } from '../pixel/LineIcon';
+import { stripEmoji } from '../icons';
 
 export default function EventModal() {
   const g = useGame((s) => s.game)!;
@@ -18,7 +20,7 @@ export default function EventModal() {
         <div style={{ flex: 1 }}>
           <div className="event-meta">
             {fmtDate(ev.day, true)}
-            {shop && ` · ${getLine(shop.lineId).icon} ${shop.name}`}
+            {shop && <> · <LineIcon id={shop.lineId} size={16} /> {shop.name}</>}
             {left > 0 && ` · ${left} olay daha bekliyor`}
           </div>
           <div className="event-text" style={{ whiteSpace: 'pre-line' }}>
@@ -30,7 +32,7 @@ export default function EventModal() {
         <div className="choices">
           {ev.choices.map((c, i) => (
             <button key={i} className={`choice ${c.tone ?? ''}`} disabled={c.disabled} onClick={() => resolve(ev.uid, i)}>
-              {c.label}
+              {stripEmoji(c.label)}
               {c.hint && <small>{c.hint}</small>}
             </button>
           ))}

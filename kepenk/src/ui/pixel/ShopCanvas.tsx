@@ -34,6 +34,12 @@ export function sceneModel(g: GameState, shop: Shop): SceneModel {
     rightTrade: shop.neighbors.find((n) => n.side === 'sag')?.trade ?? 'Berber',
     campaign: shop.campaigns.some((c) => c.discount > 0),
     online: shop.platforms.length > 0,
+    signFont: shop.signFont,
+    signFg: shop.signFg,
+    signBg: shop.signBg,
+    queue: last && last.customers > 0 ? Math.round(Math.min(6, (last.turned / Math.max(1, last.customers)) * 12 + (last.customers / cap > 0.9 ? 2 : 0))) : 0,
+    vans: shop.b2b.vans,
+    delivery: shop.orders.some((o) => o.arriveDay === g.day + 1),
     brandColor: shop.usesBrand && g.company.brand.registered ? g.company.brand.color : undefined,
     seed: hash,
   };

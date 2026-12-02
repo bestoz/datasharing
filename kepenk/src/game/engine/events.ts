@@ -14,7 +14,7 @@ import { EXTRA_EVENTS } from './events_extra';
 import { COUNTER_EVENTS } from './events_counter';
 import { COMPLIANCE_EVENTS } from './compliance';
 import { PLATFORMS, joinPlatform } from './b2b';
-import { addLog, chance, clamp, fmtTL, P, pick, rand, randInt, randRange, spend, earn, uid, shuffle, hitap } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, rand, randInt, randRange, spend, earn, uid, shuffle, hitap, diff } from './util';
 
 type Ctx = Record<string, any>;
 type View = { title: string; text: string; icon: string; choices: EventChoiceView[] };
@@ -211,10 +211,11 @@ export const EVENTS: EventDef[] = [
     id: 'gece_hirsiz',
     scope: 'shop',
     cooldown: 60,
-    chance: (s, sh) => {
+    chance: (s, sh, d) => {
       if (!sh) return 0;
       const nb = getNb(sh.nbId);
-      return 0.00035 * Math.pow(nb.crime, 1.5) * (sh.addons.includes('alarm') ? 0.3 : 1) * (sh.addons.includes('kepenk') ? 0.6 : 1) * (hasRole(s, sh, 'guvenlik') ? 0.5 : 1) * (neighborAvg(sh) > 70 ? 0.8 : 1);
+      const holiday = d.special.includes('bayram') || d.special.includes('kurban') || d.special.includes('yilbasi') ? 2.5 : 1;
+      return holiday * 0.00035 * Math.pow(nb.crime, 1.5) * (sh.addons.includes('alarm') ? 0.3 : 1) * (sh.addons.includes('kepenk') ? 0.6 : 1) * (hasRole(s, sh, 'guvenlik') ? 0.5 : 1) * (neighborAvg(sh) > 70 ? 0.8 : 1);
     },
     prepare: (s, sh) => {
       const cash = Math.round(sh!.register);
@@ -1381,7 +1382,7 @@ export const EVENTS: EventDef[] = [
     id: 'zehirlenme',
     scope: 'shop',
     cooldown: 180,
-    chance: (s, sh) => (foodLine(sh) ? 0.0003 + sh!.expiredRisk * 0.00005 + (SUPPLIER_MAP[sh!.supplierId]?.quality <= 2 ? 0.0004 : 0) : 0),
+    chance: (s, sh) => (foodLine(sh) ? (0.0003 + sh!.expiredRisk * 0.00005 + (SUPPLIER_MAP[sh!.supplierId]?.quality <= 2 ? 0.0004 : 0)) * (s.econ.weather[sh!.cityId] === 'sicak' ? 2.5 : 1) : 0),
     build: (s, c, sh) => ({
       title: 'Gıda zehirlenmesi şikayeti',
       icon: '🤢',
@@ -3155,7 +3156,7 @@ export function rollEvents(s: GameState, d: DayCtx) {
   const total = cands.reduce((a, c) => a + c.p, 0);
   if (total <= 0) return;
   // haftanın ilk günlerinde yoğunluk; tavan
-  if (rand() >= Math.min(total, MAX_DAILY)) return;
+  if (rand() >= Math.min(total * diff(s).events, MAX_DAILY)) return;
   let r = rand() * total;
   for (const c of cands) {
     r -= c.p;

@@ -18,6 +18,7 @@ export default function NewGame() {
   const [step, setStep] = useState(0);
   const [owner, setOwner] = useState('');
   const [gender, setGender] = useState<'kadin' | 'erkek'>('kadin');
+  const [difficulty, setDifficulty] = useState<'kolay' | 'normal' | 'zor'>('normal');
   const [company, setCompany] = useState('');
   const [back, setBack] = useState(BACKSTORIES[randInt(0, BACKSTORIES.length - 1)].id);
   const [cash, setCash] = useState(() => rollStartCash(back));
@@ -28,11 +29,14 @@ export default function NewGame() {
   const [name, setName] = useState('');
   const [decor, setDecor] = useState('klasik');
   const [sign, setSign] = useState('boya');
+  const [signFont, setSignFont] = useState('normal');
+  const [signFg, setSignFg] = useState('');
+  const [signBg, setSignBg] = useState('');
   const backstory = BACKSTORIES.find((b) => b.id === back)!;
   const totalCash = cash + backstory.debt;
   const cost = nbId ? openingCost(null, lineId, nbId, decor, sign) : null;
 
-  const preview = useMemo(() => (nbId ? createPreviewGame({ lineId, nbId, name: name || 'Dükkanım', decor, sign }) : null), [lineId, nbId, name, decor, sign]);
+  const preview = useMemo(() => (nbId ? createPreviewGame({ lineId, nbId, name: name || 'Dükkanım', decor, sign, signFont, signFg, signBg }) : null), [lineId, nbId, name, decor, sign, signFont, signFg, signBg]);
 
   const can = [owner.trim() && company.trim(), !!cityId, !!lineId, !!nbId && cost && totalCash >= cost.total, name.trim() && cost && totalCash >= cost.total][step];
 
@@ -42,7 +46,7 @@ export default function NewGame() {
       setStep(step + 1);
       return;
     }
-    start({ ownerName: owner.trim(), gender, companyName: company.trim(), backstoryId: back, startCash: totalCash, startDebt: backstory.debt, cityId, nbId, lineId, shopName: name.trim(), decorStyle: decor, sign });
+    start({ ownerName: owner.trim(), gender, companyName: company.trim(), backstoryId: back, startCash: totalCash, startDebt: backstory.debt, cityId, nbId, lineId, shopName: name.trim(), decorStyle: decor, sign, signFont, signFg, signBg, difficulty });
   };
 
   return (
@@ -85,6 +89,17 @@ export default function NewGame() {
               <div className="field">
                 <label>İşletmenin / şirketinin adı</label>
                 <input value={company} maxLength={30} onChange={(e) => setCompany(e.target.value)} placeholder="ör. Yılmaz Gıda, Bereket Ticaret…" />
+              </div>
+              <div className="field">
+                <label>Zorluk</label>
+                <div className="pill-group">
+                  {(['kolay', 'normal', 'zor'] as const).map((d) => (
+                    <button key={d} className={difficulty === d ? 'on' : ''} onClick={() => setDifficulty(d)}>
+                      {{ kolay: 'Kolay', normal: 'Normal', zor: 'Zor' }[d]}
+                    </button>
+                  ))}
+                </div>
+                <p className="help">{{ kolay: 'Daha çok başlangıç parası, daha çok müşteri, daha az kötü sürpriz. İlk oyun için önerilir.', normal: 'Dengeli bir esnaf hayatı.', zor: 'Az müşteri, sık kriz, ağır cezalar. Ustalar için.' }[difficulty]}</p>
               </div>
               <p className="help">Dükkanının tabelasındaki adı 5. adımda ayrıca seçeceksin. Büyüyünce marka tescil edip bütün dükkanlarını o markaya geçirebilirsin.</p>
             </div>
@@ -132,7 +147,7 @@ export default function NewGame() {
       )}
       {step === 4 && nbId && (
         <div className="grid split" style={{ gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)' }}>
-          <ShopSetup lineId={lineId} name={name} setName={setName} decor={decor} setDecor={setDecor} sign={sign} setSign={setSign} />
+          <ShopSetup lineId={lineId} name={name} setName={setName} decor={decor} setDecor={setDecor} sign={sign} setSign={setSign} style={{ font: signFont, setFont: setSignFont, fg: signFg, setFg: setSignFg, bg: signBg, setBg: setSignBg }} />
           <div className="col">
             {preview && (
               <div className="scene-wrap">

@@ -23,6 +23,9 @@ interface Store {
   shopTab: string;
   speed: 0 | 1 | 2 | 3;
   toasts: Toast[];
+  ask: { msg: string; onYes: () => void } | null;
+  confirm: (msg: string, onYes: () => void) => void;
+  closeAsk: () => void;
   startGame: (setup: NewGameSetup) => void;
   tick: () => void;
   act: (fn: (s: GameState) => { ok: boolean; msg: string } | void, silent?: boolean) => boolean;
@@ -96,6 +99,9 @@ export const useGame = create<Store>()(
     shopTab: 'ozet',
     speed: 0,
     toasts: [],
+    ask: null,
+    confirm: (msg, onYes) => set((st) => void (st.ask = { msg, onYes })),
+    closeAsk: () => set((st) => void (st.ask = null)),
     startGame: (setup) => {
       const g = createGame(setup);
       set((st) => {

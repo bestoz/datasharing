@@ -4,6 +4,9 @@ import { getLine } from '../data/lines';
 import { SUPPLIER_MAP, suppliersFor } from '../data/suppliers';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { addCompetitor } from './init';
+import { loanOffers, takeLoan } from './finance';
+import { makeStaff } from './staff';
+import { finishGame } from './endings';
 import { neighborAvg, ownerPresent, rivalsOf } from './demand';
 import type { EventDef } from './events';
 import { chance, clamp, fmtTL, P, pick, randInt, randRange, spend, earn, uid } from './util';
@@ -711,6 +714,338 @@ export const EXTRA_EVENTS: EventDef[] = [
       s.cash += c.amount;
       s.loans.push({ id: uid(s, 'ln'), kind: 'ticari', name: `Tedarikçi vadesi (${SUPPLIER_MAP[sh!.supplierId]?.name})`, principal: c.amount, balance: c.amount, monthlyRate: 0.01, monthsLeft: 2, installment: Math.round(c.amount * 0.51), missed: 0, takenDay: s.day });
       return [`${fmtTL(c.amount)} nakit rahatlama. İki ay içinde ödenecek.`, 'good'];
+    },
+  },
+  {
+    id: 'ramazan_pide',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && sh.lineId === 'firin' && d.special.includes('ramazan') ? 0.08 : 0),
+    build: (s, c, sh) => ({
+      title: 'Ramazan pidesi kuyruğu',
+      icon: '🌙',
+      text: `İftara bir saat kala ${sh!.name}'ın önünde kuyruk köşeyi dönmüş. Herkes sıcak Ramazan pidesi istiyor; fırın yetişmiyor.`,
+      choices: [C(`🔥 Gece vardiyası + ek usta (${fmtTL(P(s, 12000))})`, 'Ramazan boyunca kapasite artar.', 'good', s.cash < P(s, 12000)), C('🧾 Sıra numarası ve ön sipariş defteri', 'Kuyruk düzenlenir, küçük artış.', 'neutral'), C('Yetiştiğimiz kadar')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 12000), 'wages');
+        boost(s, sh!, 'pide', 20, 1.35);
+        for (const p of Object.values(sh!.products)) p.avgSales *= 1.3;
+        return ['Taş fırın gece gündüz yanıyor; mahalle sıcak pideye doyuyor.', 'good'];
+      }
+      if (i === 1) {
+        boost(s, sh!, 'pide', 20, 1.12);
+        rep(sh!, 2);
+        return ['Düzenli kuyruk herkesin hoşuna gitti.', 'good'];
+      }
+      rep(sh!, -2);
+      return ['Bazı müşteriler pidesiz döndü, söylenerek.', 'neutral'];
+    },
+  },
+  {
+    id: 'iftar_menu',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && ['lokanta', 'doner', 'cigkofte', 'balikci'].includes(sh.lineId) && d.special.includes('ramazan') ? 0.06 : 0),
+    build: (s, c, sh) => ({
+      title: 'Ramazan geldi: öğle boş, iftar dolu',
+      icon: '🍽️',
+      text: `Ramazan'da öğle kalabalığı bitti ama iftar vakti ${sh!.name} dolup taşabilir. İftar menüsü yapalım mı?`,
+      choices: [C(`🍲 Fiks iftar menüsü + afiş (${fmtTL(P(s, 6000))})`, 'İftarda doluluk artar.', 'good', s.cash < P(s, 6000)), C('🍉 Sahura kadar açık kal', 'Uzun mesai, stres artar.', 'risky'), C('Normal devam')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 6000), 'marketing');
+        boost(s, sh!, 'iftar', 25, 1.25);
+        return ['İftar menüsü tuttu; akşamları masa bulmak zor.', 'good'];
+      }
+      if (i === 1) {
+        stress(s, 6);
+        for (const st of sh!.staff) st.morale = clamp(st.morale - 6, 0, 100);
+        boost(s, sh!, 'sahur', 25, 1.18);
+        return ['Gece yarısı sahur müşterileri de geliyor ama ekip yorgun.', 'neutral'];
+      }
+      return ['Ramazan boyunca öğleleri sessiz geçecek.', 'neutral'];
+    },
+  },
+  {
+    id: 'kurban_kesim',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && sh.lineId === 'kasap' && d.special.includes('kurban') ? 0.3 : 0),
+    build: (s) => ({
+      title: 'Kurban kesim hizmeti',
+      icon: '🐑',
+      text: 'Bayram sabahı telefonun susmuyor: "Usta, kurbanımızı keser misin, parçalar mısın?" Hem büyük kazanç hem büyük yorgunluk.',
+      choices: [C(`🔪 Kesim ekibi kur, randevu ver (${fmtTL(P(s, 20000))} ekip)`, 'Büyük ek gelir.', 'good', s.cash < P(s, 20000)), C('Sadece tanıdıklara kes', 'Az ama sorunsuz.', 'neutral'), C('Kesim yapmıyoruz')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 20000), 'wages');
+        const inc = P(s, randInt(60, 140) * 1000);
+        s.cash += inc;
+        s.month.revenue += inc;
+        stress(s, 8);
+        aw(sh!, 6);
+        return [`Üç gün boyunca kesim yaptınız: ${fmtTL(inc)} ek gelir. Bıçaklar bileylendi, eller nasır.`, 'good'];
+      }
+      if (i === 1) {
+        const inc = P(s, randInt(15, 35) * 1000);
+        s.cash += inc;
+        s.month.revenue += inc;
+        rep(sh!, 2);
+        return [`Mahallenin büyüklerine hizmet ettin: ${fmtTL(inc)}.`, 'good'];
+      }
+      return ['Dükkan bayramda kapalı kaldı.', 'neutral'];
+    },
+  },
+  {
+    id: 'sevgililer_gul',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && sh.lineId === 'cicekci' && (d.special.includes('sevgililer') || d.special.includes('anneler')) ? 0.5 : 0),
+    build: (s, c, sh) => ({
+      title: 'Çiçekçinin en uzun günü',
+      icon: '🌹',
+      text: `Telefonlar susmuyor, kapıda sıra var. ${sh!.name} bugün bir yılın cirosunu yapabilir… ya da gülleri bitip rezil olabilir.`,
+      choices: [C(`🌹 Acil gül siparişi + geçici florist (${fmtTL(P(s, 25000))})`, 'Stok bitmez, kuyruk erir.', 'good', s.cash < P(s, 25000)), C('📈 Fiyatları %40 artır', 'Kâr artar, yorumlar kötüleşir.', 'risky'), C('Elimizdekiyle idare')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 25000), 'other');
+        for (const p of Object.values(sh!.products)) {
+          p.stock += p.avgSales * 3;
+        }
+        boost(s, sh!, 'gul', 2, 1.3);
+        return ['Kapıdan çıkan herkesin elinde bir buket var. Rekor gün!', 'good'];
+      }
+      if (i === 1) {
+        for (const p of Object.values(sh!.products)) p.priceMult = clamp(p.priceMult * 1.4, 0.6, 2.5);
+        sh!.priceShock = clamp(sh!.priceShock + 0.06, 0, 0.15);
+        return ['Kasada para var ama “fırsatçı çiçekçi” yorumları gelecek. Fiyatları sonra düşürmeyi unutma!', 'neutral'];
+      }
+      return ['Öğleden sonra güller bitti; kapıdan dönenler oldu.', 'neutral'];
+    },
+  },
+  {
+    id: 'yilbasi_alkol',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && sh.lineId === 'bakkal' && sh.addons.includes('tekel') && d.special.includes('yilbasi') ? 0.4 : 0),
+    build: () => ({
+      title: 'Yılbaşı gecesi, saat 22:05',
+      icon: '🍾',
+      text: 'Kapıda kalabalık bir grup: "Abi bir şişe şarap, ne olur, parti başladı!" Saat 22:00’yi geçti; yasal olarak alkol satamazsın. Polis devriyesi de dolaşıyor.',
+      choices: [C('🙅 Yasak, satamam', 'Kurallara uyarsın.', 'good'), C('🤫 Kepengi yarıya indir, arkadan ver', 'Yakalanırsan belgen iptal olabilir.', 'bad')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 1);
+        return ['Grup söylenerek gitti, sen de içini rahat ettin.', 'neutral'];
+      }
+      if (chance(0.3)) {
+        spend(s, P(s, 40000), 'fines');
+        sh!.addons = sh!.addons.filter((x) => x !== 'tekel');
+        s.owner.criminalRecord += 0.5;
+        return ['Sivil polis grubun içindeymiş! Ağır ceza ve tekel belgen iptal edildi.', 'bad'];
+      }
+      const inc = P(s, randInt(3, 9) * 1000);
+      s.cash += inc;
+      s.month.revenue += inc;
+      return [`Gece yarısına kadar ${fmtTL(inc)}'lik “kaçamak” satış yaptın.`, 'neutral'];
+    },
+  },
+  {
+    id: 'okul_acilis',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh, d) => (sh && ['telefon', 'bakkal', 'firin', 'waffle'].includes(sh.lineId) && d.special.includes('okul') ? 0.05 : 0),
+    build: (s, c, sh) => ({
+      title: 'Okullar açılıyor',
+      icon: '🎒',
+      text: `Yakındaki okul açıldı; sabahları veliler ve öğrenciler ${sh!.name}'ın önünden geçiyor. ${sh!.lineId === 'telefon' ? 'Herkes kılıf, kulaklık ve hat derdinde.' : 'Kahvaltılık, atıştırmalık, su… talep kıpırdandı.'}`,
+      choices: [C(`🎒 “Okula dönüş” kampanyası (${fmtTL(P(s, 5000))})`, 'Öğrenci ve veli müşteri.', 'good', s.cash < P(s, 5000)), C('Normal devam')],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        spend(s, P(s, 5000), 'marketing');
+        boost(s, sh!, 'okul', 14, 1.15);
+        aw(sh!, 5);
+        return ['Okul servisindeki çocuklar bile dükkanı tanıyor artık.', 'good'];
+      }
+      return ['Sıradan bir eylül.', 'neutral'];
+    },
+  },
+  {
+    id: 'mega_yatirim',
+    scope: 'global',
+    cooldown: 500,
+    chance: (s) => (s.day > 300 && s.cash > P(s, 800000) ? 0.0012 : 0),
+    prepare: (s) => {
+      const pitch = pick([
+        { who: 'Bir emlak komisyoncusu', what: 'yeni yapılacak otoyolun kenarında “kesin imara açılacak” bir arsa', win: 3 },
+        { who: 'Eski bir okul arkadaşın', what: 'yeni açılan dev AVM’de 1.000 metrekarelik amiral mağaza', win: 2.5 },
+        { who: 'Gümrükçü bir tanıdık', what: 'limanda bekleyen, yarı fiyatına bir gemi dolusu ithal mal partisi', win: 2.2 },
+        { who: 'Takım elbiseli bir “fon yöneticisi”', what: '“aylık %10 garanti getirili” özel bir yatırım fonu', win: 2.8 },
+      ]);
+      return { ...pitch, cash: Math.round(s.cash), loanMax: Math.round(loanOffers(s).find((o) => o.available && o.kind !== 'tefeci')?.max ?? 0) };
+    },
+    build: (s, c) => ({
+      title: 'Hayatının fırsatı (mı?)',
+      icon: '💎',
+      text: `${c.who} masana ${c.what} teklifini koydu. "Böyle fırsat bir daha gelmez, ${c.win} katına çıkar, garanti!" Elindeki nakit: ${fmtTL(c.cash)}.`,
+      choices: [
+        C('🎲 Her şeyi yatır, üstüne kredi çek', `Nakdin + ${fmtTL(c.loanMax)} kredi. Ya hep ya hiç.`, 'bad', c.loanMax <= 0),
+        C(`💰 Nakdin yarısını yatır (${fmtTL(c.cash / 2)})`, 'Riskli ama yıkıcı değil.', 'risky'),
+        C(`🪙 Küçük bir pay al (${fmtTL(c.cash / 10)})`, 'Kaybetsen de olur.', 'neutral'),
+        C('🙅 Esnaf işini bilir, uzak dur', '', 'good'),
+      ],
+    }),
+    resolve: (s, c, i) => {
+      if (i === 3) return ['Teşekkür edip kapıya kadar geçirdin.', 'neutral'];
+      let amount = i === 1 ? c.cash / 2 : i === 2 ? c.cash / 10 : c.cash;
+      if (i === 0) {
+        const o = loanOffers(s).find((x) => x.available && x.kind !== 'tefeci');
+        if (o) {
+          takeLoan(s, o, o.max, o.terms[o.terms.length - 1]);
+          amount += o.max;
+        }
+      }
+      amount = Math.min(amount, Math.max(0, s.cash));
+      s.cash -= amount;
+      s.month.investment += amount;
+      s.scheduled.push({ day: s.day + randInt(60, 150), defId: 'mega_sonuc', ctx: { amount, win: c.win, allIn: i === 0, what: c.what } });
+      return [`${fmtTL(amount)} yatırıldı. Şimdi bekleyeceksin… Gece uykuların kaçacak.`, 'neutral'];
+    },
+  },
+  {
+    id: 'mega_sonuc',
+    scope: 'global',
+    prepare: (s, sh, ctx) => {
+      const r = Math.random();
+      const outcome = r < 0.3 ? 'kazanc' : r < 0.62 ? 'zarar' : 'batti';
+      return { ...ctx, outcome };
+    },
+    build: (s, c) => ({
+      title: c.outcome === 'kazanc' ? 'Yatırım tuttu!' : c.outcome === 'zarar' ? 'Yatırım çuvalladı' : 'Her şey buhar oldu',
+      icon: c.outcome === 'kazanc' ? '🚀' : c.outcome === 'zarar' ? '📉' : '🕳️',
+      text:
+        c.outcome === 'kazanc'
+          ? `İnanılmaz ama ${c.what} gerçekten değerlendi! Yatırdığın ${fmtTL(c.amount)} katlandı.`
+          : c.outcome === 'zarar'
+            ? `${c.what} beklendiği gibi gitmedi. Paranın yarısından fazlası gitti.`
+            : `${c.what} bir aldatmacaymış ya da tamamen çöktü. ${fmtTL(c.amount)} tamamen buhar oldu.`,
+      choices: [C('…')],
+    }),
+    resolve: (s, c) => {
+      if (c.outcome === 'kazanc') {
+        const gain = c.amount * c.win;
+        s.cash += gain;
+        s.month.income += gain;
+        s.flags.megaWin = true;
+        return [`${fmtTL(gain)} hesabına geçti. Mahallede “şanslı” lakabın çıktı.`, 'good'];
+      }
+      if (c.outcome === 'zarar') {
+        const back = c.amount * 0.35;
+        s.cash += back;
+        stress(s, 15);
+        return [`Elde kalan ${fmtTL(back)}. Ders pahalıya patladı.`, 'bad'];
+      }
+      stress(s, 30);
+      if (c.allIn) {
+        s.flags.megaLost = c.amount;
+        finishGame(s, 'kumar');
+        return ['Her şeyi tek sepete koymuştun…', 'bad'];
+      }
+      return ['Kaybın büyük ama dükkanların hâlâ açık. Toparlanmak sana kalmış.', 'bad'];
+    },
+  },
+  {
+    id: 'patron_hasta',
+    scope: 'global',
+    cooldown: 120,
+    chance: (s, sh, d) => (s.owner.shopId && s.owner.awayUntil <= s.day ? 0.0016 * (d.month <= 1 || d.month === 11 ? 1.8 : 1) * (s.econ.pandemicStage === 1 ? 3 : 1) * (1 + s.owner.stress / 100) : 0),
+    prepare: (s) => {
+      const shop = s.shops.find((x) => x.id === s.owner.shopId);
+      if (!shop) return null;
+      return { shopId: shop.id, ill: pick(['Ağır bir grip', 'Bel tutulması', 'Mide zehirlenmesi', 'Yüksek ateş']), days: randInt(3, 7), rel: pick(['Eşin', 'Kardeşin', 'Kuzenin', 'Yeğenin']) };
+    },
+    build: (s, c) => {
+      const shop = s.shops.find((x) => x.id === c.shopId)!;
+      return {
+        title: 'Sen de insansın: hastalandın',
+        icon: '🤧',
+        text: `${c.ill} seni yatağa düşürdü. Doktor ${c.days} gün istirahat dedi. ${shop.name}'ı ne yapacaksın?`,
+        choices: [
+          C(`👪 ${c.rel} dükkana baksın`, 'Akraba işi: iyi de gidebilir, kötü de.', 'risky'),
+          C(shop.staff.length ? '🔑 Çalışanlara emanet et' : '🔒 Dükkanı kapat, dinlen', shop.staff.length ? 'Sen yokken kasa açığı riski.' : 'Birkaç gün ciro yok.', 'neutral'),
+          C('💊 Hasta hasta git', 'Stres artar, hastalık uzayabilir.', 'bad'),
+        ],
+      };
+    },
+    resolve: (s, c, i) => {
+      const shop = s.shops.find((x) => x.id === c.shopId);
+      if (!shop) return ['…'];
+      if (i === 2) {
+        stress(s, 10);
+        if (chance(0.35)) {
+          s.owner.awayUntil = s.day + c.days + 5;
+          s.owner.awayReason = 'hasta';
+          return ['Zorladın ve hastalık ağırlaştı; bu sefer bir hafta yataktan çıkamayacaksın.', 'bad'];
+        }
+        return ['Burnun akarak tezgahtaydın; müşteriler “geçmiş olsun” dedi.', 'neutral'];
+      }
+      s.owner.awayUntil = s.day + c.days;
+      s.owner.awayReason = 'hasta';
+      if (i === 1) {
+        if (!shop.staff.length) {
+          shop.closedUntil = Math.max(shop.closedUntil, s.day + c.days);
+          shop.closedReason = 'Hastalık izni';
+          return ['Kepenge “Hastalık nedeniyle kapalıyız” yazısı asıldı.', 'neutral'];
+        }
+        return ['Çalışanlar dükkanı idare edecek. Umarım kasa tutar…', 'neutral'];
+      }
+      const honesty = randInt(20, 100);
+      const tmp = makeStaff(s, 'personel', shop.cityId, 2.5, { name: `${c.rel} (geçici)`, trait: 'Akraba', wage: 0, honesty, morale: 80, insured: true });
+      shop.staff.push(tmp);
+      s.scheduled.push({ day: s.day + c.days, defId: 'akraba_ayril', shopId: shop.id, ctx: { staffId: tmp.id, rel: c.rel, honesty } });
+      return [`${c.rel} önlüğü taktı, kasanın başına geçti. Telefonla talimat veriyorsun.`, 'neutral'];
+    },
+  },
+  {
+    id: 'akraba_ayril',
+    scope: 'shop',
+    build: (s, c) => {
+      const good = c.honesty >= 60;
+      return {
+        title: `${c.rel} dükkanı teslim etti`,
+        icon: good ? '🤗' : '😬',
+        text: good
+          ? `İyileştin ve dükkana döndün. ${c.rel} her şeyi tıkır tıkır yürütmüş, müşterilerle de çok iyi anlaşmış. Hatta bir iki fikir de vermiş.`
+          : `İyileştin ve dükkana döndün. Kasa tutmuyor, birkaç müşteri ${c.rel.toLowerCase()} ile tartıştığını anlatıyor. Bir de “ben de bu işten anlarım” edasıyla fiyatları kafasına göre değiştirmiş.`,
+        choices: good ? [C(`🎁 Teşekkür hediyesi al (${fmtTL(P(s, 3000))})`, '', 'good'), C('Çok sağ ol de')] : [C('😤 Hesap sor', 'Ailede tatsızlık çıkar.', 'risky'), C('🤐 Sineye çek', 'Aile huzuru önemli.', 'neutral')],
+      };
+    },
+    resolve: (s, c, i, sh) => {
+      if (sh) sh.staff = sh.staff.filter((x) => x.id !== c.staffId);
+      if (c.honesty >= 60) {
+        if (i === 0) spend(s, P(s, 3000), 'other');
+        if (sh) rep(sh, 2);
+        stress(s, -3);
+        return ['Aile bağı güçlendi. Gerektiğinde yine yardıma gelir.', 'good'];
+      }
+      const loss = P(s, randInt(3, 12) * 1000);
+      s.month.theft += loss;
+      if (sh) {
+        rep(sh, -3);
+        for (const p of Object.values(sh.products)) p.priceMult = 1;
+      }
+      if (i === 0) {
+        stress(s, 6);
+        return [`${fmtTL(loss)} eksik çıktı. Konuştunuz, kırgınlık kaldı. Fiyatları eski haline getirdin.`, 'bad'];
+      }
+      return [`${fmtTL(loss)} eksiği kendi cebinden tamamladın. Fiyatları da düzelttin.`, 'neutral'];
     },
   },
 ];

@@ -4,11 +4,12 @@ import { loanOffers, takeLoan, prepayLoan, installmentFor, overdraftLimit, total
 import { partnerOffers, acceptPartner, buyoutPartner, buyoutPrice, sellOwnShare, companyValuation } from '../../game/engine/company';
 import { setTaxPolicy } from '../../game/engine/actions';
 import { fmtPct, fmtTL } from '../../game/engine/util';
-import { Bar, Btn, Help, Modal, Money, Panel, Stat, Tag } from '../components';
+import { Bar, Btn, GLOSSARY, Help, Hint, Modal, Money, Panel, Stat, Tag } from '../components';
 
 export default function Finance() {
   const g = useGame((s) => s.game)!;
   const act = useGame((s) => s.act);
+  const ask = useGame((s) => s.confirm);
   const [offer, setOffer] = useState<LoanOffer | null>(null);
   const [amount, setAmount] = useState(0);
   const [term, setTerm] = useState(12);
@@ -41,9 +42,9 @@ export default function Finance() {
       </div>
       <div className="grid g5">
         <Stat label="Nakit" value={<Money v={g.cash} />} />
-        <Stat label="KMH limiti" value={fmtTL(overdraftLimit(g))} sub="Kasa eksiye düşerse buradan çekilir (faizli)" />
+        <Stat label="Eksi limit (KMH)" value={fmtTL(overdraftLimit(g))} sub={<>Kasa eksiye düşerse kullanılır <Hint text={GLOSSARY.kmh} /></>} />
         <Stat label="Toplam borç" value={fmtTL(totalDebt(g))} sub={`${g.loans.length} kredi`} />
-        <Stat label="Kredi notu" value={Math.round(g.company.creditScore)} tone={g.company.creditScore < 30 ? 'bad' : g.company.creditScore > 70 ? 'good' : undefined} />
+        <Stat label="Kredi notu" sub={<Hint text={GLOSSARY.kredinotu} />} value={Math.round(g.company.creditScore)} tone={g.company.creditScore < 30 ? 'bad' : g.company.creditScore > 70 ? 'good' : undefined} />
         <Stat label="Sabit giderler/ay" value={fmtTL(fixed.total)} sub="Muhasebe, Bağkur, yöneticiler" />
       </div>
       <div className="grid g2">
@@ -146,7 +147,7 @@ export default function Finance() {
                   </span>
                   <small>{o.available ? o.desc : o.reason}</small>
                 </div>
-                <Btn small disabled={!o.available} onClick={() => confirm(`${o.name} %${Math.round(o.share * 100)} payla ortak olsun mu? Kâr payı alacak ve kararlarına karışacak.`) && act((s) => acceptPartner(s, o))}>
+                <Btn small disabled={!o.available} onClick={() => ask(`${o.name} %${Math.round(o.share * 100)} payla ortak olsun mu? Kâr payı alacak ve kararlarına karışacak.`, () => act((s) => acceptPartner(s, o)))}>
                   Anlaş
                 </Btn>
               </div>
@@ -174,6 +175,35 @@ export default function Finance() {
           </div>
         </Panel>
       </div>
+      {months[0] && (
+        <Panel title={`${months[0].label}: paran nereden geldi, nereye gitti?`}>
+          <p className="caption">
+            {months[0].profit >= 0 ? `Bu ay gelirin giderlerini ${fmtTL(months[0].profit)} geçti. Aferin!` : `Bu ay giderlerin gelirini ${fmtTL(-months[0].profit)} aştı. En büyük kalemlere bak.`}
+          </p>
+          {(() => {
+            const m = months[0];
+            const items: [string, number, boolean][] = [
+              ['Satışlar', m.revenue + m.income, true],
+              ['Mal alımı', m.cogs + m.waste, false],
+              ['Kira', m.rent, false],
+              ['Maaşlar', m.wages, false],
+              ['Faturalar', m.utilities, false],
+              ['Vergi', m.tax, false],
+              ['Diğer', m.other + m.marketing + m.repairs + m.fines + m.interest + m.theft, false],
+            ];
+            const max = Math.max(1, ...items.map((x) => x[1]));
+            return items.map(([l, v, inc]) => (
+              <div key={l} className="flow-row">
+                <span>{l}</span>
+                <div className={`flow-bar ${inc ? 'in' : ''}`} style={{ width: `${Math.max(2, (v / max) * 100)}%` }} />
+                <span className="r mono">{inc ? '+' : '−'}{fmtTL(v)}</span>
+              </div>
+            ));
+          })()}
+        </Panel>
+      )}
+      <details className="more">
+        <summary>Detaylı aylık tablo (muhasebeciler için)</summary>
       <Panel title="Aylık gelir-gider tablosu" className="flush">
         <div style={{ overflow: 'auto' }}>
           <table className="t">
@@ -226,6 +256,7 @@ export default function Finance() {
           </table>
         </div>
       </Panel>
+      </details>
       {offer && (
         <Modal title={offer.name} onClose={() => setOffer(null)}>
           <div className="col">

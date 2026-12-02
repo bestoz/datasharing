@@ -9,6 +9,7 @@ import { SegmentBar } from '../shared/Pickers';
 import { OpenShopModal } from './Shops';
 import { WEATHER_INFO } from '../../game/engine/economy';
 import { lineColor } from '../pixel/shopScene';
+import { LineIcon } from '../pixel/LineIcon';
 
 const MODES: { id: MapMode; label: string }[] = [
   { id: 'pp', label: '💰 Alım gücü' },
@@ -75,7 +76,7 @@ export default function MapScreen() {
                   myShops.map((s) => (
                     <div key={s.id} className="kv" style={{ cursor: 'pointer' }} onClick={() => openShop(s.id, 'ozet')}>
                       <span>
-                        {getLine(s.lineId).icon} {s.name}
+                        <LineIcon id={s.lineId} size={16} /> {s.name}
                       </span>
                       <b>Aç →</b>
                     </div>

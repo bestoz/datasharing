@@ -211,6 +211,9 @@ export interface Shop {
   addons: string[];
   depts: string[]; // satın alınmış reyon/bölümler (kategori id)
   sign: string; // tabela tipi
+  signFont: string; // normal | kalin | buyuk | egik | golge
+  signFg: string; // yazı rengi ('' = dekora uygun)
+  signBg: string; // zemin rengi ('' = dekora uygun)
   awareness: number;
   reputation: number;
   products: Record<string, ProductState>;
@@ -511,4 +514,8 @@ export interface NewGameSetup {
   decorStyle: string;
   companyName: string;
   sign: string;
+  signFont?: string;
+  signFg?: string;
+  signBg?: string;
+  difficulty?: 'kolay' | 'normal' | 'zor';
 }

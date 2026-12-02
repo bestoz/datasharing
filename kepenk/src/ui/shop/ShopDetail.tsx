@@ -6,7 +6,7 @@ import { getCity, getNb } from '../../game/data/cities';
 import { ADDONS, ADDON_MAP, CAMPAIGNS, DECOR_MAP, DECOR_STYLES, SIGNS, SIGN_MAP } from '../../game/data/decor';
 import { suppliersFor, SUPPLIER_MAP } from '../../game/data/suppliers';
 import * as A from '../../game/engine/actions';
-import { activeCategories, attractiveness, capacity, categoryAvailable, categoryDemandPerCustomer, categoryQuality, competitorAttract, marketPrice, marketShare, needsDept, neighborAvg, potential, rivalsOf, shopMix, siblingsOf, unitCost, OUTSIDE, segments, SEGMENT_ICONS, SEGMENT_NAMES, type Segment } from '../../game/engine/demand';
+import { FAIR_PRICE, activeCategories, attractiveness, capacity, categoryAvailable, categoryDemandPerCustomer, categoryQuality, competitorAttract, marketPrice, marketShare, needsDept, neighborAvg, potential, rivalsOf, shopMix, siblingsOf, unitCost, OUTSIDE, segments, SEGMENT_ICONS, SEGMENT_NAMES, type Segment } from '../../game/engine/demand';
 import { dayCtx } from '../../game/engine/economy';
 import { expectedWage, ROLE_INFO, rolesAvailable, roleName, severance, staffCost } from '../../game/engine/staff';
 import { fmtDate, fmtNum, fmtPct, fmtTL } from '../../game/engine/util';
@@ -15,15 +15,19 @@ import { COMPLIANCE_MAP, complianceCost, complianceFor, isCompliant, renewCompli
 import { replyReview, reviewIncentive, buyFakeReviews } from '../../game/engine/reviews';
 import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engine/social';
 import { shopValue } from '../../game/engine/finance';
-import { Bar, Btn, Dots, Help, LineChart, Modal, Money, Panel, Stars, Stat, Tabs, Tag } from '../components';
+import { Bar, Btn, Dots, GLOSSARY, Help, Hint, LineChart, Modal, Money, Panel, Stars, Stat, Tabs, Tag } from '../components';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { Feed } from '../screens/Dashboard';
-import { SegmentBar } from '../shared/Pickers';
+import { SegmentBar, SignStyle } from '../shared/Pickers';
+import { LineIcon } from '../pixel/LineIcon';
 
 type T = 'ozet' | 'urunler' | 'tedarik' | 'personel' | 'gorunum' | 'mahalle' | 'pazarlama' | 'toptan' | 'evrak' | 'ayar';
 
 function useAct() {
   return useGame((s) => s.act);
+}
+function useAsk() {
+  return useGame((s) => s.confirm);
 }
 
 export default function ShopDetail({ shop }: { shop: Shop }) {
@@ -56,7 +60,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
               ← Dükkanlar
             </Btn>
             <h1>
-              {line.icon} {shop.name}
+              <LineIcon id={shop.lineId} size={30} /> {shop.name}
             </h1>
             <Tag>{line.tiers[shop.tier].name}</Tag>
             {shop.usesBrand && <Tag tone="info">®️ Markalı</Tag>}
@@ -69,7 +73,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
           {g.shops.length > 1 &&
             g.shops.map((s) => (
               <button key={s.id} className={`idea ${s.id === shop.id ? 'on' : ''}`} onClick={() => openShop(s.id)} title={s.name} style={s.id === shop.id ? { borderColor: 'var(--accent)', color: 'var(--text)' } : {}}>
-                {getLine(s.lineId).icon} {s.name.slice(0, 14)}
+                <LineIcon id={s.lineId} size={16} /> {s.name.slice(0, 14)}
               </button>
             ))}
           <Btn kind={here ? 'good' : 'normal'} onClick={() => act((s) => A.setOwnerShop(s, here ? null : shop.id))} title="Patron dükkandayken kapasite, itibar artar. Çalışanlar kaçak yapamaz.">
@@ -77,7 +81,15 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
           </Btn>
         </div>
       </div>
-      <Tabs tabs={tabs} value={tab} onChange={setTab} />
+      <Tabs
+        tabs={tabs}
+        value={tab}
+        onChange={(t) => {
+          setTab(t);
+          if (t === 'urunler' && !g.flags.seenProducts) act((s) => void (s.flags.seenProducts = true), true);
+          if (t === 'personel' && !g.flags.seenStaff) act((s) => void (s.flags.seenStaff = true), true);
+        }}
+      />
       {tab === 'ozet' && <Overview g={g} shop={shop} />}
       {tab === 'urunler' && <Products g={g} shop={shop} />}
       {tab === 'tedarik' && <Supply g={g} shop={shop} />}
@@ -134,10 +146,10 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
             <Stat label="Müşteri/gün (7g ort.)" value={Math.round(avg('customers'))} sub={`Kapasite ${Math.round(cap)} · kaçan ${Math.round(avg('turned'))}`} tone={avg('turned') > avg('customers') * 0.15 ? 'warn' : undefined} />
             <Stat label="Ciro/gün" value={fmtTL(avg('revenue'))} sub={`Bu ay ${fmtTL(shop.month.revenue)}`} />
             <Stat label="Günlük kâr (tahmini)" value={<Money v={avg('profit')} />} sub={<>Geçen ay <Money v={shop.lastMonth.profit} /></>} />
-            <Stat label="Pazar payı" value={fmtPct(share, 0)} sub={`Potansiyel ${Math.round(pot)} kişi/gün`} />
+            <Stat label="Pazar payı" value={fmtPct(share, 0)} sub={<>Semtte günde ~{Math.round(pot)} kişi bu işten alışveriş yapıyor <Hint text={GLOSSARY.pazarpayi} /></>} />
           </div>
-          <Bar value={shop.reputation} tone="auto" label={<><span>İtibar</span><span>{Math.round(shop.reputation)}/100</span></>} />
-          <Bar value={shop.awareness} label={<><span>Bilinirlik</span><span>{Math.round(shop.awareness)}/100</span></>} />
+          <Bar value={shop.reputation} tone="auto" label={<><span>Müşteri memnuniyeti (itibar) <Hint text={GLOSSARY.itibar} /></span><span>{Math.round(shop.reputation)}/100</span></>} />
+          <Bar value={shop.awareness} label={<><span>Bilinirlik <Hint text={GLOSSARY.bilinirlik} /></span><span>{Math.round(shop.awareness)}/100</span></>} />
           <Bar value={shop.decor.condition} tone="auto" label={<><span>Dükkan bakımı</span><span>{Math.round(shop.decor.condition)}%</span></>} />
           <Bar value={shop.equipment.condition} tone="auto" label={<><span>{line.equipment}</span><span>{Math.round(shop.equipment.condition)}%</span></>} />
           <div className="row between">
@@ -223,8 +235,10 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
               <th className="r">Talep/gün</th>
               <th className="r">Piyasa fiyatı</th>
               <th style={{ minWidth: 200 }}>Senin fiyatın</th>
-              <th className="r">Maliyet</th>
-              <th className="r">Marj</th>
+              <th className="r">Alış fiyatı</th>
+              <th className="r">
+                Marj <Hint text={GLOSSARY.marj} />
+              </th>
               <th>Kalite</th>
               <th></th>
             </tr>
@@ -257,9 +271,12 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
                   <td>
                     <div className="slider">
                       <input type="range" min={60} max={250} step={5} value={Math.round(p.priceMult * 100)} onChange={(e) => act((s) => A.setPrice(s, shop.id, c.id, Number(e.target.value) / 100), true)} />
-                      <span className="mono small" style={{ width: 92, textAlign: 'right' }}>
-                        %{Math.round(p.priceMult * 100)} · {fmtTL(price)}
+                      <span className="mono small" style={{ width: 70, textAlign: 'right' }}>
+                        {fmtTL(price)}
                       </span>
+                    </div>
+                    <div className={`small ${priceLabel(p.priceMult, nb.pp).cls}`}>
+                      {priceLabel(p.priceMult, nb.pp).text} · satış başı {price - uc >= 0 ? 'kâr' : 'zarar'} {fmtTL(Math.abs(price - uc))}
                     </div>
                   </td>
                   <td className="r">{fmtTL(uc)}</td>
@@ -280,7 +297,7 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
         </table>
         <div style={{ padding: '8px 12px' }}>
           <Help>
-            Fiyat %100 = piyasa fiyatı. Bu semtte ({nb.name}) alım gücü {nb.pp}/5: {nb.pp <= 2 ? 'müşteri fiyata çok hassas, pahalı ve lüks ürün zor satar.' : nb.pp >= 4 ? 'müşteri kaliteye önem verir, biraz pahalı olmak sorun değil.' : 'dengeli bir müşteri kitlesi.'} Ani büyük zamlar müşteride kötü iz bırakır.
+            Kaydırıcıyı sağa çekersen fiyat artar: her satıştan daha çok kazanırsın ama daha az kişi alır. Orta nokta piyasa fiyatıdır. Bu semtte ({nb.name}) alım gücü {nb.pp}/5: {nb.pp <= 2 ? 'müşteri fiyata çok hassas, pahalı ve lüks ürün zor satar.' : nb.pp >= 4 ? 'müşteri kaliteye önem verir, biraz pahalı olmak sorun değil.' : 'dengeli bir müşteri kitlesi.'} Ani büyük zamlar müşteride kötü iz bırakır.
           </Help>
         </div>
       </Panel>
@@ -318,6 +335,14 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
       </Panel>
     </div>
   );
+}
+
+function priceLabel(mult: number, pp: number) {
+  const fair = FAIR_PRICE[pp];
+  if (mult < 0.92) return { text: 'Ucuz', cls: 'good' };
+  if (mult <= fair + 0.05) return { text: 'Normal', cls: 'muted' };
+  if (mult <= fair + 0.2) return { text: 'Biraz pahalı', cls: 'warn' };
+  return { text: 'Bu semt için pahalı', cls: 'bad' };
 }
 
 // ======================= TEDARİK =======================
@@ -496,6 +521,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
 // ======================= PERSONEL =======================
 function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
   const act = useAct();
+  const ask = useAsk();
   const [hire, setHire] = useState<string | null>(null);
   const [wage, setWage] = useState(0);
   const [insured, setInsured] = useState(true);
@@ -560,7 +586,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
                       <Btn small disabled={st.skill >= 5} onClick={() => act((s) => A.trainStaff(s, shop.id, st.id))}>
                         🎓 Kurs
                       </Btn>
-                      <Btn small kind="danger" onClick={() => confirm(`${st.name} işten çıkarılsın mı? Kıdem tazminatı: ${fmtTL(severance(g, st))}`) && act((s) => A.fire(s, shop.id, st.id))}>
+                      <Btn small kind="danger" onClick={() => ask(`${st.name} işten çıkarılsın mı? Kıdem tazminatı: ${fmtTL(severance(g, st))}`, () => act((s) => A.fire(s, shop.id, st.id)))}>
                         Kov
                       </Btn>
                     </div>
@@ -727,7 +753,8 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
           </div>
         </Panel>
         <Panel title="Tabela">
-          <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}>
+          <SignEditor g={g} shop={shop} />
+          <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', marginTop: 10 }}>
             {SIGNS.map((sg) => {
               const fit = sg.appeal[nb.pp - 1];
               return (
@@ -801,6 +828,26 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
           </table>
         </Panel>
       </div>
+    </div>
+  );
+}
+
+function SignEditor({ g, shop }: { g: GameState; shop: Shop }) {
+  const act = useAct();
+  const [font, setFont] = useState(shop.signFont || 'normal');
+  const [fg, setFg] = useState(shop.signFg || '');
+  const [bg, setBg] = useState(shop.signBg || '');
+  const changed = font !== (shop.signFont || 'normal') || fg !== (shop.signFg || '') || bg !== (shop.signBg || '');
+  const preview = { ...shop, signFont: font, signFg: fg, signBg: bg };
+  return (
+    <div className="col" style={{ gap: 8 }}>
+      <div className="scene-wrap">
+        <ShopCanvas g={g} shop={preview} />
+      </div>
+      <SignStyle font={font} setFont={setFont} fg={fg} setFg={setFg} bg={bg} setBg={setBg} />
+      <Btn small kind="primary" disabled={!changed} onClick={() => act((s) => A.setSignStyle(s, shop.id, font, fg, bg))}>
+        Tabelayı yeniden boyat ({fmtTL(5000 * g.econ.priceIndex * (1 + shop.tier * 0.6))})
+      </Btn>
     </div>
   );
 }
@@ -964,6 +1011,7 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
 // ======================= PAZARLAMA =======================
 function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
   const act = useAct();
+  const ask = useAsk();
   const camps = CAMPAIGNS.filter((c) => c.scope === 'shop');
   const active = shop.campaigns.filter((c) => c.until > g.day);
   return (
@@ -1025,7 +1073,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
             <Btn small onClick={() => act((s) => reviewIncentive(s, shop.id))} disabled={shop.reviewBoostUntil > g.day}>
               🍬 “Yorum yapana ikram” ({fmtTL(4000 * g.econ.priceIndex)})
             </Btn>
-            <Btn small kind="danger" onClick={() => confirm('Sahte yorum satın almak platform kurallarına aykırı. Yakalanırsan puanın çöker. Emin misin?') && act((s) => buyFakeReviews(s, shop.id))}>
+            <Btn small kind="danger" onClick={() => ask('Sahte yorum satın almak platform kurallarına aykırı. Yakalanırsan puanın çöker. Emin misin?', () => act((s) => buyFakeReviews(s, shop.id)))}>
               🤖 Sahte yorum satın al
             </Btn>
           </div>
@@ -1222,6 +1270,7 @@ function Docs({ g, shop }: { g: GameState; shop: Shop }) {
 // ======================= AYARLAR =======================
 function Settings({ g, shop }: { g: GameState; shop: Shop }) {
   const act = useAct();
+  const ask = useAsk();
   const openShop = useGame((s) => s.openShop);
   const [name, setName] = useState(shop.name);
   const [moveTo, setMoveTo] = useState('');
@@ -1289,16 +1338,16 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
           <div className="row">
             <input value={name} maxLength={28} onChange={(e) => setName(e.target.value)} style={{ flex: 1 }} />
             <Btn onClick={() => act((s) => A.renameShop(s, shop.id, name))} disabled={name === shop.name}>
-              Değiştir
+              Değiştir ({fmtTL(A.renameCost(g, shop))})
             </Btn>
           </div>
-          <Help>Ad değiştirmek tabela masrafı ve bir miktar bilinirlik kaybı demek.</Help>
+          <Help>İsim değişikliği resmi işlem ister: ticaret sicili, vergi dairesi, belediye tabela izni ve yeni tabela. Dükkan ve şirket büyüdükçe pahalanır, müşterilerin bir kısmı da yeni adı tanımaz.</Help>
         </Panel>
         <Panel title="Büyü / küçül / taşın">
           <div className="col">
             {shop.relocateDeadline > 0 && <div className="alert bad">{shop.relocateDeadline - g.day} gün içinde taşınmazsan dükkan kapanacak!</div>}
             <div className="row">
-              <Btn disabled={shop.tier === 0} onClick={() => confirm('Dükkan bir seviye küçülsün mü? Kira düşer, ekipmanın bir kısmı satılır.') && act((s) => A.downgradeTier(s, shop.id))}>
+              <Btn disabled={shop.tier === 0} onClick={() => ask('Dükkan bir seviye küçülsün mü? Kira düşer, ekipmanın bir kısmı satılır.', () => act((s) => A.downgradeTier(s, shop.id)))}>
                 📉 Küçül ({shop.tier > 0 ? line.tiers[shop.tier - 1].name : '—'})
               </Btn>
             </div>
@@ -1318,10 +1367,10 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
             <Btn
               kind="danger"
               onClick={() => {
-                if (confirm(`${shop.name} devredilsin/kapatılsın mı? Devir bedeli ~${fmtTL(A.sellValue(g, shop))}`)) {
+                ask(`${shop.name} devredilsin/kapatılsın mı? Devir bedeli ~${fmtTL(A.sellValue(g, shop))}`, () => {
                   act((s) => A.closeShop(s, shop.id, 'Devredildi'));
                   openShop(null);
-                }
+                });
               }}
             >
               🔒 Dükkanı devret / kapat (~{fmtTL(A.sellValue(g, shop))})

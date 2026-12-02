@@ -6,7 +6,7 @@ import type { CategoryDef, Competitor, GameState, LineDef, Neighborhood, Shop, S
 import { pandemicFactor, type DayCtx } from './economy';
 import { ratingFactor } from './reviews';
 import { socialFactor } from './social';
-import { clamp } from './util';
+import { clamp, diff } from './util';
 
 // ---------- Müşteri profili ----------
 export type Segment = 'ogrenci' | 'isci' | 'beyazyaka' | 'emekli' | 'aile' | 'turist';
@@ -357,7 +357,8 @@ export function potential(s: GameState, shop: Shop, ctx: DayCtx) {
     trafficMod *
     pand *
     quake *
-    nbMod
+    nbMod *
+    diff(s).demand
   );
 }
 

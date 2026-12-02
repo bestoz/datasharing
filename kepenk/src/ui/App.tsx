@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useGame, type Tab } from '../store';
 import TopBar from './TopBar';
+import { Icon, type IconName } from './icons';
 import MainMenu from './screens/MainMenu';
 import NewGame from './screens/NewGame';
 import Dashboard from './screens/Dashboard';
@@ -13,14 +14,14 @@ import Settings from './screens/Settings';
 import EventModal from './modals/EventModal';
 import EndingScreen from './modals/EndingScreen';
 
-const NAV: { id: Tab; icon: string; label: string; short: string }[] = [
-  { id: 'genel', icon: '📊', label: 'Genel Bakış', short: 'Genel' },
-  { id: 'dukkanlar', icon: '🏪', label: 'Dükkanlar', short: 'Dükkan' },
-  { id: 'harita', icon: '🗺️', label: 'Harita', short: 'Harita' },
-  { id: 'finans', icon: '💰', label: 'Finans', short: 'Finans' },
-  { id: 'sirket', icon: '🏛️', label: 'Şirket', short: 'Şirket' },
-  { id: 'piyasa', icon: '📰', label: 'Piyasa & Haber', short: 'Piyasa' },
-  { id: 'ayarlar', icon: '⚙️', label: 'Kayıt & Ayarlar', short: 'Kayıt' },
+const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
+  { id: 'genel', icon: 'dashboard', label: 'Genel Bakış', short: 'Genel' },
+  { id: 'dukkanlar', icon: 'store', label: 'Dükkanlar', short: 'Dükkan' },
+  { id: 'harita', icon: 'map', label: 'Harita', short: 'Harita' },
+  { id: 'finans', icon: 'wallet', label: 'Finans', short: 'Finans' },
+  { id: 'sirket', icon: 'building', label: 'Şirket', short: 'Şirket' },
+  { id: 'piyasa', icon: 'news', label: 'Piyasa & Haber', short: 'Piyasa' },
+  { id: 'ayarlar', icon: 'sliders', label: 'Kayıt & Ayarlar', short: 'Kayıt' },
 ];
 
 const INTERVAL = [0, 1000, 450, 160];
@@ -55,6 +56,36 @@ function useKeys() {
   }, [setSpeed]);
 }
 
+function AskModal() {
+  const ask = useGame((s) => s.ask);
+  const close = useGame((s) => s.closeAsk);
+  if (!ask) return null;
+  return (
+    <div className="modal-bg" style={{ zIndex: 80 }} onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="modal">
+        <div className="modal-b">
+          <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 0 }}>{ask.msg}</p>
+          <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <button className="btn" onClick={close}>
+              Vazgeç
+            </button>
+            <button
+              className="btn primary"
+              onClick={() => {
+                const f = ask.onYes;
+                close();
+                f();
+              }}
+            >
+              Evet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Toasts() {
   const toasts = useGame((s) => s.toasts);
   const drop = useGame((s) => s.dropToast);
@@ -82,7 +113,9 @@ function GameView() {
         <nav className="side">
           {NAV.map((n) => (
             <button key={n.id} className={`nav ${tab === n.id ? 'on' : ''}`} onClick={() => go(n.id)}>
-              <span className="ni">{n.icon}</span>
+              <span className="ni">
+                <Icon name={n.icon} size={19} />
+              </span>
               <span className="nl">{n.label}</span>
               <span className="ns">{n.short}</span>
               {n.id === 'dukkanlar' && <span className="nb">{shops}</span>}
@@ -124,6 +157,7 @@ export default function App() {
       {screen === 'menu' && <MainMenu />}
       {screen === 'new' && <NewGame />}
       {screen === 'game' && <GameView />}
+      <AskModal />
       <Toasts />
     </>
   );

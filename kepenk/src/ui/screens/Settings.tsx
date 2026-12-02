@@ -14,8 +14,11 @@ export default function Settings() {
   const quit = useGame((s) => s.quit);
   const toast = useGame((s) => s.toast);
   const act = useGame((s) => s.act);
+  const ask = useGame((s) => s.confirm);
   const [, setTick] = useState(0);
   const [how, setHow] = useState(false);
+  const [paste, setPaste] = useState(false);
+  const [pasteText, setPasteText] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const saves = listSaves();
   const exportSave = () => {
@@ -49,7 +52,7 @@ export default function Settings() {
                     <Btn small kind="primary" onClick={() => (save(slot), setTick((t) => t + 1))}>
                       Kaydet
                     </Btn>
-                    <Btn small disabled={!sv} onClick={() => confirm('Mevcut oyun kaydedilmemiş ilerlemeyi kaybedebilir. Yüklensin mi?') && load(slot)}>
+                    <Btn small disabled={!sv} onClick={() => ask('Mevcut oyun kaydedilmemiş ilerlemeyi kaybedebilir. Yüklensin mi?', () => load(slot))}>
                       Yükle
                     </Btn>
                     <Btn small kind="danger" disabled={!sv} onClick={() => (deleteSave(slot), setTick((t) => t + 1))}>
@@ -70,6 +73,23 @@ export default function Settings() {
             </div>
             <div className="row">
               <Btn onClick={exportSave}>📤 Dosyaya aktar</Btn>
+              <Btn
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(JSON.stringify(g));
+                    toast('Kayıt panoya kopyalandı. Bir yere yapıştırıp saklayabilirsin.');
+                  } catch {
+                    toast('Panoya kopyalanamadı.', false);
+                  }
+                }}
+              >
+                📋 Kaydı kopyala
+              </Btn>
+              <Btn
+                onClick={() => setPaste(true)}
+              >
+                📝 Kopyalanmış kaydı yapıştır
+              </Btn>
               <Btn onClick={() => fileRef.current?.click()}>📥 Dosyadan yükle</Btn>
               <input
                 ref={fileRef}
@@ -97,6 +117,9 @@ export default function Settings() {
             <div className="kv">
               <span>Stres</span>
               <b className={g.owner.stress > 80 ? 'bad' : ''}>{Math.round(g.owner.stress)}/100</b>
+            </div>
+            <div className="alert info" style={{ lineHeight: 1.5 }}>
+              <b>Stres ne yapar?</b> 80 üstünde tezgahta verimin düşer, çalışanların morali bozulur. 90 üstünde kalp krizi riski başlar: ilki 2 hafta hastane, ikincisinde işi bırakma kararı gelir. Stresi artıranlar: uzun çalışma saatleri, müdürsüz dükkanlar, eksi bakiye, tefeci borcu, kızgın ortaklar. Düşürenler: tatil, Pazar kapalı, tavla, bölge müdürü, aile düğünleri.
             </div>
             <div className="kv">
               <span>Tecrübe</span>
@@ -132,6 +155,29 @@ export default function Settings() {
           </Btn>
         </div>
       </Panel>
+      {paste && (
+        <Modal title="Kaydı yapıştır" onClose={() => setPaste(false)}>
+          <div className="col">
+            <textarea value={pasteText} onChange={(e) => setPasteText(e.target.value)} rows={8} placeholder="Kopyaladığın kayıt metnini buraya yapıştır" />
+            <Btn
+              kind="primary"
+              onClick={() => {
+                try {
+                  const st = JSON.parse(pasteText) as GameState;
+                  if (!st.shops || !st.econ) throw new Error();
+                  loadState(st);
+                  setPaste(false);
+                  toast('Kayıt yüklendi.');
+                } catch {
+                  toast('Bu metin geçerli bir kayıt değil.', false);
+                }
+              }}
+            >
+              Yükle
+            </Btn>
+          </div>
+        </Modal>
+      )}
       {how && (
         <Modal title="Nasıl oynanır?" onClose={() => setHow(false)}>
           <HowTo />

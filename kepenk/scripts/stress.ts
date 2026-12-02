@@ -13,7 +13,7 @@ import { setSocial } from '../src/game/engine/social';
 
 const endings: Record<string, number> = {};
 let crashes = 0;
-for (let seed = 1; seed <= 24; seed++) {
+for (let seed = 1; seed <= Number(process.argv[2] ?? 24); seed++) {
   setSeed(seed * 104729);
   const line = LINES[seed % LINES.length];
   const city = CITIES[seed % CITIES.length];

@@ -5,6 +5,7 @@ import { phaseName, upcomingSpecials, WEATHER_INFO } from '../../game/engine/eco
 import { fmtDate, fmtMonth, fmtPct, fmtTL } from '../../game/engine/util';
 import { LineChart, Panel, Stat, Tag } from '../components';
 import { Feed } from './Dashboard';
+import { LineIcon } from '../pixel/LineIcon';
 
 export default function Market() {
   const g = useGame((s) => s.game)!;
@@ -27,6 +28,23 @@ export default function Market() {
         <Stat label="Politika faizi" value={fmtPct(e.rate, 0)} />
         <Stat label="Asgari ücret (işveren)" value={fmtTL(e.minWage)} sub={`Fiyat endeksi x${e.priceIndex.toFixed(2)}`} />
       </div>
+      <Panel title="Ekonomi ne durumda?">
+        <div className="status">
+          <p>
+            {e.phase === 'kriz'
+              ? 'Ekonomi krizde. Müşteriler harcamayı kıstı, dolar ve maliyetler hızla artıyor. Nakdini koru, büyük yatırımları ertele.'
+              : e.phase === 'durgunluk'
+                ? 'Piyasa durgun. İnsanlar daha az harcıyor; ucuz fiyat ve kampanyalar daha etkili.'
+                : e.phase === 'buyume'
+                  ? 'Ekonomi canlı. İnsanlar alışverişe hevesli; büyümek için iyi bir zaman.'
+                  : 'Piyasa normal seyrediyor.'}
+          </p>
+          <p>Fiyatlar her ay ortalama {fmtPct(e.inflation)} artıyor. Yani bugün 100 liraya aldığın mal gelecek ay ~{Math.round(100 * (1 + e.inflation))} lira olacak; satış fiyatların da onunla birlikte yükselir.</p>
+          <p>Asgari ücret (işverene maliyeti) şu an {fmtTL(e.minWage)}. Ocak ve Temmuz’da zam gelir.</p>
+        </div>
+      </Panel>
+      <details className="more">
+        <summary>Ekonomi grafikleri (enflasyon, dolar, faiz)</summary>
       <div className="grid g3">
         <Panel title="Aylık enflasyon">
           <LineChart data={h.map((x) => x.inflation * 100)} format={(v) => `%${v.toFixed(1)}`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />
@@ -38,6 +56,7 @@ export default function Market() {
           <LineChart data={h.map((x) => x.rate * 100)} format={(v) => `%${v.toFixed(0)}`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />
         </Panel>
       </div>
+      </details>
       <div className="grid g2">
         <Panel title="Takvim (önümüzdeki 90 gün)">
           {!ups.length && <div className="muted">Yakında özel gün yok.</div>}
@@ -54,7 +73,7 @@ export default function Market() {
                     {eff.length ? (
                       eff.map((x) => (
                         <Tag key={x.l} tone={x.v! > 1 ? 'good' : 'bad'}>
-                          {getLine(x.l).icon} {x.v! > 1 ? '+' : ''}
+                          <LineIcon id={x.l} size={14} /> {x.v! > 1 ? '+' : ''}
                           {Math.round((x.v! - 1) * 100)}%
                         </Tag>
                       ))

@@ -102,6 +102,7 @@ export type CostCat = keyof MonthAcc;
 /** Nakit öder ve aylık rapora işler. */
 export function spend(s: GameState, amount: number, cat: CostCat) {
   if (!isFinite(amount) || amount === 0) return;
+  if (cat === 'fines') amount *= diff(s).fines;
   s.cash -= amount;
   s.month[cat] += amount;
 }
@@ -110,6 +111,14 @@ export function earn(s: GameState, amount: number, cat: CostCat = 'income') {
   if (!isFinite(amount) || amount === 0) return;
   s.cash += amount;
   s.month[cat] += amount;
+}
+
+/** Zorluk çarpanları */
+export function diff(s: GameState) {
+  const d = (s.flags.difficulty as string) ?? 'normal';
+  if (d === 'kolay') return { demand: 1.12, events: 0.7, overdraft: 1.6, fines: 0.7 };
+  if (d === 'zor') return { demand: 0.92, events: 1.2, overdraft: 0.7, fines: 1.25 };
+  return { demand: 1, events: 1, overdraft: 1, fines: 1 };
 }
 
 /** Oyuncunun cinsiyetine göre hitap */

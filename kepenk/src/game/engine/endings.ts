@@ -179,6 +179,18 @@ export const ENDINGS: Record<string, EndingDef> = {
       return [firstLine(s), ...careerLines(s), `Net servetin: ${fmtTL(netWorth(s))}.`, tail];
     },
   },
+  kumar: {
+    title: 'Hepsi Tek Sepette',
+    subtitle: 'Bir yatırıma her şeyini gömdün',
+    good: false,
+    icon: '🕳️',
+    story: (s) => [
+      firstLine(s),
+      ...careerLines(s),
+      `Sonra o teklif geldi. Bütün birikimini, üstüne bankadan çektiğin krediyi tek bir yatırıma yatırdın: ${fmtTL((s.flags.megaLost as number) ?? 0)}.`,
+      'Para geri gelmedi. Krediler, icra takipleri ve ardından tek tek kapanan kepenkler… Esnaflığın ilk kuralını unutmuştun: Kazancını işine yatır, şansına değil.',
+    ],
+  },
   sifir: {
     title: 'Başladığın Yere Döndün',
     subtitle: 'Elde avuçta bir şey kalmadı',

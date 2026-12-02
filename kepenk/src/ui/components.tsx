@@ -1,12 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import { fmtTL } from '../game/engine/util';
+import { stripEmoji } from './icons';
+
+/** Metin çocukların başındaki emojiyi temizle */
+export function clean(children: ReactNode): ReactNode {
+  if (typeof children === 'string') return stripEmoji(children);
+  if (Array.isArray(children) && typeof children[0] === 'string') return [stripEmoji(children[0]), ...children.slice(1)];
+  return children;
+}
 
 export function Panel({ title, right, children, className = '' }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`panel ${className}`}>
       {(title || right) && (
         <header className="panel-h">
-          <h3>{title}</h3>
+          <h3>{clean(title)}</h3>
           {right && <div className="panel-r">{right}</div>}
         </header>
       )}
@@ -45,7 +53,7 @@ export function Money({ v, short = true, sign = false }: { v: number; short?: bo
 export function Btn({ children, onClick, disabled, kind = 'normal', title, small }: { children: ReactNode; onClick?: () => void; disabled?: boolean; kind?: 'normal' | 'primary' | 'danger' | 'ghost' | 'good'; title?: string; small?: boolean }) {
   return (
     <button className={`btn ${kind} ${small ? 'small' : ''}`} onClick={onClick} disabled={disabled} title={title}>
-      {children}
+      {clean(children)}
     </button>
   );
 }
@@ -55,7 +63,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
     <div className="tabs">
       {tabs.map((t) => (
         <button key={t.id} className={`tab ${t.id === value ? 'on' : ''}`} onClick={() => onChange(t.id)}>
-          {t.label}
+          {clean(t.label)}
         </button>
       ))}
     </div>
@@ -63,7 +71,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
 }
 
 export function Tag({ children, tone }: { children: ReactNode; tone?: 'good' | 'bad' | 'warn' | 'info' }) {
-  return <span className={`tag ${tone ?? ''}`}>{children}</span>;
+  return <span className={`tag ${tone ?? ''}`}>{clean(children)}</span>;
 }
 
 export function Modal({ children, onClose, wide, title }: { children: ReactNode; onClose?: () => void; wide?: boolean; title?: ReactNode }) {
@@ -182,3 +190,30 @@ export function Empty({ children }: { children: ReactNode }) {
 export function Help({ children }: { children: ReactNode }) {
   return <p className="help">{children}</p>;
 }
+
+/** (?) açıklama baloncuğu: dokununca açılır */
+export function Hint({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="hint" onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="hint-b" onClick={(e) => (e.stopPropagation(), setOpen(!open))} aria-label="Açıklama">
+        ?
+      </button>
+      {open && <span className="hint-p">{text}</span>}
+    </span>
+  );
+}
+
+export const GLOSSARY: Record<string, string> = {
+  nakit: 'Kasandaki para. Kira, maaş ve mal alımları buradan ödenir.',
+  kmh: 'Banka hesabının eksi limiti. Kasa sıfırın altına düşerse bu limitten faizle kullanırsın. Limiti de aşarsan icra gelir.',
+  netdeger: 'Her şeyini satsan elinde kalacak tahmini para: nakit + dükkanların değeri − borçların.',
+  kredinotu: '0-100 arası. Taksitleri zamanında ödersen artar. Yüksek not = daha çok ve daha ucuz kredi.',
+  itibar: 'Müşterilerin senin hakkında ne düşündüğü. Kaliteli mal, makul fiyat, dolu raf ve güler yüz itibarı artırır.',
+  bilinirlik: 'Mahallede seni kaç kişinin bildiği. Zamanla, tabela, komşuluk ve reklamla artar.',
+  pazarpayi: 'Bu semtte bu işi yapan dükkanlara giden müşterilerin ne kadarı sana geliyor.',
+  marj: 'Bir ürünü sattığında fiyatın yüzde kaçı cebinde kalıyor. %25 = 100 liralık satışta 25 lira kazanç.',
+  kapasite: 'Bir günde kaç müşteriye yetişebileceğin. Çalışan sayısı ve dükkan büyüklüğüne bağlı.',
+  stres: '80 üstünde verimin düşer, 90 üstünde kalp krizi riski var. Tatil, müdür ve Pazar tatili düşürür.',
+  enflasyon: 'Fiyatların her ay ne kadar arttığı. Maliyetin artar, sen de zamanla fiyatlarını güncellersin.',
+};

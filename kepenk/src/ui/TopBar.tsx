@@ -4,12 +4,13 @@ import { netWorth } from '../game/engine/finance';
 import { phaseName, WEATHER_INFO, dayCtx, SPECIAL_NAMES } from '../game/engine/economy';
 import { getCity } from '../game/data/cities';
 import { Money } from './components';
+import { Icon, type IconName } from './icons';
 
-const SPEEDS: { v: 0 | 1 | 2 | 3; label: string; title: string }[] = [
-  { v: 0, label: '⏸', title: 'Durdur (Boşluk)' },
-  { v: 1, label: '▶', title: 'Normal hız (1)' },
-  { v: 2, label: '▶▶', title: 'Hızlı (2)' },
-  { v: 3, label: '▶▶▶', title: 'Çok hızlı (3)' },
+const SPEEDS: { v: 0 | 1 | 2 | 3; icon: IconName; title: string }[] = [
+  { v: 0, icon: 'pause', title: 'Durdur (Boşluk)' },
+  { v: 1, icon: 'play', title: 'Normal hız (1)' },
+  { v: 2, icon: 'ff', title: 'Hızlı (2)' },
+  { v: 3, icon: 'fff', title: 'Çok hızlı (3)' },
 ];
 
 export default function TopBar() {
@@ -46,11 +47,11 @@ export default function TopBar() {
       <div className="speed">
         {SPEEDS.map((s) => (
           <button key={s.v} className={speed === s.v ? 'on' : ''} title={s.title} onClick={() => setSpeed(s.v)}>
-            {s.label}
+            <Icon name={s.icon} size={16} />
           </button>
         ))}
         <button title="Bir gün ilerle" onClick={() => speed === 0 && tick()} disabled={speed !== 0}>
-          +1g
+          <Icon name="step" size={16} />
         </button>
       </div>
       <div className="kpis">
@@ -64,7 +65,7 @@ export default function TopBar() {
           <span>Net değer</span>
           <b>{fmtTL(nw)}</b>
         </div>
-        <div className="kpi" title="Patronun stres seviyesi. 90 üstü sağlık krizi riski!">
+        <div className="kpi" title="Patronun stresi. 80 üstü: verim ve moral düşer. 90 üstü: kalp krizi riski. Tatil, Pazar tatili, müdür ve bölge müdürü stresi düşürür.">
           <span>Stres</span>
           <b className={stressTone}>{Math.round(g.owner.stress)}</b>
         </div>

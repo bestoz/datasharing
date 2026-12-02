@@ -10,6 +10,8 @@ import { fmtTL } from '../../game/engine/util';
 import { CityMap, TurkeyMap, type MapMode } from '../pixel/Maps';
 import { Dots, Tag } from '../components';
 import { lineColor } from '../pixel/shopScene';
+import { SIGN_FONTS } from '../pixel/font';
+import { LineIcon } from '../pixel/LineIcon';
 
 const SEG_COLORS: Record<Segment, string> = { ogrenci: '#4c9be8', isci: '#b8863b', beyazyaka: '#8e7cc3', emekli: '#8d9aab', aile: '#3fb37f', turist: '#e07b9a' };
 
@@ -66,7 +68,7 @@ export function LinePicker({ value, onChange, cityId }: { value: string; onChang
         return (
           <button key={l.id} className={`card ${value === l.id ? 'on' : ''}`} onClick={() => onChange(l.id)} style={{ borderTop: `3px solid ${lineColor(l.id)}` }}>
             <div className="card-h">
-              <span className="card-i">{l.icon}</span> {l.name}
+              <LineIcon id={l.id} size={30} /> {l.name}
             </div>
             <p>{l.desc}</p>
             <div className="ladder">
@@ -191,7 +193,36 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
   );
 }
 
-export function ShopSetup({ lineId, name, setName, decor, setDecor, sign, setSign }: { lineId: string; name: string; setName: (v: string) => void; decor: string; setDecor: (v: string) => void; sign: string; setSign: (v: string) => void }) {
+export const SIGN_FG = ['', '#ffffff', '#f6d365', '#2c3e50', '#e0483a', '#4cc38a', '#ff5ec4', '#5ad1ff', '#f5e6c8'];
+export const SIGN_BG = ['', '#2c3e50', '#c0392b', '#16a085', '#1b1b1b', '#ffffff', '#7a4f2a', '#6c3483', '#e49a2c'];
+
+export function SignStyle({ font, setFont, fg, setFg, bg, setBg }: { font: string; setFont: (v: string) => void; fg: string; setFg: (v: string) => void; bg: string; setBg: (v: string) => void }) {
+  return (
+    <div className="col" style={{ gap: 8 }}>
+      <div className="pill-group">
+        {SIGN_FONTS.map((f) => (
+          <button key={f.id} className={font === f.id ? 'on' : ''} onClick={() => setFont(f.id)}>
+            {f.name}
+          </button>
+        ))}
+      </div>
+      <div className="row small muted" style={{ gap: 6 }}>
+        Yazı:
+        {SIGN_FG.map((c) => (
+          <button key={c || 'auto'} className={`swatch ${fg === c ? 'on' : ''}`} style={{ background: c || 'linear-gradient(135deg,#888 50%,#444 50%)' }} title={c ? c : 'Dekora uygun'} onClick={() => setFg(c)} />
+        ))}
+      </div>
+      <div className="row small muted" style={{ gap: 6 }}>
+        Zemin:
+        {SIGN_BG.map((c) => (
+          <button key={c || 'auto'} className={`swatch ${bg === c ? 'on' : ''}`} style={{ background: c || 'linear-gradient(135deg,#888 50%,#444 50%)' }} title={c ? c : 'Dekora uygun'} onClick={() => setBg(c)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ShopSetup({ lineId, name, setName, decor, setDecor, sign, setSign, style }: { lineId: string; name: string; setName: (v: string) => void; decor: string; setDecor: (v: string) => void; sign: string; setSign: (v: string) => void; style?: { font: string; setFont: (v: string) => void; fg: string; setFg: (v: string) => void; bg: string; setBg: (v: string) => void } }) {
   const line = getLine(lineId);
   return (
     <div className="col" style={{ gap: 14 }}>
@@ -226,6 +257,12 @@ export function ShopSetup({ lineId, name, setName, decor, setDecor, sign, setSig
         </div>
         <p className="help">Dekorun etkisi {line.decorImportance >= 1 ? 'bu iş kolunda çok büyük' : line.decorImportance >= 0.7 ? 'orta' : 'sınırlı'}.</p>
       </div>
+      {style && (
+        <div className="field">
+          <label>Tabela yazısı ve renkleri</label>
+          <SignStyle {...style} />
+        </div>
+      )}
       <div className="field">
         <label>Tabela</label>
         <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }}>

@@ -9,7 +9,19 @@ import { Btn, Modal, Money, Panel, Tag, Bar, Stars } from '../components';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { CityPicker, LinePicker, NbPicker, ShopSetup } from '../shared/Pickers';
 import ShopDetail from '../shop/ShopDetail';
+import { useMemo } from 'react';
+import { createPreviewGame } from '../preview';
+
+function PreviewScene(p: { lineId: string; nbId: string; name: string; decor: string; sign: string; signFont: string; signFg: string; signBg: string }) {
+  const pv = useMemo(() => createPreviewGame(p), [p.lineId, p.nbId, p.name, p.decor, p.sign, p.signFont, p.signFg, p.signBg]);
+  return (
+    <div className="scene-wrap" style={{ position: 'sticky', top: 70 }}>
+      <ShopCanvas g={pv.g} shop={pv.shop} />
+    </div>
+  );
+}
 import { cheapestOpening } from '../../game/engine/endings';
+import { LineIcon } from '../pixel/LineIcon';
 
 export function OpenShopModal({ onClose, initCity, initNb, initLine }: { onClose: () => void; initCity?: string; initNb?: string; initLine?: string }) {
   const g = useGame((s) => s.game)!;
@@ -22,6 +34,9 @@ export function OpenShopModal({ onClose, initCity, initNb, initLine }: { onClose
   const [name, setName] = useState(g.company.brand.registered ? `${g.company.brand.name}` : '');
   const [decor, setDecor] = useState(g.shops[0]?.decor.style ?? 'klasik');
   const [sign, setSign] = useState('boya');
+  const [signFont, setSignFont] = useState('normal');
+  const [signFg, setSignFg] = useState('');
+  const [signBg, setSignBg] = useState('');
   const cost = nbId ? openingCost(g, lineId, nbId, decor, sign) : null;
   const steps = ['Şehir', 'İş kolu', 'Semt', 'Kurulum'];
   return (
@@ -39,7 +54,10 @@ export function OpenShopModal({ onClose, initCity, initNb, initLine }: { onClose
       {step === 3 && (
         <div className="col">
           {g.company.brand.registered && <div className="alert info">Markan tescilli: Yeni dükkan otomatik olarak “{g.company.brand.name} {getNb(nbId).name}” adıyla açılır ve marka bilinirliğinden yararlanır.</div>}
-          <ShopSetup lineId={lineId} name={name} setName={setName} decor={decor} setDecor={setDecor} sign={sign} setSign={setSign} />
+          <div className="grid split" style={{ gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)' }}>
+            <ShopSetup lineId={lineId} name={name} setName={setName} decor={decor} setDecor={setDecor} sign={sign} setSign={setSign} style={{ font: signFont, setFont: setSignFont, fg: signFg, setFg: setSignFg, bg: signBg, setBg: setSignBg }} />
+            <div>{nbId && <PreviewScene lineId={lineId} nbId={nbId} name={name || 'Dükkanım'} decor={decor} sign={sign} signFont={signFont} signFg={signFg} signBg={signBg} />}</div>
+          </div>
           {cost && (
             <div className="summary-line total">
               <span>Toplam açılış maliyeti (aylık kira {fmtTL(cost.rent)})</span>
@@ -62,7 +80,16 @@ export function OpenShopModal({ onClose, initCity, initNb, initLine }: { onClose
             disabled={!cost || g.cash < cost.total || !name.trim()}
             onClick={() => {
               const before = g.shops.length;
-              const ok = act((s) => openNewShop(s, lineId, nbId, name.trim(), decor, sign));
+              const ok = act((s) => {
+                const r = openNewShop(s, lineId, nbId, name.trim(), decor, sign);
+                const sh = s.shops[s.shops.length - 1];
+                if (r.ok && sh) {
+                  sh.signFont = signFont;
+                  sh.signFg = signFg;
+                  sh.signBg = signBg;
+                }
+                return r;
+              });
               if (ok) {
                 const st = useGame.getState().game!;
                 const sh = st.shops[st.shops.length - 1];
@@ -121,7 +148,7 @@ export default function Shops() {
                   <div>
                     <b>{sh.name}</b>
                     <div className="small muted">
-                      {line.icon} {line.tiers[sh.tier].name} · {getNb(sh.nbId).name}, {getCity(sh.cityId).name}
+                      <LineIcon id={sh.lineId} size={16} /> {line.tiers[sh.tier].name} · {getNb(sh.nbId).name}, {getCity(sh.cityId).name}
                     </div>
                   </div>
                   {g.owner.shopId === sh.id && <Tag tone="info">Buradasın</Tag>}

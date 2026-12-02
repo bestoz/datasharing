@@ -118,6 +118,9 @@ export interface CreateShopOpts {
   tier?: number;
   free?: boolean;
   sign?: string;
+  signFont?: string;
+  signFg?: string;
+  signBg?: string;
   awareness?: number;
   reputation?: number;
 }
@@ -143,6 +146,9 @@ export function createShop(s: GameState, o: CreateShopOpts): Shop {
     addons: [],
     depts: [],
     sign: o.sign ?? 'boya',
+    signFont: o.signFont ?? 'normal',
+    signFg: o.signFg ?? '',
+    signBg: o.signBg ?? '',
     awareness: o.awareness ?? 18,
     reputation: o.reputation ?? 50,
     products: {},
@@ -266,6 +272,8 @@ export function newGame(setup: NewGameSetup): GameState {
     peakNetWorth: 0,
     stats: { totalRevenue: 0, eventsSeen: 0, thievesCaught: 0, shopsOpened: 0, shopsClosed: 0 },
   };
+  s.flags.difficulty = setup.difficulty ?? 'normal';
+  if (setup.difficulty === 'kolay') s.cash = Math.round(s.cash * 1.25);
   updateWeather(s, dayCtx(0));
   if (setup.startDebt > 0) {
     const months = 24;
@@ -277,7 +285,7 @@ export function newGame(setup: NewGameSetup): GameState {
   s.cash -= cost.total;
   s.month.investment += cost.equipment + cost.decor + cost.permits;
   s.flags.deposits = cost.deposit;
-  const shop = createShop(s, { lineId: setup.lineId, nbId: setup.nbId, name: setup.shopName, decorStyle: setup.decorStyle, sign: setup.sign });
+  const shop = createShop(s, { lineId: setup.lineId, nbId: setup.nbId, name: setup.shopName, decorStyle: setup.decorStyle, sign: setup.sign, signFont: setup.signFont, signFg: setup.signFg, signBg: setup.signBg });
   s.owner.shopId = shop.id;
   s.flags.first = { name: shop.name, nb: getNb(setup.nbId).name, city: getCity(setup.cityId).name, line: setup.lineId };
   addLog(s, `🎉 ${shop.name} kepenklerini açtı! ${getNb(setup.nbId).name}, ${getCity(setup.cityId).name}.`, 'good', shop.id);

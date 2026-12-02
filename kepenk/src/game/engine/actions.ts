@@ -73,15 +73,20 @@ export function setShopSetting<K extends 'hours' | 'sundayOpen' | 'sktPolicy' | 
   return ok('Ayar kaydedildi.');
 }
 
+export function renameCost(s: GameState, sh: Shop) {
+  const legal = { sahis: 1, limited: 2.5, anonim: 5, holding: 8 }[s.company.legalForm];
+  return Math.round(P(s, 12000) * (1 + sh.tier * 1.5) * legal + signCost(s, sh, sh.sign));
+}
+
 export function renameShop(s: GameState, shopId: string, name: string): Result {
   const sh = findShop(s, shopId);
   if (!sh || !name.trim()) return fail('Geçersiz ad.');
-  const cost = P(s, 15000);
+  const cost = renameCost(s, sh);
   if (!need(s, cost)) return fail('Yeni tabela için para yok.');
   spend(s, cost, 'marketing');
   sh.name = name.trim().slice(0, 32);
   sh.awareness *= 0.85;
-  return ok('Tabela değişti. Müşterilerin bir kısmı yeni adı tanımayacak.');
+  return ok('Ticaret sicili, vergi dairesi ve belediye işlemleri tamam; yeni tabela asıldı. Bazı müşteriler yeni adı tanımayacak.');
 }
 
 // ---------- Tedarik ----------
@@ -433,6 +438,18 @@ export function buyDept(s: GameState, shopId: string, catId: string): Result {
 
 export function signCost(s: GameState, sh: Shop, signId: string) {
   return Math.round(P(s, SIGN_MAP[signId]?.cost ?? 0) * (1 + sh.tier * 0.6));
+}
+
+export function setSignStyle(s: GameState, shopId: string, font: string, fg: string, bg: string): Result {
+  const sh = findShop(s, shopId);
+  if (!sh) return fail('Geçersiz');
+  const cost = Math.round(P(s, 5000) * (1 + sh.tier * 0.6));
+  if (!need(s, cost)) return fail('Tabelacıya verecek para yok.');
+  spend(s, cost, 'marketing');
+  sh.signFont = font;
+  sh.signFg = fg;
+  sh.signBg = bg;
+  return ok('Tabelacı yeni tasarımı boyadı.');
 }
 
 export function setSign(s: GameState, shopId: string, signId: string): Result {

@@ -1,5 +1,5 @@
 // Prosedürel pixel art dükkan sahnesi (240x135)
-import { drawText, fitText, textWidth } from './font';
+import { drawText, fitText, textWidth, drawStyled, fitStyled, styledWidth } from './font';
 import { DECOR_MAP } from '../../game/data/decor';
 import type { Weather } from '../../game/types';
 
@@ -30,6 +30,12 @@ export interface SceneModel {
   rightTrade: string;
   campaign: boolean;
   online: boolean;
+  signFont?: string;
+  signFg?: string;
+  signBg?: string;
+  queue?: number;
+  vans?: number;
+  delivery?: boolean;
   brandColor?: string;
   seed: number;
 }
@@ -48,13 +54,15 @@ export interface Walker {
 }
 
 export interface SceneState {
+  coins: { x: number; y: number; life: number }[];
+  courier: { x: number; dir: 1 | -1; stop: number; state: number } | null;
   walkers: Walker[];
   drops: { x: number; y: number }[];
   car: { x: number; color: string; dir: 1 | -1 } | null;
   lastSpawn: number;
 }
 
-export const newSceneState = (): SceneState => ({ walkers: [], drops: [], car: null, lastSpawn: 0 });
+export const newSceneState = (): SceneState => ({ coins: [], courier: null, walkers: [], drops: [], car: null, lastSpawn: 0 });
 
 const SKINS = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'];
 const SHIRTS = ['#c0392b', '#2980b9', '#27ae60', '#8e44ad', '#f39c12', '#16a085', '#d35400', '#7f8c8d', '#2c3e50', '#e84393', '#fdcb6e'];
@@ -209,14 +217,16 @@ function signBoard(c: CanvasRenderingContext2D, m: SceneModel, x: number, y: num
   const pal = DECOR_MAP[m.style]?.palette ?? DECOR_MAP.klasik.palette;
   const name = m.name;
   const h = 10;
-  const tw = (s: string) => textWidth(s);
-  const label = fitText(name, w - 6);
-  const lx = x + Math.floor((w - tw(label)) / 2);
+  const font = m.signFont || 'normal';
+  const { t: label, f } = fitStyled(name, w - 6, font);
+  const lx = x + Math.floor((w - styledWidth(label, f)) / 2);
+  const bg = m.signBg || '';
+  const fg = m.signFg || '';
   switch (m.sign) {
     case 'kutu':
       rect(c, x, y, w, h, '#f8f8f0');
-      rect(c, x + 1, y + 1, w - 2, h - 2, pal.sign);
-      drawText(c, label, lx, y + 3, pal.signText);
+      rect(c, x + 1, y + 1, w - 2, h - 2, bg || pal.sign);
+      drawStyled(c, label, lx, y + 3, fg || pal.signText, f);
       if (m.closed) rect(c, x - 1, y - 1, w + 2, h + 2, 'rgba(255,240,180,0.18)');
       break;
     case 'led': {
@@ -228,38 +238,43 @@ function signBoard(c: CanvasRenderingContext2D, m: SceneModel, x: number, y: num
       c.beginPath();
       c.rect(x + 1, y + 1, w - 2, h - 2);
       c.clip();
-      drawText(c, msg + msg, x + 2 - off, y + 3, Math.floor(t / 400) % 2 ? '#ff4d4d' : '#ffb84d');
+      drawText(c, msg + msg, x + 2 - off, y + 3, fg || (Math.floor(t / 400) % 2 ? '#ff4d4d' : '#ffb84d'));
       c.restore();
       break;
     }
     case 'kutuharf':
-      rect(c, x, y, w, h, shade(pal.wall, 0.92));
-      drawText(c, label, lx + 1, y + 4, 'rgba(0,0,0,0.35)');
-      drawText(c, label, lx, y + 3, m.brandColor ?? pal.sign === '#ffffff' ? '#2c3e50' : pal.sign);
+      rect(c, x, y, w, h, bg || shade(pal.wall, 0.92));
+      drawStyled(c, label, lx + 1, y + 4, 'rgba(0,0,0,0.35)', f);
+      drawStyled(c, label, lx, y + 3, fg || m.brandColor || (pal.sign === '#ffffff' ? '#2c3e50' : pal.sign), f);
       break;
     case 'neon': {
-      rect(c, x, y, w, h, '#15121c');
+      rect(c, x, y, w, h, bg || '#15121c');
       const flick = m.decorCond < 40 && Math.floor(t / 130) % 9 === 0;
-      const col = flick ? '#5a2d4a' : '#ff5ec4';
+      const col = fg || '#ff5ec4';
       if (!flick) {
         c.globalAlpha = 0.35;
-        drawText(c, label, lx - 1, y + 3, col);
-        drawText(c, label, lx + 1, y + 3, col);
+        drawStyled(c, label, lx - 1, y + 3, col, f);
+        drawStyled(c, label, lx + 1, y + 3, col, f);
         c.globalAlpha = 1;
       }
-      drawText(c, label, lx, y + 3, flick ? col : '#ffd6f3');
+      drawStyled(c, label, lx, y + 3, flick ? shade(col, 0.4) : '#ffffff', f);
+      if (!flick) {
+        c.globalAlpha = 0.6;
+        drawStyled(c, label, lx, y + 3, col, f);
+        c.globalAlpha = 1;
+      }
       break;
     }
     case 'ahsap':
-      rect(c, x, y, w, h, '#7a4f2a');
-      for (let i = 0; i < w; i += 7) rect(c, x + i, y + 2 + (i % 3), 4, 1, '#694223');
-      rect(c, x, y, w, 1, '#94653b');
-      drawText(c, label, lx, y + 3, '#f5e6c8');
+      rect(c, x, y, w, h, bg || '#7a4f2a');
+      for (let i = 0; i < w; i += 7) rect(c, x + i, y + 2 + (i % 3), 4, 1, 'rgba(0,0,0,0.15)');
+      rect(c, x, y, w, 1, 'rgba(255,255,255,0.15)');
+      drawStyled(c, label, lx, y + 3, fg || '#f5e6c8', f);
       break;
     default:
-      rect(c, x, y, w, h, pal.sign);
-      rect(c, x, y + h - 1, w, 1, shade(pal.sign, 0.7));
-      drawText(c, label, lx, y + 3, pal.signText);
+      rect(c, x, y, w, h, bg || pal.sign);
+      rect(c, x, y + h - 1, w, 1, 'rgba(0,0,0,0.25)');
+      drawStyled(c, label, lx, y + 3, fg || pal.signText, f);
   }
 }
 
@@ -636,7 +651,7 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
   }
 
   // yayalar
-  const spawnEvery = m.closed ? 2400 : 2600 - 2100 * m.traffic;
+  const spawnEvery = m.closed ? 2400 : (2600 - 2100 * m.traffic) / (1 + m.tier * 0.35);
   if (t - st.lastSpawn > spawnEvery && st.walkers.length < 14) {
     st.lastSpawn = t;
     const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
@@ -658,13 +673,74 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
   }
   const doorX = door.x + 4;
   st.walkers = st.walkers.filter((w) => {
+    const before = w.x;
     w.x += w.dir * w.speed * dt;
     if (w.enter && Math.abs(w.x - doorX) < 1.5) return false;
+    if (w.bag && Math.abs(before - doorX) < 0.5 && st.coins.length < 6) st.coins.push({ x: doorX + 2, y: 92, life: 1 });
     return w.x > -12 && w.x < SW + 12;
   });
+  // kapı önünde kuyruk
+  if (!m.closed && m.queue) {
+    for (let i = 0; i < Math.min(6, m.queue); i++) {
+      srand(m.seed + 50 + i);
+      const qx = door.x + door.w + 3 + i * 6;
+      if (qx > SW - 6) break;
+      const w = { shirt: rp(SHIRTS), pants: rp(PANTS), hair: rp(HAIRS), skin: rp(SKINS), bag: false };
+      person(c, qx, 109 - (Math.floor((t + i * 300) / 900) % 2), w, 0);
+    }
+  }
   for (const w of st.walkers.sort((a, b) => a.speed - b.speed)) {
     const frame = Math.floor((t + w.phase) / 180);
     person(c, w.x, 109, w, frame);
+  }
+  // kasaya giren para
+  st.coins = st.coins.filter((k) => {
+    k.y -= dt * 0.02;
+    k.life -= dt * 0.0012;
+    if (k.life <= 0) return false;
+    c.globalAlpha = Math.max(0, k.life);
+    drawText(c, '+₺'.replace('₺', 'TL'), k.x - 3, k.y, '#ffd54a');
+    c.globalAlpha = 1;
+    return true;
+  });
+  // paket servis kuryesi
+  if (m.online && !m.closed) {
+    if (!st.courier && Math.random() < 0.006 * (1 + m.traffic)) st.courier = { x: -20, dir: 1, stop: x0 + bw - 10, state: 0 };
+    const cr = st.courier;
+    if (cr) {
+      if (cr.state === 0) {
+        cr.x += dt * 0.05;
+        if (cr.x >= cr.stop) cr.state = 1;
+      } else if (cr.state < 40) cr.state += dt * 0.02;
+      else cr.x += dt * 0.06;
+      const cy = 118;
+      rect(c, cr.x, cy, 10, 3, '#d63031');
+      rect(c, cr.x + 1, cy - 5, 5, 5, '#e17055');
+      rect(c, cr.x + 6, cy - 6, 2, 3, '#2d3436');
+      rect(c, cr.x, cy + 3, 3, 3, '#1b1b1b');
+      rect(c, cr.x + 7, cy + 3, 3, 3, '#1b1b1b');
+      if (cr.x > SW + 20) st.courier = null;
+    }
+  }
+  // toptan dağıtım minibüsü & tedarik kamyonu
+  if (m.vans && !m.closed) {
+    const vx = Math.max(2, x0 - 34);
+    rect(c, vx, 115, 30, 10, m.brandColor ?? '#ecf0f1');
+    rect(c, vx + 22, 112, 8, 6, m.brandColor ?? '#ecf0f1');
+    rect(c, vx + 23, 113, 6, 3, '#a5d8ff');
+    rect(c, vx + 2, 117, 18, 4, '#ffffff');
+    drawText(c, 'DAĞITIM', vx + 3, 117, '#2c3e50');
+    rect(c, vx + 3, 124, 5, 3, '#1b1b1b');
+    rect(c, vx + 21, 124, 5, 3, '#1b1b1b');
+  }
+  if (m.delivery && !m.closed) {
+    const tx = Math.min(SW - 36, x0 + bw + 2);
+    rect(c, tx, 113, 34, 12, '#7f8c8d');
+    rect(c, tx + 26, 116, 8, 9, '#c0392b');
+    rect(c, tx + 28, 117, 4, 3, '#a5d8ff');
+    rect(c, tx + 3, 125, 5, 3, '#1b1b1b');
+    rect(c, tx + 24, 125, 5, 3, '#1b1b1b');
+    if (Math.floor(t / 400) % 2) rect(c, tx + 10, 107, 6, 5, '#b5793e');
   }
 
   // su baskını
