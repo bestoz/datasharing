@@ -31,6 +31,7 @@ import { hoursUtility, ownerHoursStress, staffing } from './hours';
 import { ensureTraits } from './traits';
 import { rivalsDaily } from './rivals';
 import { castDaily, ensureCast } from './cast';
+import { weeklySummary } from './weekly';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
@@ -55,6 +56,7 @@ export function advanceDay(s: GameState) {
   for (const shop of [...s.shops]) simulateShop(s, shop, ctx);
   ownerDaily(s, ctx);
   brandDaily(s);
+  weeklySummary(s);
   processScheduled(s);
   checkDeadlines(s);
   rollEvents(s, ctx);
