@@ -9,6 +9,7 @@ import { DECOR_STYLES, SIGNS } from '../../game/data/decor';
 import { NAME_IDEAS } from '../../game/data/names';
 import type { GameState } from '../../game/types';
 import { openingCost, expectedCompetitors } from '../../game/engine/init';
+import { estimateShop, ISSUE_TEXT } from '../../game/engine/estimate';
 import { segments, SEGMENT_ICONS, SEGMENT_NAMES, staticPotential, type Segment } from '../../game/engine/demand';
 import { fmtTL } from '../../game/engine/util';
 import { CityMap, TurkeyMap, type MapMode } from '../pixel/Maps';
@@ -217,14 +218,13 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
     const pot = staticPotential(lineId, n.id);
     const comps = g ? g.competitors.filter((c) => c.nbId === n.id && c.lineId === lineId).length || (g.flags[`comp-${n.id}-${lineId}`] ? 0 : expectedCompetitors(lineId, n.id)) : expectedCompetitors(lineId, n.id);
     const mine = g ? g.shops.filter((x) => x.nbId === n.id && x.lineId === lineId).length : 0;
-    const perShop = pot / (comps + mine + 1.6);
-    const balance = perShop / (n.rent / 1000);
-    return { n, cost, pot, comps, mine, balance };
+    // kâr beklentisi: oyunun formüllerinden, makul bir oyuncu için ölçeklenmiş tahmin
+    const est = estimateShop(lineId, n.id, decor, 'boya', { comps: comps + mine });
+    return { n, cost, pot, comps, mine, est };
   });
   // önce bütçenin yettiği semtler, ucuzdan pahalıya
   rows.sort((a, b) => Number(cash < a.cost.total) - Number(cash < b.cost.total) || a.cost.total - b.cost.total);
   const firstOver = rows.findIndex((r) => cash < r.cost.total);
-  const maxBal = Math.max(...rows.map((r) => r.balance));
   const sel = rows.find((r) => r.n.id === value);
   const selDetail = sel ? (
           <div className="panel">
@@ -237,7 +237,7 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
               </div>
               <SegmentBar nbId={sel.n.id} />
               <div className="small muted">
-                Bu semtte aynı işi yapan {sel.comps} rakip{sel.mine ? ` ve ${sel.mine} kendi dükkanın` : ''} var. Günlük potansiyel ~{Math.round(sel.pot)} müşteri (rakiplerle paylaşılır).
+                Kâr beklentisi <Dots n={sel.est.stars} tone="good" />{sel.est.issue ? ` · ${ISSUE_TEXT[sel.est.issue]}.` : '.'} Bu semtte aynı işi yapan {sel.comps} rakip{sel.mine ? ` ve ${sel.mine} kendi dükkanın` : ''} var. Günde ~{Math.round(sel.est.customers)} müşteri bekleyebilirsin.
                 {sel.n.flood ? ' Su baskını riski var.' : ''}
                 {sel.n.renewal >= 2 ? ' Kentsel dönüşüm riski yüksek.' : ''}
               </div>
@@ -289,8 +289,9 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
                     </span>
                   </div>
                   <div className="nb-c-f">
-                    Kira {fmtTL(r.cost.rent)}/ay · {r.comps + r.mine} rakip · Kira dengesi <Dots n={Math.max(1, Math.round((r.balance / maxBal) * 5))} tone="good" />
+                    Kira {fmtTL(r.cost.rent)}/ay · {r.comps + r.mine} rakip · Kâr beklentisi <Dots n={r.est.stars} tone="good" />
                   </div>
+                  {r.est.issue && <div className="nb-issue">{ISSUE_TEXT[r.est.issue]}</div>}
                   {can && cash - r.cost.total < r.cost.rent * 3 && <div className="nb-tight">Açılıştan sonra elinde çok az para kalır</div>}
                 </button>
               </Fragment>
@@ -308,7 +309,7 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
               <th>Yoğunluk</th>
               <th>Hırsızlık</th>
               <th className="r">Rakip</th>
-              <th>Kira dengesi</th>
+              <th>Kâr beklentisi</th>
               <th className="r">Açılış</th>
             </tr>
           </thead>
@@ -344,7 +345,8 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
                   </td>
                   <td className="r">{r.comps + r.mine}</td>
                   <td>
-                    <Dots n={Math.max(1, Math.round((r.balance / maxBal) * 5))} tone="good" />
+                    <Dots n={r.est.stars} tone="good" />
+                    {r.est.issue && <div className="small bad">{ISSUE_TEXT[r.est.issue]}</div>}
                   </td>
                   <td className="r">{can ? fmtTL(r.cost.total) : <span className="bad">{fmtTL(r.cost.total)}</span>}</td>
                 </tr>

@@ -3,11 +3,11 @@
 import { getNb } from '../data/cities';
 import { getLine } from '../data/lines';
 import type { EventChoiceView, GameState, Shop } from '../types';
-import { activeCategories, campaignDiscount, capacity, FAIR_PRICE, shopMix, unitCost } from './demand';
-import { canUpgradeTier, campaignCost, expressOrder, giveRaise, hire, maintainCost, maintainDecor, repairCost, repairEquipment, setPrice, startCampaign, takeVacation, tierUpgradeCost, upgradeTier } from './actions';
+import { activeCategories, campaignDiscount, capacity, FAIR_PRICE, shopMix, unitCost, upgradeFits } from './demand';
+import { canUpgradeTier, campaignCost, expressOrder, fire, giveRaise, hire, maintainCost, maintainDecor, repairCost, repairEquipment, setPrice, startCampaign, takeVacation, tierUpgradeCost, upgradeTier } from './actions';
 import type { EventDef } from './events';
 import { hoursPhysical } from './hours';
-import { ROLE_INFO } from './staff';
+import { ROLE_INFO, severance } from './staff';
 import { clamp, ek, fmtTL, P, spend } from './util';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
@@ -160,7 +160,7 @@ export const ADVICE_EVENTS: EventDef[] = [
       const physical = line.tiers[sh.tier].capacity * hoursPhysical(sh) * (sh.addons.includes('oturma') ? 1.15 : 1);
       // dükkan fiziksel olarak dolu: eleman değil, büyüme gerekir
       if (capacity(s, sh) >= physical * 0.97) {
-        if (!canUpgradeTier(s, sh).ok) return null;
+        if (!canUpgradeTier(s, sh).ok || !upgradeFits(sh.lineId, sh.tier, sh.nbId)) return null;
         return { mode: 'buyut', turned: Math.round(turned), cost: tierUpgradeCost(s, sh) };
       }
       const maxStaff = [4, 8, 16][sh.tier];
@@ -312,6 +312,39 @@ export const ADVICE_EVENTS: EventDef[] = [
       return ['Bir şey yapmadın. Sessizlik de bir cevaptır, o da öyle anladı.', 'neutral'];
     },
   },
+  // ---------- zarar ederken fazla eleman ----------
+  {
+    id: 'dn_fazla',
+    scope: 'shop',
+    cooldown: 30,
+    prepare: (s, sh) => {
+      if (!sh) return null;
+      const last = sh.lastMonth;
+      if (!last || last.profit >= 0 || s.day - sh.openedDay < 60) return null;
+      const { cust, turned } = week(sh);
+      const crew = sh.staff.filter((x) => CAP_ROLE[x.role]);
+      if (crew.length < 2 || turned > cust * 0.05 || cust > capacity(s, sh) * 0.6) return null;
+      // en az katkı veren: kapasitesine göre en pahalı olan
+      const st = [...crew].sort((a, b) => b.wage / (CAP_ROLE[b.role] * (0.62 + 0.12 * b.skill)) - a.wage / (CAP_ROLE[a.role] * (0.62 + 0.12 * a.skill)))[0];
+      return { id: st.id, name: st.name, wage: Math.round(st.wage), sev: Math.round(severance(s, st)), loss: Math.round(-last.profit) };
+    },
+    build: (_s, c, sh) => ({
+      title: 'Dükkan sakin, maaşlar ağır',
+      icon: '📉',
+      text: `${sh?.name} geçen ay ${fmtTL(c.loss as number)} zarar etti. Müşteri az, ekip boş duruyor. Bir kişiyle yollarını ayırmak ister misin?`,
+      choices: [
+        C(`${c.name} ile vedalaş`, `Ayda ${fmtTL(c.wage as number)} tasarruf${(c.sev as number) > 0 ? ` · tazminat ${fmtTL(c.sev as number)}` : ''}`, 'good'),
+        C('Ekip kalsın', 'Yoğunluk dönerse hazır olursun', 'neutral'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (!sh) return ['Dükkan artık yok.', 'neutral'];
+      if (i === 1) return declined(s, 'dn_fazla', 30, sh), ['Ekibi bozmadın. Umarım müşteri yakında artar.', 'neutral'];
+      const st = sh.staff.find((x) => x.id === c.id);
+      if (!st) return ['O zaten ayrılmış.', 'neutral'];
+      return res(quiet(s, () => fire(s, sh.id, st.id)), `${c.name} ile helalleşip vedalaştınız. Maaş yükü hafifledi.`);
+    },
+  },
   // ---------- kimse bilmiyor ----------
   {
     id: 'dn_tanin',
@@ -359,7 +392,7 @@ export const ADVICE_EVENTS: EventDef[] = [
 ];
 
 /** Öncelik sırası: en acil sorun önce */
-const ORDER = ['dn_stres', 'dn_stok', 'dn_ariza', 'dn_kuyruk', 'dn_pahali', 'dn_skt', 'dn_moral', 'dn_tanin', 'dn_bakim', 'dn_ucuz'];
+const ORDER = ['dn_stres', 'dn_stok', 'dn_ariza', 'dn_fazla', 'dn_kuyruk', 'dn_pahali', 'dn_skt', 'dn_moral', 'dn_tanin', 'dn_bakim', 'dn_ucuz'];
 export const ADVICE_GAP = 5;
 
 /** Günlük: önemli bir sorun varsa danışman karar penceresi açar. Rastgele olaylarla aynı tempoya uyar. */

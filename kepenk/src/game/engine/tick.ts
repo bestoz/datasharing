@@ -391,7 +391,7 @@ function ownerDaily(s: GameState, ctx: DayCtx) {
   } else if (present && shop) {
     o.experience += 1;
     if (ctx.weekday === 0 && !shop.sundayOpen) d -= 0.7;
-    else d += 0.085 * ownerHoursStress(s, shop);
+    else d += 0.12 * ownerHoursStress(s, shop);
   } else d -= 0.25;
   const unmanaged = s.shops.filter((sh) => sh.id !== o.shopId && !sh.staff.some((st) => st.role === 'mudur')).length;
   d += 0.035 * unmanaged;
@@ -401,7 +401,8 @@ function ownerDaily(s: GameState, ctx: DayCtx) {
   if (s.loans.some((l) => l.kind === 'tefeci')) d += 0.12;
   if (s.partners.some((p) => p.mood < 30)) d += 0.06;
   o.stress = clamp(o.stress + d, 0, 100);
-  if (o.stress >= 92 && o.awayUntil <= s.day && chance(0.014)) triggerEvent(s, 'hastane', undefined, {}, true);
+  // tek başına her gün uzun saat: önce uyarılar gelir, dinlenmezsen kalp krizi
+  if (o.stress >= 88 && o.awayUntil <= s.day && chance(0.02)) triggerEvent(s, 'hastane', undefined, {}, true);
 }
 
 function brandDaily(s: GameState) {
@@ -556,7 +557,8 @@ export function monthlyUpdate(s: GameState) {
     if (s.day >= sh.rentAnniversary) {
       sh.rentAnniversary += 365;
       const yearInfl = s.econ.history.slice(-12).reduce((a, h) => a * (1 + h.inflation), 1) - 1;
-      if (chance(0.3 + (60 - sh.landlordMood) / 200)) triggerEvent(s, 'ev_sahibi_zam', sh, { infl: yearInfl }, true);
+      // çoğu yıl TÜFE kadar artar; ev sahibi arada bir fazlasını ister
+      if (chance(0.18 + (60 - sh.landlordMood) / 300)) triggerEvent(s, 'ev_sahibi_zam', sh, { infl: yearInfl }, true);
       else {
         sh.rent = Math.round(sh.rent * (1 + yearInfl));
         addLog(s, `🏠 ${sh.name}: Yıllık kira artışı ${Math.round(yearInfl * 100)}% (TÜFE). Yeni kira ${fmtTL(sh.rent)}.`, 'info', sh.id);
@@ -571,7 +573,7 @@ export function monthlyUpdate(s: GameState) {
       if (st.morale < 22 && chance(0.35)) {
         sh.staff = sh.staff.filter((x) => x.id !== st.id);
         addLog(s, `🚪 ${sh.name}: ${st.name} morali dibe vurdu ve işi bıraktı.`, 'bad', sh.id);
-      } else if (st.skill < 5 && chance(0.025 + (st.trainingUntil > 0 ? 0.01 : 0))) {
+      } else if (st.skill < 5 && chance(0.012 + (st.trainingUntil > 0 ? 0.01 : 0))) {
         st.skill += 1;
         addLog(s, `⭐ ${st.name} işinde ustalaştı (yetenek ${st.skill}).`, 'good', sh.id);
       }
@@ -633,6 +635,8 @@ function monthlyCompetitors(s: GameState) {
       s.flags[`offered-${c.id}`] = true;
       triggerEvent(s, 'rakip_devren', myShop, { compId: c.id });
     }
+    // yıllar içinde bazı rakipler emekli olur, devreder
+    if (c.health < 60 && chance(0.006)) c.health = 0;
     if (c.health <= 0) {
       s.competitors = s.competitors.filter((x) => x.id !== c.id);
       addLog(s, `🔒 Rakip ${c.name} kepenk indirdi! Müşterileri ortada kaldı.`, 'good', myShop.id);
@@ -648,7 +652,7 @@ function monthlyCompetitors(s: GameState) {
     const nb = getNb(sh.nbId);
     const count = s.competitors.filter((c) => c.nbId === sh.nbId && c.lineId === sh.lineId).length;
     const myShare = sh.stats.length ? sh.stats[sh.stats.length - 1].share : 0;
-    if (count < nb.competition && chance(0.012 + myShare * 0.04)) {
+    if (count < nb.competition && chance(0.008 + myShare * 0.025)) {
       const chain = nb.pp <= 4 && chance(0.3);
       const c = addCompetitor(s, sh.lineId, sh.nbId, chain);
       if (chain) triggerEvent(s, 'zincir_acildi', sh, { compId: c.id }, true);

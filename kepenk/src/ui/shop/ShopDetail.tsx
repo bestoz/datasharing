@@ -7,7 +7,7 @@ import { getCity, getNb } from '../../game/data/cities';
 import { ADDONS, ADDON_MAP, CAMPAIGNS, DECOR_MAP, DECOR_STYLES, SIGNS, SIGN_MAP } from '../../game/data/decor';
 import { suppliersFor, SUPPLIER_MAP } from '../../game/data/suppliers';
 import * as A from '../../game/engine/actions';
-import { FAIR_PRICE, activeCategories, attractiveness, capacity, categoryAvailable, categoryDemandPerCustomer, categoryQuality, competitorAttract, marketPrice, marketShare, needsDept, neighborAvg, potential, rivalsOf, shopMix, siblingsOf, unitCost, OUTSIDE, segments, SEGMENT_ICONS, SEGMENT_NAMES, type Segment } from '../../game/engine/demand';
+import { FAIR_PRICE, activeCategories, attractiveness, capacity, categoryAvailable, categoryDemandPerCustomer, categoryQuality, competitorAttract, marketPrice, marketShare, needsDept, neighborAvg, potential, rivalsOf, shopMix, siblingsOf, unitCost, upgradeFits, OUTSIDE, segments, SEGMENT_ICONS, SEGMENT_NAMES, type Segment } from '../../game/engine/demand';
 import { dayCtx } from '../../game/engine/economy';
 import { expectedWage, ROLE_INFO, rolesAvailable, roleName, severance, staffCost } from '../../game/engine/staff';
 import { fmtDate, fmtNum, fmtPct, fmtTL } from '../../game/engine/util';
@@ -307,6 +307,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
                 Büyüt ({fmtTL(A.tierUpgradeCost(g, shop))})
               </Btn>
               {!can.ok && <div className="small warn">{can.msg}</div>}
+              {!upgradeFits(shop.lineId, shop.tier, shop.nbId) && <div className="small warn">Dikkat: {next.name} bu semtin müşterisine pek uymuyor. Büyüyünce müşterin azalabilir, başka bir semtte şube açmak daha iyi olabilir.</div>}
             </div>
           ) : (
             <div className="muted">En büyük seviyedesin. Şube açarak zincirleş!</div>

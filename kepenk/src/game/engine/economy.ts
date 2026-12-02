@@ -185,7 +185,7 @@ export function monthlyEconomy(s: GameState): string[] {
     const nextYear = d.getUTCFullYear() + (d.getUTCMonth() < 4 ? 4 : 1);
     e.electionDay = dayOfDate(nextYear, d.getUTCMonth() < 4 ? 4 : 2, 14 + randInt(0, 10));
     news.push('Seçim süreci tamamlandı. Piyasalar yeni döneme göre fiyatlanıyor.');
-    if (chance(0.35) && e.phase !== 'kriz') {
+    if (chance(0.25) && e.phase !== 'kriz') {
       e.phase = 'kriz';
       e.phaseMonths = 0;
     }
@@ -195,18 +195,19 @@ export function monthlyEconomy(s: GameState): string[] {
 
   // faz geçişi
   const r = rand();
+  // uzun vadede zamanın ~%35'i durgunluk ya da kriz: krizler gelir ama kalıcı olmaz
   if (e.phase === 'normal') {
-    if (r < 0.07) e.phase = 'buyume';
+    if (r < 0.08) e.phase = 'buyume';
     else if (r < 0.13) e.phase = 'durgunluk';
-    else if (r < 0.15) e.phase = 'kriz';
+    else if (r < 0.145) e.phase = 'kriz';
   } else if (e.phase === 'buyume') {
     if (e.phaseMonths > 4 && r < 0.12) e.phase = 'normal';
-    else if (e.phaseMonths > 6 && r < 0.16) e.phase = 'kriz';
+    else if (e.phaseMonths > 8 && r < 0.17) e.phase = 'kriz';
   } else if (e.phase === 'durgunluk') {
-    if (e.phaseMonths > 3 && r < 0.14) e.phase = 'normal';
-    else if (r < 0.04) e.phase = 'kriz';
+    if (e.phaseMonths > 3 && r < 0.2) e.phase = 'normal';
+    else if (r < 0.03) e.phase = 'kriz';
   } else if (e.phase === 'kriz') {
-    if (e.phaseMonths > 3 && r < 0.22) e.phase = 'durgunluk';
+    if (e.phaseMonths > 3 && r < 0.3) e.phase = 'durgunluk';
   }
   if (e.phase !== prevPhase) {
     e.phaseMonths = 0;

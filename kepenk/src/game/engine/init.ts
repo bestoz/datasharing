@@ -29,7 +29,7 @@ export function openingCost(s: GameState | null, lineId: string, nbId: string, d
   const equipment = Math.round(line.tiers[0].cost * (0.75 + 0.25 * city.cost) * pi);
   const decor = Math.round((DECOR_MAP[decorStyle]?.cost ?? 60000) * (0.8 + 0.2 * city.cost) * pi);
   const deposit = rent * 2;
-  const keyMoney = rent * [0, 0, 0, 1, 3, 8][nb.prestige];
+  const keyMoney = rent * [0, 0, 0, 0.5, 2, 5][nb.prestige];
   const permits = Math.round((15000 + (SIGN_MAP[sign]?.cost ?? 8000)) * pi);
   const stockEstimate = Math.round(line.potential * 0.15 * 140 * pi * (lineId === 'kuafor' ? 0.2 : 1));
   return { rent, equipment, decor, deposit, permits, keyMoney, stockEstimate, total: equipment + decor + deposit + permits + keyMoney };

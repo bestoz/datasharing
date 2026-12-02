@@ -88,6 +88,17 @@ export function segmentFit(lineId: string, tier: number, seg: Record<Segment, nu
   return f;
 }
 
+/** Bir seviyenin bu semtte ne kadar müşteri çekeceği (büyütme mantıklı mı?) */
+export function tierFit(lineId: string, tier: number, nbId: string) {
+  const line = getLine(lineId);
+  const t = line.tiers[tier];
+  if (!t) return 0;
+  const nb = getNb(nbId);
+  return t.ppAffinity[nb.pp - 1] * segmentFit(lineId, tier, segments(nb)) * t.appeal;
+}
+/** Bir üst seviye bu semtte daha az müşteri çekiyorsa false */
+export const upgradeFits = (lineId: string, tier: number, nbId: string) => tierFit(lineId, tier + 1, nbId) >= tierFit(lineId, tier, nbId) * 0.97;
+
 // ---------- Fiyat / maliyet / kalite ----------
 export const PRICE_ELASTIC = [0, 3.4, 2.7, 2.0, 1.35, 0.85];
 export const QUALITY_EXPECT = [0, 2, 2.5, 3, 3.6, 4.1];

@@ -123,6 +123,8 @@ export function hoursUtility(shop: Shop) {
 
 /** Patronun stres çarpanı: tezgahta geçirdiği saate göre */
 export function ownerHoursStress(s: GameState, shop: Shop) {
+  // kısa mesai az yorar, uzun mesai hızla yıpratır (saatin karesiyle)
+  // günde 5 saat: ayda ~2 puan · 8 saat: ~4 · 12 saat: ~9 · 16 saat: ~15
   const oh = staffing(s, shop).ownerHours;
-  return clamp(0.45 + 0.045 * oh, 0.45, 1.5);
+  return clamp(0.25 + 0.015 * oh * oh, 0.25, 6);
 }

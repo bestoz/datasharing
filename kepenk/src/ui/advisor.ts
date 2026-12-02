@@ -2,7 +2,7 @@
 import type { GameState } from '../game/types';
 import { getLine } from '../game/data/lines';
 import { getNb } from '../game/data/cities';
-import { activeCategories, capacity, FAIR_PRICE, shopMix } from '../game/engine/demand';
+import { activeCategories, capacity, FAIR_PRICE, shopMix, upgradeFits } from '../game/engine/demand';
 import { canUpgradeTier, tierUpgradeCost } from '../game/engine/actions';
 import { openingCost } from '../game/engine/init';
 import { complianceFor, isCompliant } from '../game/engine/compliance';
@@ -49,7 +49,7 @@ export function adviceFor(g: GameState): Tip[] {
     if (sh.reviewCount >= 5 && sh.rating < 3.5) tips.push({ prio: 48, tone: 'info', text: `${ek(sh.name, 'in')} puanı düşük (${sh.rating.toFixed(1)}). Kötü yorumlara cevap ver.`, btn: 'Yorumlar', tab: 'dukkanlar', shopId: sh.id, shopTab: 'pazarlama' });
     if (sh.staff.some((x) => !x.insured)) tips.push({ prio: 35, tone: 'info', text: `${ek(sh.name, 'de')} sigortasız çalışan var, denetimde ceza ağır.`, btn: 'Personel', tab: 'dukkanlar', shopId: sh.id, shopTab: 'personel' });
     if (complianceFor(g, sh).some((c) => !isCompliant(g, sh, c.id))) tips.push({ prio: 30, tone: 'info', text: `${ek(sh.name, 'in')} bazı evrakları eksik.`, btn: 'Evrak', tab: 'dukkanlar', shopId: sh.id, shopTab: 'evrak' });
-    if (canUpgradeTier(g, sh).ok && g.cash > tierUpgradeCost(g, sh) * 1.3) tips.push({ prio: 42, tone: 'good', text: `${ek(sh.name, 'i')} büyütecek kadar paran var.`, btn: 'Büyüt', tab: 'dukkanlar', shopId: sh.id, shopTab: 'ozet' });
+    if (canUpgradeTier(g, sh).ok && upgradeFits(sh.lineId, sh.tier, sh.nbId) && g.cash > tierUpgradeCost(g, sh) * 1.3) tips.push({ prio: 42, tone: 'good', text: `${ek(sh.name, 'i')} büyütecek kadar paran var.`, btn: 'Büyüt', tab: 'dukkanlar', shopId: sh.id, shopTab: 'ozet' });
   }
   const first = g.shops[0];
   if (first && g.day > 180 && g.cash > openingCost(g, first.lineId, first.nbId, 'klasik').total * 1.6) tips.push({ prio: 38, tone: 'good', text: 'Kasan iyi durumda, ikinci bir şube açabilirsin.', btn: 'Yeni dükkan', tab: 'dukkanlar' });

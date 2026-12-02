@@ -9,7 +9,7 @@ import { activeCategories, capacity, hasRole, neighborAvg, ownerPresent, rivalsO
 import { upcomingSpecial, type DayCtx } from './economy';
 import { finishGame } from './endings';
 import { loanOffers, takeLoan, overdraftLimit, shopValue } from './finance';
-import { makeStaff, severance } from './staff';
+import { expectedWage, makeStaff, severance } from './staff';
 import { EXTRA_EVENTS } from './events_extra';
 import { MORE_EVENTS } from './events_more';
 import { RIVAL_EVENTS } from './events_rivals';
@@ -454,10 +454,13 @@ export const EVENTS: EventDef[] = [
     minor: true,
     auto: 1,
     cooldown: 90,
-    chance: (s, sh) => (sh && sh.staff.some((x) => x.morale < 55) ? 0.0025 : 0),
+    // zam talebi piyasanın gerisinde kalan çalışandan gelir, aradaki farkı kapatacak kadar ister
+    chance: (s, sh) => (sh && sh.staff.some((x) => x.morale < 55 && x.wage < expectedWage(s, x.role, x.skill, sh.cityId) * 1.02) ? 0.0025 : 0),
     prepare: (s, sh) => {
-      const st = [...sh!.staff].sort((a, b) => a.morale - b.morale)[0];
-      return st ? { staffId: st.id, pct: randInt(10, 25) / 100 } : null;
+      const st = [...sh!.staff].filter((x) => x.wage < expectedWage(s, x.role, x.skill, sh!.cityId) * 1.02).sort((a, b) => a.morale - b.morale)[0];
+      if (!st) return null;
+      const gap = expectedWage(s, st.role, st.skill, sh!.cityId) / st.wage - 1;
+      return { staffId: st.id, pct: Math.round(clamp(gap + randRange(0.03, 0.08), 0.05, 0.25) * 100) / 100 };
     },
     build: (s, c, sh) => {
       const st = staffOf(sh, c.staffId)!;
@@ -1116,7 +1119,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'ev_sahibi_zam',
     scope: 'shop',
-    prepare: (s, sh, ctx) => ({ infl: ctx.infl ?? 0.3, demand: (ctx.infl ?? 0.3) + randRange(0.15, 0.6) }),
+    prepare: (s, sh, ctx) => ({ infl: ctx.infl ?? 0.3, demand: (ctx.infl ?? 0.3) + randRange(0.05, 0.22) }),
     build: (s, c, sh) => ({
       title: 'Ev sahibi kapıda',
       icon: '🏠',

@@ -169,7 +169,7 @@ export default function NewGame() {
       {step === 3 && (
         <>
           <p className="help">
-            Dükkanını açacağın semti seç. Zengin semtte müşteri çok harcar ama kira ve rakip fazladır. Ucuz semtte kira düşüktür ama pahalı ürün satmaz. <b>Kira dengesi</b> yeşil noktaları çoksa kirana göre müşterin bol demektir.
+            Dükkanını açacağın semti seç. Zengin semtte müşteri çok harcar ama kira ve rakip fazladır. Ucuz semtte kira düşüktür ama pahalı ürün satmaz. <b>Kâr beklentisi</b> yeşil noktaları çoksa bu iş o semtte iyi kazandırır. Az noktalı semtler risklidir.
           </p>
           <NbPicker cityId={cityId} lineId={lineId} value={nbId} onChange={setNb} cash={totalCash} decor={decor} />
         </>
