@@ -4,6 +4,7 @@ import { takeVacation, setShopSetting } from '../../game/engine/actions';
 import { staffing } from '../../game/engine/hours';
 import { fmtTL } from '../../game/engine/util';
 import { Bar, Modal } from '../components';
+import { BADGES, badgesEarned } from '../../game/engine/achievements';
 
 export default function PatronSheet({ onClose }: { onClose: () => void }) {
   const g = useGame((s) => s.game)!;
@@ -65,6 +66,22 @@ export default function PatronSheet({ onClose }: { onClose: () => void }) {
             )}
           </>
         )}
+        <div className="col" style={{ gap: 6 }}>
+          <span className="small muted">
+            Rozetlerin · {Object.keys(badgesEarned(g)).length}/{BADGES.length}
+          </span>
+          <div className="badges">
+            {BADGES.map((b) => {
+              const has = badgesEarned(g)[b.id] !== undefined;
+              return (
+                <div key={b.id} className={`badge ${has ? 'on' : ''}`} title={b.desc}>
+                  <b>{b.name}</b>
+                  <small>{b.desc}</small>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </Modal>
   );

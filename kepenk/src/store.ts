@@ -6,6 +6,7 @@ import { advanceDay } from './game/engine/tick';
 import { resolveEvent, dismissEvent } from './game/engine/events';
 import { fmtDate, fmtTL } from './game/engine/util';
 import { checkUnlocks, type Notice } from './game/engine/unlocks';
+import { checkAchievements } from './game/engine/achievements';
 
 export type Screen = 'menu' | 'new' | 'game';
 export type Tab = 'genel' | 'dukkanlar' | 'harita' | 'finans' | 'sirket' | 'piyasa' | 'ayarlar';
@@ -77,6 +78,8 @@ interface Store {
   notice: Notice | null;
   noticeSpeed: 0 | 1 | 2 | 3;
   closeNotice: () => void;
+  patronOpen: boolean;
+  setPatron: (v: boolean) => void;
   dropResult: (id: number) => void;
   ask: { msg: string; onYes: () => void } | null;
   confirm: (msg: string, onYes: () => void) => void;
@@ -187,6 +190,8 @@ export const useGame = create<Store>()(
     results: [],
     freshNews: null,
     notice: null,
+    patronOpen: false,
+    setPatron: (v) => set((st) => void (st.patronOpen = v)),
     noticeSpeed: 1,
     closeNotice: () =>
       set((st) => {
@@ -218,10 +223,12 @@ export const useGame = create<Store>()(
     },
     tick: () => {
       let autosave = false;
+      let badges: string[] = [];
       set((st) => {
         if (!st.game || st.game.ending) return;
         const dayBefore = st.game.day;
         advanceDay(st.game);
+        if (st.game.day !== dayBefore && !st.game.ending) badges = checkAchievements(st.game).map((b) => b.name);
         // bir olay varken ya da yeni çözülmüşken bildirim gösterme: önce sonucu görsün
         const calm = !st.game.pendingEvents.length && st.game.day - ((st.game.flags.lastEventDay as number) ?? -99) >= 2;
         if (st.game.day !== dayBefore && calm) {
@@ -241,6 +248,7 @@ export const useGame = create<Store>()(
         if (st.game.ending) st.speed = 0;
       });
       if (autosave && get().game) writeSave('auto', get().game!);
+      for (const b of badges) get().toast(`Yeni rozet: ${b}`);
     },
     act: (fn, silent) => {
       let res: { ok: boolean; msg: string } | void = undefined;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { stripEmoji } from '../icons';
 import { NewsList } from '../shared/News';
+import { badgesEarned } from '../../game/engine/achievements';
 import { useGame } from '../../store';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { getLine } from '../../game/data/lines';
@@ -144,6 +145,7 @@ export default function Dashboard() {
   const g = useGame((s) => s.game)!;
   const openShop = useGame((s) => s.openShop);
   const go = useGame((s) => s.go);
+  const setPatron = useGame((s) => s.setPatron);
   const last = g.monthly[g.monthly.length - 1];
   const nw = netWorth(g);
   const staff = g.shops.reduce((a, s) => a + s.staff.length, 0);
@@ -167,6 +169,10 @@ export default function Dashboard() {
           </h1>
           <p>
             {g.shops.length} dükkan · {staff} çalışan · esnaflığının {Math.floor(g.day / 365) + 1}. yılı
+            {' · '}
+            <button className="link" onClick={() => setPatron(true)}>
+              {Object.keys(badgesEarned(g)).length} rozet
+            </button>
           </p>
         </div>
       </div>

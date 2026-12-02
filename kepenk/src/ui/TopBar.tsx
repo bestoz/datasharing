@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useGame } from '../store';
 import PatronSheet from './modals/PatronSheet';
 import { stripEmoji } from './icons';
@@ -28,7 +27,8 @@ export default function TopBar() {
   const w = e.weather[g.homeCityId];
   const special = dayCtx(g.day).special.filter((x) => SPECIAL_NAMES[x]);
   const stressTone = g.owner.stress > 80 ? 'bad' : g.owner.stress > 55 ? 'warn' : 'good';
-  const [patron, setPatron] = useState(false);
+  const patron = useGame((s) => s.patronOpen);
+  const setPatron = useGame((s) => s.setPatron);
   return (
     <header className="topbar">
       {patron && <PatronSheet onClose={() => setPatron(false)} />}
