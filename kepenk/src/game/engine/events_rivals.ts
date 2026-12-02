@@ -1,5 +1,6 @@
 // Rakiplerin hikâyesi: kişiliğe göre tanışma, fiyat savaşı, eleman ayartma, dedikodu, yardımlaşma, devir
 import type { EventChoiceView, GameState, Shop } from '../types';
+import { isServiceLine } from '../data/lines';
 import type { EventDef } from './events';
 import { PERSONA, relChange, rivalFor } from './rivals';
 import { buyCompetitor, buyoutCompetitorCost } from './actions';
@@ -183,7 +184,7 @@ export const RIVAL_EVENTS: EventDef[] = [
     id: 'rv_yardim',
     scope: 'shop',
     cooldown: 120,
-    chance: (s, sh) => (sh && s.day >= 40 && rivalFor(s, sh, ['centilmen', 'yorgun'], (c) => (c.rel ?? 50) >= 45) ? 0.003 : 0),
+    chance: (s, sh) => (sh && s.day >= 40 && !isServiceLine(sh.lineId) && rivalFor(s, sh, ['centilmen', 'yorgun'], (c) => (c.rel ?? 50) >= 45) ? 0.003 : 0),
     prepare: (s, sh) => {
       const c = rivalFor(s, sh!, ['centilmen', 'yorgun'], (x) => (x.rel ?? 50) >= 45);
       return c ? { id: c.id, name: c.name, owner: c.owner } : null;

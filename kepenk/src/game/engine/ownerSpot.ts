@@ -17,3 +17,11 @@ export const SPOT_TEXT: { here: string; go: string; hint: string; next?: string 
   { here: 'Ofistesin', go: 'Ofise geç', hint: 'Arka odadaki masandan işleri yönetirsin. Ekip senin varlığını hisseder.', next: '5 dükkana ulaşınca ya da A.Ş. olunca yönetim ofisine taşınırsın.' },
   { here: 'Yönetim ofisindesin', go: 'Yönetim ofisine geç', hint: 'Bütün şirketi buradan yönetirsin. Dükkan işleri müdürlerde.' },
 ];
+
+/** Ofis işlerinde (emlak) tezgah yok: masa denir */
+export function spotText(spot: number, lineId: string) {
+  const t = SPOT_TEXT[spot];
+  if (lineId !== 'emlak') return t;
+  const sw = (x?: string) => x?.replace(/Tezgahtasın/g, 'Masandasın').replace(/Tezgaha geç/g, 'Masana geç').replace(/tezgahı/g, 'müşteri masasını').replace(/Tezgah ekipte/g, 'Müşteri masası ekipte');
+  return { here: sw(t.here)!, go: sw(t.go)!, hint: sw(t.hint)!, next: sw(t.next) };
+}

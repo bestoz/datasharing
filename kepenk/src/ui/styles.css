@@ -947,3 +947,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* karar penceresi açıkken bildirimler seçenekleri kapatmasın: üste çık */
 body:has(.modal-bg) .toasts { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
 @media (max-width: 760px) { .toasts .toast:nth-last-child(n+3) { display: none; } }
+.lp-tile.off { opacity: .45; cursor: not-allowed; }
+.lp-tile.off:hover { transform: none; border-color: var(--line); }
+.card.off { cursor: not-allowed; }
+.nb-tight { margin-top: 6px; font-size: 12px; color: #f0c674; }

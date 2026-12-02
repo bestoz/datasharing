@@ -1,3 +1,4 @@
+import { cleanText } from '../icons';
 import { useState } from 'react';
 import { useGame } from '../../store';
 import { getLine } from '../../game/data/lines';
@@ -306,7 +307,7 @@ export default function Company() {
         <div className="grid g3">
           {finales.map((f) => (
             <div key={f.id} className={`card ${f.can ? '' : 'off'}`} style={{ cursor: 'default' }}>
-              <b>{f.label}</b>
+              <b>{cleanText(f.label)}</b>
               <p>{f.req}</p>
               <Btn small kind={f.can ? 'primary' : 'normal'} disabled={!f.can} onClick={() => ask('Bu karar hikâyeni bitirir. Emin misin?', () => act((s) => finishGame(s, f.id)))}>
                 Bu sonu seç

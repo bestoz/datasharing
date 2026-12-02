@@ -1,6 +1,6 @@
 // Ek olay paketi: günlük esnaf hayatının beklenmedik anları
 import { getCity, getNb } from '../data/cities';
-import { getLine } from '../data/lines';
+import { getLine, isServiceLine } from '../data/lines';
 import { SUPPLIER_MAP, suppliersFor } from '../data/suppliers';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { addCompetitor } from './init';
@@ -52,7 +52,7 @@ export const EXTRA_EVENTS: EventDef[] = [
         if (o) o.arriveDay = s.day + 1 + randInt(1, 3);
         if (rel) rel.relation = clamp(rel.relation + relD, 0, 100);
         stress(s, 5);
-        return [msg + ' Mal birkaç gün gecikecek. Raflar boşalabilir.', 'bad'];
+        return [msg + (isServiceLine(sh!.lineId) ? ' Malzeme birkaç gün gecikecek.' : ' Mal birkaç gün gecikecek. Raflar boşalabilir.'), 'bad'];
       };
       if (i === 0) {
         spend(s, P(s, 1500), 'other');

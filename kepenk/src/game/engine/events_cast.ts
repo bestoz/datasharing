@@ -1,5 +1,6 @@
 // Mahalle karakterlerinin olayları: muhtar, emekli öğretmen, dedikoducu teyze, delikanlı, kapıcı
 import type { EventChoiceView, Shop } from '../types';
+import { isServiceLine } from '../data/lines';
 import type { EventDef } from './events';
 import { castMember, castRel } from './cast';
 import { makeStaff } from './staff';
@@ -133,7 +134,7 @@ export const CAST_EVENTS: EventDef[] = [
     scope: 'shop',
     cooldown: 110,
     chance: (s, sh) => (sh && s.day >= 20 && castMember(s, sh.nbId, 'delikanli') ? 0.0025 : 0),
-    prepare: (s, sh) => ({ name: castMember(s, sh!.nbId, 'delikanli')!.name, kind: pick(['yardim', 'dert']) }),
+    prepare: (s, sh) => ({ name: castMember(s, sh!.nbId, 'delikanli')!.name, kind: isServiceLine(sh!.lineId) ? 'dert' : pick(['yardim', 'dert']) }),
     build: (s, c) =>
       c.kind === 'yardim'
         ? {
@@ -180,7 +181,7 @@ export const CAST_EVENTS: EventDef[] = [
     id: 'kr_kapici',
     scope: 'shop',
     cooldown: 120,
-    chance: (s, sh) => (sh && s.day >= 30 && castMember(s, sh.nbId, 'kapici') ? 0.0022 : 0),
+    chance: (s, sh) => (sh && s.day >= 30 && !isServiceLine(sh.lineId) && castMember(s, sh.nbId, 'kapici') ? 0.0022 : 0),
     prepare: (s, sh) => ({ name: castMember(s, sh!.nbId, 'kapici')!.name, value: Math.round(P(s, randInt(4, 10) * 1000) * (1 + sh!.tier * 0.4)) }),
     build: (s, c) => ({
       title: `${c.name} ile anlaşma`,

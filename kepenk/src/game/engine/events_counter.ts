@@ -1,10 +1,10 @@
 // Tezgah başı müşteri etkileşimleri: işin başında sık, büyüdükçe seyrek
 import { getNb } from '../data/cities';
-import { getLine } from '../data/lines';
+import { getLine, isServiceLine } from '../data/lines';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { categoryAvailable, needsDept, ownerPresent, rivalsOf, segments, SEGMENT_NAMES, type Segment } from './demand';
 import type { EventDef } from './events';
-import { chance, clamp, fmtTL, P, pick, randInt, spend, earn, uid, hitap } from './util';
+import { chance, clamp, fmtTL, P, pick, randInt, spend, earn, uid, hitap, ek } from './util';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const rep = (sh: Shop, d: number) => (sh.reputation = clamp(sh.reputation + d, 0, 100));
@@ -83,12 +83,12 @@ export const COUNTER_EVENTS: EventDef[] = [
     prepare: (s, sh) => {
       const missing = getLine(sh!.lineId).categories.filter((c) => needsDept(c) && !categoryAvailable(s, sh!, c) && (c.minTier ?? 0) <= sh!.tier + 1);
       const c = pick(missing);
-      return { cat: c.name, minTier: c.minTier ?? 0, who: W() };
+      return { cat: c.name, minTier: c.minTier ?? 0, who: W(), service: !!c.service };
     },
     build: (s, c, sh) => ({
       title: '“Sizde … var mı?”',
       icon: '🔎',
-      text: `${c.who} rafları dolaştı: "${c.cat} yok mu sizde? Hep başka yere gitmek zorunda kalıyorum." ${c.minTier > sh!.tier ? `(Bu bölüm için dükkanın büyümeli: ${getLine(sh!.lineId).tiers[c.minTier].name})` : '(Dükkan > Ürünler sekmesinden bu reyonu açabilirsin.)'}`,
+      text: `${c.service ? `${c.who} sordu: "${c.cat} yapıyor musunuz? Hep başka yere gitmek zorunda kalıyorum."` : `${c.who} rafları dolaştı: "${c.cat} yok mu sizde? Hep başka yere gitmek zorunda kalıyorum."`} ${c.minTier > sh!.tier ? `(Bunun için dükkanın büyümeli: ${getLine(sh!.lineId).tiers[c.minTier].name})` : isServiceLine(sh!.lineId) ? '(Dükkan > Hizmetler bölümünden ekleyebilirsin.)' : '(Dükkan > Ürünler bölümünden bu reyonu açabilirsin.)'}`,
       choices: [C('📝 “Not aldım, yakında getiririz”', 'Müşteriyi kaybetmezsin.', 'good'), C(rivalsOf(s, sh!).length ? '👉 “Karşıda var, oraya bakın”' : '🤷 “Bizde olmaz”', 'Dürüst ama müşteri gider.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
@@ -254,10 +254,10 @@ export const COUNTER_EVENTS: EventDef[] = [
     cooldown: 25,
     chance: (s, sh) => (sh && rivalsOf(s, sh).length ? 0.008 * counterFactor(s, sh) : 0),
     prepare: (s, sh) => ({ rival: pick(rivalsOf(s, sh!)).name }),
-    build: (s, c) => ({
+    build: (s, c, sh) => ({
       title: '“Karşıda daha ucuz!”',
       icon: '🏷️',
-      text: `Bir müşteri telefonundaki fotoğrafı gösteriyor: "${c.rival}'da aynısı daha ucuz. Siz neden pahalısınız?"`,
+      text: sh?.lineId === 'emlak' ? `Bir müşteri itiraz ediyor: "${c.rival} daha az komisyon alıyor. Siz neden bu kadar istiyorsunuz?"` : isServiceLine(sh?.lineId ?? '') ? `Bir müşteri itiraz ediyor: "${c.rival} aynı işi daha ucuza yapıyor. Siz neden pahalısınız?"` : `Bir müşteri telefonundaki fotoğrafı gösteriyor: "${ek(c.rival, 'de')} aynısı daha ucuz. Siz neden pahalısınız?"`,
       choices: [C('🤝 Ona özel aynı fiyatı ver', 'Müşteriyi tutarsın.', 'neutral'), C('💎 Kalite farkını anlat', 'İkna edebilirsen…', 'risky'), C('🤷 “O zaman oradan alın”', '', 'bad')],
     }),
     resolve: (s, c, i, sh) => {

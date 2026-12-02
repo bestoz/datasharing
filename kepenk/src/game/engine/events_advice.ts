@@ -94,12 +94,15 @@ export const ADVICE_EVENTS: EventDef[] = [
       const cost = expressCost(s, sh);
       if (cost <= 0 || s.cash < cost) return null;
       const next = sh.orders.filter((o) => o.arriveDay > s.day).reduce((a, o) => Math.min(a, o.arriveDay - s.day), 99);
-      return { names: empty.slice(0, 2).map((c) => c.name.toLowerCase()).join(' ve '), cost, next: next < 99 ? next : 0 };
+      // çabuk bozulan mal (balık, et, sebze) bol tutulursa fire artar: o zaman bol stok önerme
+      const perish = Math.max(...empty.map((c) => c.perish));
+      const extra = !sh.autoOrder ? 'auto' : sh.stockPolicy < 2 && perish < 0.03 ? 'bol' : '';
+      return { names: empty.slice(0, 2).map((c) => c.name.toLowerCase()).join(' ve '), cost, next: next < 99 ? next : 0, extra };
     },
     build: (s, c, sh) => {
       const choices = [C('Acil sipariş ver', `${fmtTL(c.cost as number)} · yarın sabah gelir`, 'good')];
-      if (sh && !sh.autoOrder) choices.push(C('Acil sipariş ver, otomatik siparişi aç', 'Bir daha raf boşalmasın', 'good'));
-      else if (sh && sh.stockPolicy < 2) choices.push(C('Acil sipariş ver, stoğu hep bol tut', 'Otomatik sipariş bundan sonra daha çok alır', 'good'));
+      if (c.extra === 'auto') choices.push(C('Acil sipariş ver, otomatik siparişi aç', 'Bir daha raf boşalmasın', 'good'));
+      else if (c.extra === 'bol') choices.push(C('Acil sipariş ver, stoğu hep bol tut', 'Otomatik sipariş bundan sonra daha çok alır', 'good'));
       choices.push(C('Bekle', c.next ? `Normal sipariş ${c.next} gün sonra gelir` : 'Biraz satış kaçar', 'neutral'));
       return {
         title: 'Raf boşalıyor',
@@ -110,10 +113,10 @@ export const ADVICE_EVENTS: EventDef[] = [
     },
     resolve: (s, c, i, sh) => {
       if (!sh) return ['Dükkan artık yok.', 'neutral'];
-      const last = 1 + (sh.autoOrder && sh.stockPolicy >= 2 ? 0 : 1);
+      const last = c.extra ? 2 : 1;
       if (i >= last) return declined(s, 'dn_stok', 10, sh), ['Beklemeye karar verdin. Raflar bir süre boş kaldı, birkaç müşteri eli boş döndü.', 'neutral'];
       if (i === 1) {
-        if (!sh.autoOrder) sh.autoOrder = true;
+        if (c.extra === 'auto') sh.autoOrder = true;
         else sh.stockPolicy = Math.min(2, sh.stockPolicy + 1) as 0 | 1 | 2;
       }
       const r = quiet(s, () => expressOrder(s, sh.id));

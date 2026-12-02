@@ -6,7 +6,8 @@ import { getLine } from '../../game/data/lines';
 import { rollStartCash, openingCost, titleCase } from '../../game/engine/init';
 import { fmtTL, randInt } from '../../game/engine/util';
 import { Btn, Panel } from '../components';
-import { CityPicker, LinePicker, NbPicker, ShopSetup } from '../shared/Pickers';
+import { CITIES } from '../../game/data/cities';
+import { affordableNbs, CityPicker, LinePicker, NbPicker, ShopSetup } from '../shared/Pickers';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { Portrait } from '../pixel/Portrait';
 import { createPreviewGame } from '../preview';
@@ -67,12 +68,17 @@ export default function NewGame() {
   const surname = titleCase(owner).split(' ').slice(-1)[0] || 'Esnaf';
   const autoCompany = `${surname} ${COMPANY_WORD[lineId] ?? 'Ticaret'}`;
   const companyName = companyTouched ? company : autoCompany;
-  const can = [owner.trim(), !!lineId, !!cityId, !!nbId && cost && totalCash >= cost.total, name.trim() && companyName.trim() && cost && totalCash >= cost.total][step];
+  const can = [owner.trim(), !!lineId && affordableNbs(lineId, totalCash) > 0, !!cityId && affordableNbs(lineId, totalCash, cityId) > 0, !!nbId && cost && totalCash >= cost.total, name.trim() && companyName.trim() && cost && totalCash >= cost.total][step];
 
   const go = () => {
     if (step < 4) {
       if (step === 1 || step === 2) setNb('');
       if (step === 1) setName('');
+      // seçili şehirde bütçeye uyan semt yoksa uyan ilk şehri seç
+      if (step === 1 && affordableNbs(lineId, totalCash, cityId) === 0) {
+        const ok = CITIES.find((c) => affordableNbs(lineId, totalCash, c.id) > 0);
+        if (ok) setCity(ok.id);
+      }
       setStep(step + 1);
       return;
     }
@@ -158,8 +164,8 @@ export default function NewGame() {
         </div>
       )}
 
-      {step === 1 && <LinePicker value={lineId} onChange={setLine} />}
-      {step === 2 && <CityPicker value={cityId} onChange={setCity} lineId={lineId} />}
+      {step === 1 && <LinePicker value={lineId} onChange={setLine} cash={totalCash} />}
+      {step === 2 && <CityPicker value={cityId} onChange={setCity} lineId={lineId} cash={totalCash} />}
       {step === 3 && (
         <>
           <p className="help">
@@ -193,6 +199,11 @@ export default function NewGame() {
             </div>
           )}
           <div className="col ws-cost">
+            {cost && totalCash - cost.total < cost.rent * 3 && (
+              <div className="alert warn">
+                Açılıştan sonra elinde {fmtTL(totalCash - cost.total)} kalıyor. İlk ayların kirası, malı ve faturaları için bu az. Daha ucuz bir semt ya da sade bir dekor seçersen ilk aylar rahat geçer.
+              </div>
+            )}
             {cost && (
               <Panel title="Açılış maliyeti">
                 <div className="summary-line">

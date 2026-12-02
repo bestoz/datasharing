@@ -4,7 +4,7 @@ import { fmtDate } from '../../game/engine/util';
 import { Btn, Modal } from '../components';
 import { getLine } from '../../game/data/lines';
 import { LineIcon } from '../pixel/LineIcon';
-import { Icon, stripEmoji } from '../icons';
+import { cleanText, Icon, stripEmoji } from '../icons';
 import { playClick, playDing } from '../sound';
 
 export default function EventModal() {
@@ -36,7 +36,7 @@ export default function EventModal() {
             {left > 0 && ` · ${left} olay daha bekliyor`}
           </div>
           <div className="event-text" style={{ whiteSpace: 'pre-line' }}>
-            {ev.text}
+            {cleanText(ev.text)}
           </div>
         </div>
       </div>
@@ -51,7 +51,7 @@ export default function EventModal() {
         </div>
       ) : (
         <>
-          <div className={`result ${ev.resultTone ?? ''}`}>{ev.result}</div>
+          <div className={`result ${ev.resultTone ?? ''}`}>{cleanText(ev.result)}</div>
           <div className="read-bar">
             <div key={ev.uid} style={{ animationDuration: `${readMs}ms` }} />
           </div>

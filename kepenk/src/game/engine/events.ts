@@ -1,6 +1,6 @@
 import { getCity, getNb } from '../data/cities';
 import { ADDON_MAP } from '../data/decor';
-import { getLine } from '../data/lines';
+import { getLine, isServiceLine } from '../data/lines';
 import { SUPPLIER_MAP, suppliersFor } from '../data/suppliers';
 import type { EventChoiceView, EventInstance, GameState, Shop } from '../types';
 import { buyCompetitor, buyoutCompetitorCost, closeShop, relocateShop, setAllPrices, setSupplier, buyAddon, upgradeTier, sellValue } from './actions';
@@ -1095,7 +1095,7 @@ export const EVENTS: EventDef[] = [
       choices: [
         C(`📍 Aynı semtte yeni dükkan bul (${fmtTL(c.same)})`, 'Müşterini kısmen korursun.', 'neutral', s.cash < c.same),
         ...c.alts.map((a: any) => C(`🚚 ${ek(a.name, 'e')} taşın (${fmtTL(a.cost)})`, getNb(a.id).note, 'neutral', s.cash < a.cost)),
-        C(`🔒 Dükkanı kapat, tahliye bedelini al (${fmtTL(c.comp)})`, 'Bir dönem kapanır.', 'bad'),
+        C(`🔒 Dükkanı kapat, tahliye bedelini al (${fmtTL(c.comp)})`, s.shops.length === 1 ? 'Tek dükkanın bu: kapanırsa yeni bir yer açana kadar gelirin olmaz.' : 'Bir dönem kapanır.', 'bad'),
       ],
     }),
     resolve: (s, c, i, sh) => {
@@ -1790,7 +1790,7 @@ export const EVENTS: EventDef[] = [
       title: `${c.name} yaklaşıyor`,
       icon: '📆',
       text: `${c.name} birkaç gün sonra. ${c.ups.length ? `Talep artacak: ${c.ups.join(', ')}. ` : ''}${c.downs.length ? `Durgunlaşacak: ${c.downs.join(', ')}. ` : ''}Hazırlık yapacak mısın?`,
-      choices: [C('📦 Yoğun dükkanlara ekstra stok siparişi ver', 'Satılmazsa bozulabilir.', 'neutral'), C(`🎉 Tüm dükkanlarda özel gün kampanyası (${fmtTL(P(s, 4000) * s.shops.length)})`, '', 'good', s.cash < P(s, 4000) * s.shops.length), C('Normal devam')],
+      choices: [s.shops.every((sh) => isServiceLine(sh.lineId)) ? C('Ekstra malzeme al, randevuları sıkıştır', 'Yoğunluğa hazır olursun.', 'neutral') : C('📦 Yoğun dükkanlara ekstra stok siparişi ver', 'Satılmazsa bozulabilir.', 'neutral'), C(`🎉 Tüm dükkanlarda özel gün kampanyası (${fmtTL(P(s, 4000) * s.shops.length)})`, '', 'good', s.cash < P(s, 4000) * s.shops.length), C('Normal devam')],
     }),
     resolve: (s, c, i) => {
       if (i === 0) {
@@ -2348,7 +2348,7 @@ export const EVENTS: EventDef[] = [
       return {
         title: 'Mal gecikiyor',
         icon: '🚚',
-        text: `${sup?.name ?? 'Tedarikçi'} aradı: "Kamyon yolda kaldı, malın ${c.delay} gün gecikecek." Raflar boşalabilir.`,
+        text: `${sup?.name ?? 'Tedarikçi'} aradı: "Kamyon yolda kaldı, malın ${c.delay} gün gecikecek." ${isServiceLine(sh!.lineId) ? 'Malzemen azalabilir.' : 'Raflar boşalabilir.'}`,
         choices: [C('⏳ Bekle'), C(`📞 Alternatif toptancıdan acil al (+${fmtTL(c.value * 0.25)})`, 'Yarın sabah gelir.', 'neutral', s.cash < c.value * 0.25), C('😠 Telefonda ağzına geleni söyle', 'İlişki bozulur. Belki hızlanır.', 'risky')],
       };
     },
@@ -3095,7 +3095,9 @@ export function eventGap(s: GameState) {
 
 /** İlk ay yeni oyuncuyu felaketlerle karşılamayalım: bu olaylar 30. günden önce gelmez */
 const HARSH = new Set(['su_baskini', 'yangin', 'gece_hirsiz', 'camlar_kirildi', 'is_kazasi', 'zehirlenme', 'kentsel_donusum', 'ev_sahibi_tahliye', 'ev_sahibi_zam', 'belediye_yol', 'hijyen_denetim', 'skt_denetim', 'vergi_denetim', 'sgk_denetim', 'kacak_baskin', 'rakip_iftira', 'boru_patladi', 'bozuk_mal', 'tedarikci_zam', 'zincir_acildi', 'kasa_acigi', 'dolandirici_telefon', 'sahte_para', 'ariza', 'toptanci_iflas', 'toptanci_tuzak', 'komsu_kacti', 'tabela_firtina']);
-const inGrace = (s: GameState, id: string) => s.day < 30 && (HARSH.has(id) || id.startsWith('d_'));
+/** Dükkanı kapatabilecek büyük felaketler: ilk dört ay gelmez, yeni oyuncu işi öğrenirken yıkılmasın */
+const CATASTROPHE = new Set(['deprem', 'yangin', 'kentsel_donusum', 'ev_sahibi_tahliye', 'su_baskini', 'zehirlenme']);
+const inGrace = (s: GameState, id: string) => (s.day < 30 && (HARSH.has(id) || id.startsWith('d_'))) || (s.day < 120 && CATASTROPHE.has(id));
 
 /** Sonucu kart açmadan sadece haberlere düşen küçük olaylar */
 export function isMinorEvent(defId: string) {

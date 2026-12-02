@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon, stripEmoji, type IconName } from '../icons';
 import { markIntendedScroll, useGame } from '../../store';
 import type { GameState, Shop, StaffRole } from '../../game/types';
-import { getLine } from '../../game/data/lines';
+import { getLine, hasGoods, isServiceLine } from '../../game/data/lines';
 import { getCity, getNb } from '../../game/data/cities';
 import { ADDONS, ADDON_MAP, CAMPAIGNS, DECOR_MAP, DECOR_STYLES, SIGNS, SIGN_MAP } from '../../game/data/decor';
 import { suppliersFor, SUPPLIER_MAP } from '../../game/data/suppliers';
@@ -16,11 +16,11 @@ import { COMPLIANCE_MAP, complianceCost, complianceFor, isCompliant, renewCompli
 import { replyReview, reviewIncentive, buyFakeReviews } from '../../game/engine/reviews';
 import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engine/social';
 import { shopValue } from '../../game/engine/finance';
-import { ownerSpot, SPOT_TEXT } from '../../game/engine/ownerSpot';
+import { ownerSpot, spotText } from '../../game/engine/ownerSpot';
 import { traitsOf } from '../../game/engine/traits';
 import { PERSONA } from '../../game/engine/rivals';
 import { CAST_INFO, castOf, relWord } from '../../game/engine/cast';
-import { TAB_INTRO, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
+import { introFor, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
 import { NewsList } from '../shared/News';
 import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
 import { Bar, Btn, Dots, GLOSSARY, Help, Hint, LineChart, Modal, Money, Panel, Stars, Stat, Tag, useIsMobile } from '../components';
@@ -57,8 +57,8 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const tabs: { id: T; label: string; short: string; icon: IconName; badge?: string }[] = [
     { id: 'ozet', label: 'Özet', short: 'Özet', icon: 'dashboard' },
-    { id: 'urunler', label: 'Ürünler & Reyonlar', short: 'Ürünler', icon: 'basket' },
-    { id: 'tedarik', label: 'Tedarik', short: 'Tedarik', icon: 'truck' },
+    isServiceLine(shop.lineId) ? { id: 'urunler', label: 'Hizmetler & Fiyatlar', short: 'Hizmetler', icon: 'basket' } : { id: 'urunler', label: 'Ürünler & Reyonlar', short: 'Ürünler', icon: 'basket' },
+    ...(hasGoods(shop.lineId) ? [{ id: 'tedarik' as T, label: 'Tedarik', short: 'Tedarik', icon: 'truck' as IconName }] : []),
     { id: 'personel', label: 'Personel', short: 'Personel', icon: 'users', badge: shop.staff.length ? String(shop.staff.length) : undefined },
     { id: 'gorunum', label: 'Dükkan & Ekipman', short: 'Dükkan', icon: 'roller' },
     { id: 'mahalle', label: 'Mahalle & Rakipler', short: 'Mahalle', icon: 'street' },
@@ -68,6 +68,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
     { id: 'ayar', label: 'İşletme Ayarları', short: 'Ayarlar', icon: 'sliders' },
   ].filter((x) => tabOpen(g, x.id)) as { id: T; label: string; short: string; icon: IconName; badge?: string }[];
   const upcoming = nextTab(g, shop.lineId);
+  const intro = introFor(tab, shop.lineId);
   const cols = tabs.length <= 5 ? tabs.length : tabs.length === 6 ? 3 : tabs.length <= 8 ? 4 : 5;
   const idx = Math.max(0, tabs.findIndex((x) => x.id === tab));
   const prev = tabs[idx - 1];
@@ -116,8 +117,8 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
                 <LineIcon id={s.lineId} size={16} /> {s.name.slice(0, 14)}
               </button>
             ))}
-          <Btn kind={here ? 'good' : 'normal'} onClick={() => act((s) => A.setOwnerShop(s, here ? null : shop.id))} title={SPOT_TEXT[spot].hint}>
-            {here ? SPOT_TEXT[spot].here : SPOT_TEXT[spot].go}
+          <Btn kind={here ? 'good' : 'normal'} onClick={() => act((s) => A.setOwnerShop(s, here ? null : shop.id))} title={spotText(spot, shop.lineId).hint}>
+            {here ? spotText(spot, shop.lineId).here : spotText(spot, shop.lineId).go}
           </Btn>
         </div>
       </div>
@@ -157,12 +158,12 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
           )}
         </div>
       )}
-      {TAB_INTRO[tab] && !g.flags[`intro-${tab}`] && (
+      {intro && !g.flags[`intro-${tab}`] && (
         <div className="tab-intro">
           <Icon name="help" size={18} />
           <div>
-            <b>{TAB_INTRO[tab].title}</b>
-            <p>{TAB_INTRO[tab].text}</p>
+            <b>{intro.title}</b>
+            <p>{intro.text}</p>
           </div>
           <button className="btn small" onClick={() => act((s) => void (s.flags[`intro-${tab}`] = true), true)}>
             Anladım
@@ -291,7 +292,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
         <Panel title="Büyüme">
           {g.owner.shopId === shop.id && (
             <div className="spot-next" style={{ marginBottom: 10 }}>
-              <b>Patron olarak yerin: {SPOT_TEXT[ownerSpot(g, shop)].here}.</b> {SPOT_TEXT[ownerSpot(g, shop)].next ?? ''}
+              <b>Patron olarak yerin: {spotText(ownerSpot(g, shop), shop.lineId).here}.</b> {spotText(ownerSpot(g, shop), shop.lineId).next ?? ''}
             </div>
           )}
           {next ? (

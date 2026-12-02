@@ -47,6 +47,15 @@ export function Icon({ name, size = 18, className = '' }: { name: IconName; size
 }
 
 /** Metnin başındaki emojiyi at (butonlarda sade görünüm) */
+/** Metnin içindeki bütün emojileri sil (yıldızlar kalır) */
+export function cleanText(s: string) {
+  return s
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]+\s?/gu, (m) => (/[★☆]/.test(m) ? m : ''))
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/** Ekranda emoji görünmesin: baştaki ve içteki emojiler silinir */
 export function stripEmoji(s: string) {
-  return s.replace(/^[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}\s]+/u, '');
+  return cleanText(s.replace(/^[\u{1F1E6}-\u{1F1FF}\s]+/u, ''));
 }

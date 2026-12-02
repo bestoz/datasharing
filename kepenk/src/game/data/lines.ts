@@ -873,3 +873,10 @@ export const LINES: LineDef[] = [
 
 export const LINE_MAP: Record<string, LineDef> = Object.fromEntries(LINES.map((l) => [l.id, l]));
 export const getLine = (id: string): LineDef => LINE_MAP[id];
+/** İşin çoğu hizmet mi (berber, oto yıkama, emlak…)? Metinlerde raf/stok yerine hizmet dili kullanılır. */
+export const isServiceLine = (id: string) => {
+  const cats = LINE_MAP[id]?.categories ?? [];
+  return cats.filter((c) => c.service).length > cats.length / 2;
+};
+/** Hiç mal satmayan iş kolu (emlak): tedarik bölümü olmaz */
+export const hasGoods = (id: string) => (LINE_MAP[id]?.categories ?? []).some((c) => !c.service);

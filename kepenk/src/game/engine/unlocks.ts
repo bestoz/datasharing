@@ -2,6 +2,7 @@
 // Bir bölüm açılınca haberlere düşer, ilk girişte kısa bir tanıtım gösterilir.
 import type { GameState } from '../types';
 import { B2B } from './b2b';
+import { hasGoods, isServiceLine } from '../data/lines';
 import { HOURS_UNLOCK_DAY } from './hours';
 import { uid } from './util';
 
@@ -11,12 +12,13 @@ export interface TabUnlock {
   name: string;
   text: string;
   b2b?: boolean;
+  goods?: boolean; // sadece mal satan dükkanlarda
 }
 
 export const BASE_TABS = ['ozet', 'urunler', 'personel'];
 
 export const TAB_UNLOCKS: TabUnlock[] = [
-  { id: 'tedarik', day: 15, name: 'Tedarik', text: 'Malı aldığın toptancıyı burada görürsün. Pazarlık yapabilir, daha ucuz ya da daha kaliteli birine geçebilirsin.' },
+  { id: 'tedarik', day: 15, goods: true, name: 'Tedarik', text: 'Malı aldığın toptancıyı burada görürsün. Pazarlık yapabilir, daha ucuz ya da daha kaliteli birine geçebilirsin.' },
   { id: 'ayar', day: 35, name: 'İşletme Ayarları', text: 'Pazar günü açık mı kapalı mı, veresiye defteri ve stok düzeni gibi günlük kararlar burada.' },
   { id: 'mahalle', day: 55, name: 'Mahalle & Rakipler', text: 'Semtteki rakiplerini ve komşu esnafı tanı. Komşularla iyi geçinmek müşteri getirir.' },
   { id: 'gorunum', day: 80, name: 'Dükkan & Ekipman', text: 'Dekoru, tabelayı ve ekipmanı yenileyebilirsin. Bakımlı dükkan daha çok müşteri çeker.' },
@@ -37,6 +39,13 @@ export const TAB_INTRO: Record<string, { title: string; text: string }> = {
   evrak: { title: 'Evrak & denetim ne işe yarar?', text: 'Ruhsat, sigorta ve izinlerin burada. Süresi dolanları yenile, yoksa denetim gelince ceza yersin.' },
   toptan: { title: 'Toptan dağıtım ne işe yarar?', text: 'Başka dükkanlara düzenli mal satarak ek gelir kurarsın. Bunun için dağıtım aracı ve yeterli üretim gerekir.' },
 };
+
+/** Bölüm tanıtımı, iş koluna göre */
+export function introFor(tab: string, lineId: string) {
+  if (tab === 'urunler' && isServiceLine(lineId))
+    return { title: 'Hizmetler ne işe yarar?', text: 'Sunduğun hizmetleri ve fiyatlarını burada görürsün. Fiyatı artırırsan kârın artar ama müşteri azalabilir. Yeni bir hizmet eklemek yeni müşteri getirir.' };
+  return TAB_INTRO[tab];
+}
 
 /** Ana sayfalar da sırayla açılır: yeni başlayan biri ilk gün şirket kurmayı düşünmez */
 export const NAV_UNLOCKS: { id: string; day: number; name: string; text: string }[] = [
@@ -75,7 +84,7 @@ export function tabIsNew(g: GameState, id: string) {
 /** Sıradaki kapalı bölüm ve ne zaman açılacağı */
 export function nextTab(g: GameState, lineId: string): { u: TabUnlock; inDays: number; waitFor?: string } | null {
   if (g.shops.length > 1) return null;
-  const u = TAB_UNLOCKS.find((x) => !tabOpen(g, x.id) && (!x.b2b || B2B[lineId]));
+  const u = TAB_UNLOCKS.find((x) => !tabOpen(g, x.id) && (!x.b2b || B2B[lineId]) && (!x.goods || hasGoods(lineId)));
   if (!u) return null;
   const l = list(g) ?? [];
   const last = (g.flags.lastUnlockDay as number) ?? 0;

@@ -26,6 +26,7 @@ export function adviceFor(g: GameState): Tip[] {
   const last = g.monthly[g.monthly.length - 1];
   if (g.cash < 0) tips.push({ prio: 100, tone: 'bad', text: 'Kasan eksiye düştü. Harcamaları kıs ya da küçük bir kredi çek.', btn: 'Finansa git', tab: 'finans' });
   else if (last && last.profit < 0 && g.cash / -last.profit < 3) tips.push({ prio: 90, tone: 'bad', text: `Geçen ay zarar ettin. Bu gidişle kasan ~${Math.max(1, Math.floor(g.cash / -last.profit))} ay yeter.`, btn: 'Nereye gidiyor?', tab: 'finans' });
+  if (!g.shops.length) tips.push({ prio: 110, tone: 'warn', text: `Hiç dükkanın kalmadı. Kasandaki ${fmtTL(g.cash)} ile yeni bir dükkan açabilirsin.`, btn: 'Dükkan aç', tab: 'dukkanlar' });
   if (g.owner.stress > 75 && g.owner.awayUntil <= g.day) tips.push({ prio: 85, tone: 'bad', text: `Stresin çok yüksek (${Math.round(g.owner.stress)}), hastalanabilirsin.`, btn: 'Dinlen', tab: 'ayarlar', decision: 'dn_stres' });
   for (const sh of g.shops) {
     const st = sh.stats.slice(-7);

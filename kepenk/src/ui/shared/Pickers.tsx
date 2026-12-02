@@ -17,6 +17,11 @@ import { lineColor } from '../pixel/shopScene';
 import { SIGN_FONTS } from '../pixel/font';
 import { LineIcon } from '../pixel/LineIcon';
 
+/** Bu bütçeyle kaç semtte açılabilir? (şehir verilmezse bütün şehirler) */
+export function affordableNbs(lineId: string, cash: number, cityId?: string, decor = 'klasik') {
+  return (cityId ? [getCity(cityId)] : CITIES).reduce((a, c) => a + c.neighborhoods.filter((n) => openingCost(null, lineId, n.id, decor).total <= cash).length, 0);
+}
+
 const SEG_COLORS: Record<Segment, string> = { ogrenci: '#4c9be8', isci: '#b8863b', beyazyaka: '#8e7cc3', emekli: '#8d9aab', aile: '#3fb37f', turist: '#e07b9a' };
 
 export function SegmentBar({ nbId }: { nbId: string }) {
@@ -44,26 +49,30 @@ function getNbCity(nbId: string) {
   return CITIES.find((c) => c.neighborhoods.some((n) => n.id === nbId))!.id;
 }
 
-export function CityPicker({ value, onChange, g, lineId }: { value: string; onChange: (id: string) => void; g?: GameState | null; lineId?: string }) {
+export function CityPicker({ value, onChange, g, lineId, cash }: { value: string; onChange: (id: string) => void; g?: GameState | null; lineId?: string; cash?: number }) {
   const counts: Record<string, number> = {};
   if (g) for (const sh of g.shops) counts[sh.cityId] = (counts[sh.cityId] ?? 0) + 1;
   return (
     <div className="grid g2 split">
       <TurkeyMap selected={value} onSelect={onChange} counts={counts} />
       <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }}>
-        {CITIES.map((c) => (
-          <button key={c.id} className={`card ${value === c.id ? 'on' : ''}`} onClick={() => onChange(c.id)}>
+        {CITIES.map((c) => {
+          const none = cash !== undefined && lineId && affordableNbs(lineId, cash, c.id) === 0;
+          return (
+          <button key={c.id} className={`card ${value === c.id ? 'on' : ''} ${none ? 'off' : ''}`} onClick={() => !none && onChange(c.id)} aria-disabled={!!none}>
             <div className="card-h">
               <Tag>{c.plate}</Tag> {c.name}
             </div>
             <p>{c.desc}</p>
+            {none && <Tag tone="bad">Bütçene uygun semt yok</Tag>}
             {lineId && (c.lineAffinity[lineId] ?? 1) !== 1 && (
               <Tag tone={(c.lineAffinity[lineId] ?? 1) > 1 ? 'good' : 'bad'}>
                 {getLine(lineId).short}: {(c.lineAffinity[lineId] ?? 1) > 1 ? 'talep yüksek' : 'talep düşük'}
               </Tag>
             )}
           </button>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -134,12 +143,14 @@ function LineDetail({ lineId }: { lineId: string }) {
   );
 }
 
-export function LinePicker({ value, onChange, cityId }: { value: string; onChange: (id: string) => void; cityId?: string }) {
+export function LinePicker({ value, onChange, cityId, cash }: { value: string; onChange: (id: string) => void; cityId?: string; cash?: number }) {
   const [group, setGroup] = useState('hepsi');
   const mobile = useIsMobile();
   const [sheet, setSheet] = useState(false);
   const g = LINE_GROUPS.find((x) => x.id === group)!;
   const list = LINES.filter((l) => group === 'hepsi' || g.lines.includes(l.id));
+  // bütçenin hiçbir semtte yetmediği iş kolları baştan işaretlenir: oyuncu sonra takılıp kalmasın
+  const tooPricey = useMemo(() => (cash === undefined ? new Set<string>() : new Set(LINES.filter((l) => affordableNbs(l.id, cash) === 0).map((l) => l.id))), [cash]);
   return (
     <div className="lp">
       <div className="lp-filters">
@@ -154,7 +165,8 @@ export function LinePicker({ value, onChange, cityId }: { value: string; onChang
           {list.map((l) => {
             const aff = cityId ? getCity(cityId).lineAffinity[l.id] ?? 1 : 1;
             return (
-              <button key={l.id} className={`lp-tile ${value === l.id ? 'on' : ''}`} style={{ ['--lc' as string]: lineColor(l.id) }} onClick={() => {
+              <button key={l.id} className={`lp-tile ${value === l.id ? 'on' : ''} ${tooPricey.has(l.id) ? 'off' : ''}`} style={{ ['--lc' as string]: lineColor(l.id) }} onClick={() => {
+                  if (tooPricey.has(l.id)) return;
                   onChange(l.id);
                   if (mobile) setSheet(true);
                 }} aria-pressed={value === l.id}>
@@ -166,7 +178,7 @@ export function LinePicker({ value, onChange, cityId }: { value: string; onChang
                   <span>{kTL(l.tiers[0].cost)}</span>
                   <span className={`lvl l${l.difficulty}`}>{LEVEL[l.difficulty]}</span>
                 </div>
-                {aff !== 1 && <span className={`lp-aff ${aff > 1 ? 'up' : 'down'}`}>{aff > 1 ? 'Bu şehirde talep yüksek' : 'Bu şehirde talep düşük'}</span>}
+                {tooPricey.has(l.id) ? <span className="lp-aff down">Bütçen yetmiyor</span> : aff !== 1 && <span className={`lp-aff ${aff > 1 ? 'up' : 'down'}`}>{aff > 1 ? 'Bu şehirde talep yüksek' : 'Bu şehirde talep düşük'}</span>}
               </button>
             );
           })}
@@ -279,6 +291,7 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
                   <div className="nb-c-f">
                     Kira {fmtTL(r.cost.rent)}/ay · {r.comps + r.mine} rakip · Kira dengesi <Dots n={Math.max(1, Math.round((r.balance / maxBal) * 5))} tone="good" />
                   </div>
+                  {can && cash - r.cost.total < r.cost.rent * 3 && <div className="nb-tight">Açılıştan sonra elinde çok az para kalır</div>}
                 </button>
               </Fragment>
             );
