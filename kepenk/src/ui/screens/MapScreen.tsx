@@ -12,11 +12,11 @@ import { lineColor } from '../pixel/shopScene';
 import { LineIcon } from '../pixel/LineIcon';
 
 const MODES: { id: MapMode; label: string }[] = [
-  { id: 'pp', label: '💰 Alım gücü' },
-  { id: 'rent', label: '🏠 Kira' },
-  { id: 'traffic', label: '🚶 Yoğunluk' },
-  { id: 'crime', label: '🦹 Hırsızlık' },
-  { id: 'competition', label: '⚔️ Rekabet' },
+  { id: 'pp', label: 'Alım gücü' },
+  { id: 'rent', label: 'Kira' },
+  { id: 'traffic', label: 'Yoğunluk' },
+  { id: 'crime', label: 'Hırsızlık' },
+  { id: 'competition', label: 'Rekabet' },
 ];
 
 export default function MapScreen() {
@@ -102,8 +102,20 @@ export default function MapScreen() {
           ) : (
             <Panel title="Lejant">
               <div className="col small">
-                <span>🏠 Beyaz çerçeveli simge: senin dükkanın (renk iş kolunu gösterir)</span>
-                <span>▪ Gri nokta: rakip esnaf · kırmızı nokta: zincir şube</span>
+                <span className="lg-i">
+                  <i className="lg-sw mine" />
+                  <span>Beyaz çerçeveli simge: senin dükkanın (rengi iş kolunu gösterir)</span>
+                </span>
+                <span className="lg-row">
+                  <span className="lg-i">
+                    <i className="lg-sw rival" />
+                    <span>Gri nokta: rakip esnaf</span>
+                  </span>
+                  <span className="lg-i">
+                    <i className="lg-sw chain" />
+                    <span>Kırmızı nokta: zincir şube</span>
+                  </span>
+                </span>
                 <span>Semt renkleri seçili ölçüte göre koyulaşır.</span>
               </div>
             </Panel>

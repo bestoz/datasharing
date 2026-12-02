@@ -73,14 +73,22 @@ export function nextTab(g: GameState, lineId: string): { u: TabUnlock; inDays: n
   return { u, inDays, waitFor: prevSeen ? undefined : UNLOCK_MAP[prev]?.name };
 }
 
-function announce(s: GameState, title: string, text: string, tab: string) {
+export interface Notice {
+  title: string;
+  text: string;
+  tab?: string;
+  shopId?: string;
+}
+
+function announce(s: GameState, title: string, text: string, tab: string): Notice {
   s.log.unshift({ id: uid(s, 'n'), day: s.day, title, text, type: 'good', shopId: s.shops[0]?.id, tab });
   if (s.log.length > 250) s.log.length = 250;
+  return { title, text, tab, shopId: s.shops[0]?.id };
 }
 
 /** Her gün: sıradaki bölümün açılma zamanı geldiyse aç ve haber ver */
-export function checkUnlocks(s: GameState) {
-  if (s.shops.length !== 1) return;
+export function checkUnlocks(s: GameState): Notice | null {
+  if (s.shops.length !== 1) return null;
   if (!list(s)) {
     s.flags.unlockedTabs = s.day <= 1 ? [] : TAB_UNLOCKS.filter((u) => s.day >= u.day).map((u) => u.id);
     s.flags.lastUnlockDay = s.day;
@@ -89,17 +97,16 @@ export function checkUnlocks(s: GameState) {
   // çalışma saatleri
   if (!s.flags.hoursAnnounced && s.day >= HOURS_UNLOCK_DAY && tabOpen(s, 'ayar')) {
     s.flags.hoursAnnounced = true;
-    announce(s, 'Yeni: Çalışma saatleri', 'Artık dükkanın açılış ve kapanış saatini sen belirleyebilirsin. Uzun saat daha çok müşteri getirir ama yeterli çalışan ister.', 'ayar');
-    return;
+    return announce(s, 'Yeni: Çalışma saatleri', 'Artık dükkanın açılış ve kapanış saatini sen belirleyebilirsin. Uzun saat daha çok müşteri getirir ama yeterli çalışan ister.', 'ayar');
   }
   const nx = nextTab(s, s.shops[0].lineId);
-  if (!nx || nx.inDays > 1 || s.day < nx.u.day) return;
+  if (!nx || nx.inDays > 1 || s.day < nx.u.day) return null;
   const last = (s.flags.lastUnlockDay as number) ?? 0;
   const prev = l[l.length - 1];
   const prevSeen = !prev || !!s.flags[`seenTab-${prev}`];
-  if (s.day - last < (prevSeen ? MIN_GAP : FORCE_GAP)) return;
+  if (s.day - last < (prevSeen ? MIN_GAP : FORCE_GAP)) return null;
   l.push(nx.u.id);
   s.flags.lastUnlockDay = s.day;
   s.flags[`unlockDay-${nx.u.id}`] = s.day;
-  announce(s, `Yeni bölüm açıldı: ${nx.u.name}`, nx.u.text, nx.u.id);
+  return announce(s, `Yeni bölüm açıldı: ${nx.u.name}`, nx.u.text, nx.u.id);
 }

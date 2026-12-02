@@ -4,6 +4,7 @@ import { dateOf } from '../game/engine/util';
 import { TAB_UNLOCKS, tabIsNew } from '../game/engine/unlocks';
 import TopBar from './TopBar';
 import { Icon, type IconName } from './icons';
+import { Modal } from './components';
 import MainMenu from './screens/MainMenu';
 import NewGame from './screens/NewGame';
 import Dashboard from './screens/Dashboard';
@@ -79,6 +80,39 @@ function MobileSpeed() {
   );
 }
 
+function NoticeModal() {
+  const n = useGame((s) => s.notice);
+  const close = useGame((s) => s.closeNotice);
+  const openShop = useGame((s) => s.openShop);
+  if (!n) return null;
+  return (
+    <Modal title={n.title}>
+      <div className="notice-b">
+        <span className="notice-i">
+          <Icon name="star" size={22} />
+        </span>
+        <p>{n.text}</p>
+      </div>
+      <div className="sheet-actions">
+        <button className="btn" onClick={close}>
+          Sonra
+        </button>
+        {n.tab && n.shopId && (
+          <button
+            className="btn primary"
+            onClick={() => {
+              close();
+              openShop(n.shopId!, n.tab);
+            }}
+          >
+            Göster →
+          </button>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
 function AskModal() {
   const ask = useGame((s) => s.ask);
   const close = useGame((s) => s.closeAsk);
@@ -129,6 +163,14 @@ function GameView() {
   const pending = useGame((s) => s.game?.pendingEvents.length ?? 0);
   const ending = useGame((s) => s.game?.ending);
   const shops = useGame((s) => s.game?.shops.length ?? 0);
+  const shopIdNow = useGame((st) => st.shopId);
+  const pageKey = `${tab}-${shopIdNow ?? ''}`;
+  const mainRef = useRef<HTMLElement>(null);
+  // sekme değişince sayfa en üstten açılsın
+  useEffect(() => {
+    mainRef.current?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }, [pageKey]);
   const hasNew = useGame((st) => !!st.game && TAB_UNLOCKS.some((u) => tabIsNew(st.game!, u.id)));
   return (
     <div className="game">
@@ -157,18 +199,21 @@ function GameView() {
             </div>
           </div>
         </nav>
-        <main className="content">
-          {tab === 'genel' && <Dashboard />}
-          {tab === 'dukkanlar' && <Shops />}
-          {tab === 'harita' && <MapScreen />}
-          {tab === 'finans' && <Finance />}
-          {tab === 'sirket' && <Company />}
-          {tab === 'piyasa' && <Market />}
-          {tab === 'ayarlar' && <Settings />}
+        <main className="content" ref={mainRef}>
+          <div className="page" key={pageKey}>
+            {tab === 'genel' && <Dashboard />}
+            {tab === 'dukkanlar' && <Shops />}
+            {tab === 'harita' && <MapScreen />}
+            {tab === 'finans' && <Finance />}
+            {tab === 'sirket' && <Company />}
+            {tab === 'piyasa' && <Market />}
+            {tab === 'ayarlar' && <Settings />}
+          </div>
         </main>
       </div>
       <MobileSpeed />
       {pending > 0 && !ending && <EventModal />}
+      {pending === 0 && !ending && <NoticeModal />}
       {ending && <EndingScreen />}
     </div>
   );

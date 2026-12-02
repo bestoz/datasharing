@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { stripEmoji } from '../icons';
 import { NewsList } from '../shared/News';
-import { tabOpen } from '../../game/engine/unlocks';
 import { useGame } from '../../store';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { getLine } from '../../game/data/lines';
@@ -79,30 +78,6 @@ export function Feed({ g, shopId, limit = 80 }: { g: GameState; shopId?: string;
   );
 }
 
-function FirstSteps({ g }: { g: GameState }) {
-  const steps = [
-    { t: 'Zamanı başlat (oynat düğmesine bas)', done: g.day > 2 },
-    { t: 'Dükkanına gir, ürün fiyatlarına bak', done: !!g.flags.seenProducts },
-    { t: 'Personel sekmesinde adaylara göz at', done: !!g.flags.seenStaff || g.shops.some((s) => s.staff.length >= 2) },
-    { t: 'İlk ayın kapanışını gör', done: g.monthly.length >= 1 },
-    ...(tabOpen(g, 'tedarik') ? [{ t: 'Yeni açılan Tedarik bölümünde toptancına bak', done: !!g.flags['seenTab-tedarik'] }] : []),
-    ...(tabOpen(g, 'mahalle') ? [{ t: 'Komşu esnafa bir çay ısmarla', done: g.shops.some((s) => s.neighbors.some((n) => n.lastAction >= 0)) }] : []),
-    ...(tabOpen(g, 'pazarlama') ? [{ t: 'Bir kampanya başlat (el ilanı ucuzdur)', done: g.month.marketing > 0 || g.monthly.some((m) => m.marketing > 0) }] : []),
-  ];
-  if (steps.every((x) => x.done) || g.day > 150) return null;
-  return (
-    <Panel title="İlk adımlar">
-      <div className="steps-list">
-        {steps.map((x) => (
-          <div key={x.t} className={`step-i ${x.done ? 'done' : ''}`}>
-            <span className="chk">{x.done ? '✓' : ''}</span>
-            {x.t}
-          </div>
-        ))}
-      </div>
-    </Panel>
-  );
-}
 
 export default function Dashboard() {
   const g = useGame((s) => s.game)!;
@@ -193,7 +168,6 @@ export default function Dashboard() {
           </div>
         </Panel>
         <div className="col" style={{ gap: 14 }}>
-          <FirstSteps g={g} />
           <div className="grid g2">
             <Stat label="Net servet" value={fmtTL(nw)} sub={<>Borç {fmtTL(totalDebt(g))} <Hint text={GLOSSARY.netdeger} /></>} />
             <Stat label="Kredi notu" value={`${Math.round(g.company.creditScore)}/100`} sub={<>Bankanın sana güveni <Hint text={GLOSSARY.kredinotu} /></>} />

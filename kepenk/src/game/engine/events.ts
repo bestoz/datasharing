@@ -3086,7 +3086,7 @@ const MAX_DAILY = 0.24;
 
 /** İki karar penceresi arasında en az kaç gün olsun */
 export function eventGap(s: GameState) {
-  return s.day < 90 ? 12 : s.day < 365 ? 9 : 7;
+  return s.day < 60 ? 4 : 3;
 }
 
 /** Sonucu kart açmadan sadece haberlere düşen küçük olaylar */
@@ -3160,8 +3160,10 @@ export function processScheduled(s: GameState) {
 
 export function rollEvents(s: GameState, d: DayCtx) {
   if (s.ending) return;
-  if (s.day < 10) return;
-  if (s.day - ((s.flags.lastEventDay as number) ?? -99) < eventGap(s)) return;
+  if (s.day < 7) return; // ilk hafta dükkanı tanı
+  const since = s.day - ((s.flags.lastEventDay as number) ?? 3);
+  const gap = eventGap(s);
+  if (since < gap) return;
   const cands: { def: EventDef; sh?: Shop; p: number }[] = [];
   for (const def of EVENTS) {
     if (!def.chance) continue;
@@ -3180,8 +3182,11 @@ export function rollEvents(s: GameState, d: DayCtx) {
   }
   const total = cands.reduce((a, c) => a + c.p, 0);
   if (total <= 0) return;
-  // haftanın ilk günlerinde yoğunluk; tavan
-  if (rand() >= Math.min(total * diff(s).events, MAX_DAILY)) return;
+  // olaysız geçen her gün bir sonraki olayın ihtimalini artırır: ne boğar ne sıkar
+  const over = since - gap;
+  let p = Math.min(total * diff(s).events, MAX_DAILY) * (1 + 0.35 * over);
+  p = Math.max(p, Math.min(0.5, (0.1 + 0.06 * over) * diff(s).events));
+  if (rand() >= Math.min(p, 0.55)) return;
   let r = rand() * total;
   for (const c of cands) {
     r -= c.p;

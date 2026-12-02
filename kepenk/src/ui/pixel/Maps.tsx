@@ -188,7 +188,7 @@ export function CityMap({ cityId, g, selected, onSelect, mode = 'pp', lineId }: 
         }}
       />
       {city.neighborhoods.map((n) => (
-        <div key={n.id} className={`map-label ${selected === n.id ? 'on' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}>
+        <div key={n.id} className={`map-label ${selected === n.id ? 'on' : ''} ${n.x < 12 ? 'al' : n.x > 88 ? 'ar' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}>
           {n.name}
         </div>
       ))}

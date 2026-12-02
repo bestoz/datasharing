@@ -5,7 +5,7 @@ import { newGame as createGame, SAVE_VERSION } from './game/engine/init';
 import { advanceDay } from './game/engine/tick';
 import { resolveEvent, dismissEvent } from './game/engine/events';
 import { fmtDate, fmtTL } from './game/engine/util';
-import { checkUnlocks } from './game/engine/unlocks';
+import { checkUnlocks, type Notice } from './game/engine/unlocks';
 
 export type Screen = 'menu' | 'new' | 'game';
 export type Tab = 'genel' | 'dukkanlar' | 'harita' | 'finans' | 'sirket' | 'piyasa' | 'ayarlar';
@@ -74,6 +74,9 @@ interface Store {
   toasts: Toast[];
   results: ResultCard[];
   freshNews: string | null;
+  notice: Notice | null;
+  noticeSpeed: 0 | 1 | 2 | 3;
+  closeNotice: () => void;
   dropResult: (id: number) => void;
   ask: { msg: string; onYes: () => void } | null;
   confirm: (msg: string, onYes: () => void) => void;
@@ -153,6 +156,13 @@ export const useGame = create<Store>()(
     toasts: [],
     results: [],
     freshNews: null,
+    notice: null,
+    noticeSpeed: 1,
+    closeNotice: () =>
+      set((st) => {
+        st.notice = null;
+        st.speed = st.noticeSpeed || 1;
+      }),
     dropResult: (id) => set((st) => void (st.results = st.results.filter((r) => r.id !== id))),
     ask: null,
     confirm: (msg, onYes) => set((st) => void (st.ask = { msg, onYes })),
@@ -174,7 +184,15 @@ export const useGame = create<Store>()(
         if (!st.game || st.game.ending) return;
         const dayBefore = st.game.day;
         advanceDay(st.game);
-        if (st.game.day !== dayBefore) checkUnlocks(st.game);
+        if (st.game.day !== dayBefore) {
+          const n = checkUnlocks(st.game);
+          if (n && !st.game.ending) {
+            // yeni bölüm: kısa bir bilgi penceresi, okurken oyun durur
+            st.notice = n;
+            st.noticeSpeed = st.speed || 1;
+            st.speed = 0;
+          }
+        }
         if (st.game.flags.autosave) {
           st.game.flags.autosave = false;
           autosave = true;
