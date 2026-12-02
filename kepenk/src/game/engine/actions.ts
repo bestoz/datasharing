@@ -34,6 +34,7 @@ export function takeVacation(s: GameState, days: number): Result {
   spend(s, cost, 'other');
   s.owner.awayUntil = s.day + days;
   s.owner.awayReason = 'tatil';
+  s.flags.vacations = ((s.flags.vacations as number) ?? 0) + 1;
   addLog(s, `🏖️ ${days} günlük tatile çıktın. Dükkanlar sana emanet değil artık…`, 'info');
   return ok('İyi tatiller! Stresin düşecek.');
 }
@@ -271,6 +272,8 @@ export function hire(s: GameState, shopId: string, candId: string, wage: number,
   const st = { ...c, wage: Math.round(wage), insured, hiredDay: s.day, morale: clamp(60 + (ratio - 1) * 80, 30, 95) };
   sh.staff.push(st);
   if (!s.flags.story1) s.flags.story1 = { id: st.id, shopId: sh.id, day: s.day, stage: 0 };
+  if (!s.flags.firstHireName) s.flags.firstHireName = st.name;
+  s.flags.hires = ((s.flags.hires as number) ?? 0) + 1;
   sh.candidates = sh.candidates.filter((x) => x.id !== candId);
   addLog(s, `🤝 ${sh.name}: ${st.name} işe başladı (${ROLE_INFO[st.role].name}${insured ? '' : ', sigortasız'}).`, 'info', sh.id);
   return ok(`${st.name} ekibe katıldı.`);
@@ -727,6 +730,7 @@ export function buyCompetitor(s: GameState, compId: string, keepAsShop: boolean)
   if (!need(s, cost)) return fail(`${fmtTL(cost)} gerekli.`);
   spend(s, cost, 'investment');
   s.competitors = s.competitors.filter((x) => x.id !== compId);
+  s.flags.rivalsBought = ((s.flags.rivalsBought as number) ?? 0) + 1;
   if (keepAsShop) {
     const nb = getNb(c.nbId);
     const sh = createShop(s, { lineId: c.lineId, nbId: c.nbId, name: c.name, decorStyle: 'klasik', awareness: 55, reputation: c.reputation });

@@ -69,6 +69,10 @@ export function advanceDay(s: GameState) {
   s.peakNetWorth = Math.max(s.peakNetWorth, nw / s.econ.priceIndex);
   const todayRev = s.shops.reduce((a, sh) => a + (sh.stats[sh.stats.length - 1]?.day === s.day ? sh.stats[sh.stats.length - 1].revenue : 0), 0);
   s.history.push({ day: s.day, cash: Math.round(s.cash), netWorth: Math.round(nw), revenue: Math.round(todayRev) });
+  // en zor an: kasanın (bugünün parasıyla) en dibe vurduğu gün
+  const realCash = s.cash / s.econ.priceIndex;
+  const mc = s.flags.minCash as { v: number; day: number } | undefined;
+  if (s.day > 3 && (!mc || realCash < mc.v)) s.flags.minCash = { v: Math.round(realCash), day: s.day };
   if (s.history.length > 730) s.history.shift();
   checkEndings(s);
 }
@@ -650,6 +654,7 @@ function monthlyCompetitors(s: GameState) {
     if (c.health < 60 && chance(0.006)) c.health = 0;
     if (c.health <= 0) {
       s.competitors = s.competitors.filter((x) => x.id !== c.id);
+      s.flags.rivalsClosed = ((s.flags.rivalsClosed as number) ?? 0) + 1;
       addLog(s, `🔒 Rakip ${c.name} kepenk indirdi! Müşterileri ortada kaldı.`, 'good', myShop.id);
       myShop.awareness = Math.min(100, myShop.awareness + 5);
     }

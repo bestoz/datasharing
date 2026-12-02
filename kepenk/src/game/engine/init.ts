@@ -319,7 +319,7 @@ export function newGame(setup: NewGameSetup): GameState {
   s.flags.deposits = cost.deposit;
   const shop = createShop(s, { keyMoney: cost.keyMoney, lineId: setup.lineId, nbId: setup.nbId, name: setup.shopName, decorStyle: setup.decorStyle, sign: setup.sign, signFont: setup.signFont, signFg: setup.signFg, signBg: setup.signBg });
   s.owner.shopId = shop.id;
-  s.flags.first = { name: shop.name, nb: getNb(setup.nbId).name, city: getCity(setup.cityId).name, line: setup.lineId };
+  s.flags.first = { name: shop.name, nb: getNb(setup.nbId).name, city: getCity(setup.cityId).name, line: setup.lineId, nbId: setup.nbId };
   addLog(s, `🎉 ${shop.name} kepenklerini açtı! ${getNb(setup.nbId).name}, ${getCity(setup.cityId).name}.`, 'good', shop.id);
   addLog(s, `Hikâyen: ${back.text}`, 'info');
   return s;

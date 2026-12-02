@@ -4,6 +4,8 @@ import { Btn, Modal } from '../components';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { createPreviewGame } from '../preview';
 import type { GameState } from '../../game/types';
+import { loadHistory, records } from '../../game/engine/wrapped';
+import { fmtTL } from '../../game/engine/util';
 
 export function HowTo() {
   return (
@@ -46,6 +48,8 @@ export default function MainMenu() {
   const toast = useGame((s) => s.toast);
   const [how, setHow] = useState(false);
   const [showLoad, setShowLoad] = useState(false);
+  const [past, setPast] = useState(false);
+  const history = useMemo(() => loadHistory(), []);
   const saves = listSaves();
   const auto = saves.find((s) => s.slot === 'auto');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -73,6 +77,7 @@ export default function MainMenu() {
               Kayıt yükle
             </Btn>
             <Btn onClick={() => fileRef.current?.click()}>Dosyadan yükle</Btn>
+            {history.length > 0 && <Btn onClick={() => setPast(true)}>Geçmiş oyunlar ({history.length})</Btn>}
             <Btn onClick={() => setHow(true)}>Nasıl oynanır?</Btn>
           </div>
           <input
@@ -97,6 +102,11 @@ export default function MainMenu() {
           <ShopCanvas g={preview.g} shop={preview.shop} />
         </div>
       </div>
+      {past && (
+        <Modal title="Geçmiş oyunlar" onClose={() => setPast(false)}>
+          <PastGames />
+        </Modal>
+      )}
       {how && (
         <Modal title="Nasıl oynanır?" onClose={() => setHow(false)}>
           <HowTo />
@@ -118,6 +128,59 @@ export default function MainMenu() {
           </div>
         </Modal>
       )}
+    </div>
+  );
+}
+
+function PastGames() {
+  const list = loadHistory();
+  const r = records(list);
+  const years = (d: number) => (d >= 365 ? `${Math.floor(d / 365)} yıl ${Math.floor((d % 365) / 30)} ay` : `${Math.floor(d / 30)} ay`);
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <div className="past-recs">
+        {r.bestScore && (
+          <div className="past-rec">
+            <small>En yüksek skor</small>
+            <b>{r.bestScore.score.toLocaleString('tr-TR')}</b>
+            <span>{r.bestScore.company}</span>
+          </div>
+        )}
+        {r.longest && (
+          <div className="past-rec">
+            <small>En uzun esnaflık</small>
+            <b>{years(r.longest.days)}</b>
+            <span>{r.longest.company}</span>
+          </div>
+        )}
+        {r.richest && (
+          <div className="past-rec">
+            <small>En büyük servet</small>
+            <b>{r.richest.realNetWorth > 0 ? fmtTL(r.richest.realNetWorth) : '—'}</b>
+            <span>{r.richest.company}</span>
+          </div>
+        )}
+      </div>
+      <div className="past-list">
+        {list.map((g) => (
+          <div key={g.id} className="past-i">
+            <div className="l">
+              <b>{g.company}</b>
+              <small>
+                {g.line} · {g.place} · {years(g.days)}
+              </small>
+              <small className={g.good ? 'good' : 'bad'}>
+                {g.ending} · {g.persona}
+                {g.scenario ? ` · ${g.scenario}` : ''}
+              </small>
+            </div>
+            <div className="r">
+              <b>{g.score.toLocaleString('tr-TR')}</b>
+              <div className="small muted">{new Date(g.date).toLocaleDateString('tr-TR')}</div>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
