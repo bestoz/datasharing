@@ -73,6 +73,7 @@ interface Store {
   speed: 0 | 1 | 2 | 3;
   toasts: Toast[];
   results: ResultCard[];
+  freshNews: string | null;
   dropResult: (id: number) => void;
   ask: { msg: string; onYes: () => void } | null;
   confirm: (msg: string, onYes: () => void) => void;
@@ -151,6 +152,7 @@ export const useGame = create<Store>()(
     speed: 0,
     toasts: [],
     results: [],
+    freshNews: null,
     dropResult: (id) => set((st) => void (st.results = st.results.filter((r) => r.id !== id))),
     ask: null,
     confirm: (msg, onYes) => set((st) => void (st.ask = { msg, onYes })),
@@ -172,11 +174,7 @@ export const useGame = create<Store>()(
         if (!st.game || st.game.ending) return;
         const dayBefore = st.game.day;
         advanceDay(st.game);
-        const opened = st.game.day !== dayBefore ? checkUnlocks(st.game) : null;
-        if (opened && !st.game.ending) {
-          st.results.push({ id: toastId++, icon: '', title: `${opened.feature ? 'Yeni' : 'Yeni bölüm'}: ${opened.name}`, text: opened.feature ? `${opened.text} İşletme Ayarları bölümünde.` : `${opened.text} Dükkan sayfasında seni bekliyor.`, tone: 'good', deltas: [] });
-          if (st.results.length > 3) st.results.shift();
-        }
+        if (st.game.day !== dayBefore) checkUnlocks(st.game);
         if (st.game.flags.autosave) {
           st.game.flags.autosave = false;
           autosave = true;
@@ -221,8 +219,15 @@ export const useGame = create<Store>()(
         const after = snapshot(st.game, ev.shopId);
         const done = st.game.pendingEvents.find((e) => e.uid === uid);
         if (done?.result && !st.game.ending) {
-          st.results.push({ id: toastId++, icon: done.icon, title: done.title, text: done.result, tone: done.resultTone ?? 'neutral', deltas: diffSnap(before, after) });
-          if (st.results.length > 3) st.results.shift();
+          // sonuç açılır kart yerine "Son olaylar" listesinin en üstüne düşer
+          const id = `r${toastId++}`;
+          const entry = { id, day: st.game.day, title: done.title, text: done.result, type: (done.resultTone === 'bad' ? 'bad' : done.resultTone === 'good' ? 'good' : 'info') as 'bad' | 'good' | 'info', shopId: done.shopId, deltas: diffSnap(before, after) };
+          // motorun yazdığı satırı zenginleştir, aynı haberi iki kez yazma
+          const ix = st.game.log.slice(0, 6).findIndex((l) => l.day === st.game!.day && l.text.endsWith(done.result!));
+          if (ix >= 0) st.game.log[ix] = entry;
+          else st.game.log.unshift(entry);
+          if (st.game.log.length > 250) st.game.log.length = 250;
+          st.freshNews = id;
           dismissEvent(st.game, uid);
         }
       }),

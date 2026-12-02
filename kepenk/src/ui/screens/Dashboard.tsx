@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { stripEmoji } from '../icons';
+import { NewsList } from '../shared/News';
+import { tabOpen } from '../../game/engine/unlocks';
 import { useGame } from '../../store';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { getLine } from '../../game/data/lines';
@@ -82,9 +84,10 @@ function FirstSteps({ g }: { g: GameState }) {
     { t: 'Zamanı başlat (oynat düğmesine bas)', done: g.day > 2 },
     { t: 'Dükkanına gir, ürün fiyatlarına bak', done: !!g.flags.seenProducts },
     { t: 'Personel sekmesinde adaylara göz at', done: !!g.flags.seenStaff || g.shops.some((s) => s.staff.length >= 2) },
-    { t: 'Komşu esnafa bir çay ısmarla', done: g.shops.some((s) => s.neighbors.some((n) => n.lastAction >= 0)) },
-    { t: 'Bir kampanya başlat (el ilanı ucuzdur)', done: g.month.marketing > 0 || g.monthly.some((m) => m.marketing > 0) },
     { t: 'İlk ayın kapanışını gör', done: g.monthly.length >= 1 },
+    ...(tabOpen(g, 'tedarik') ? [{ t: 'Yeni açılan Tedarik bölümünde toptancına bak', done: !!g.flags['seenTab-tedarik'] }] : []),
+    ...(tabOpen(g, 'mahalle') ? [{ t: 'Komşu esnafa bir çay ısmarla', done: g.shops.some((s) => s.neighbors.some((n) => n.lastAction >= 0)) }] : []),
+    ...(tabOpen(g, 'pazarlama') ? [{ t: 'Bir kampanya başlat (el ilanı ucuzdur)', done: g.month.marketing > 0 || g.monthly.some((m) => m.marketing > 0) }] : []),
   ];
   if (steps.every((x) => x.done) || g.day > 150) return null;
   return (
@@ -133,12 +136,15 @@ export default function Dashboard() {
       </div>
       {live && (
         <div className="grid split" style={{ gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr)' }}>
-          <div className="scene-wrap" onClick={() => openShop(live.id, 'ozet')} style={{ cursor: 'pointer' }}>
-            <ShopCanvas g={g} shop={live} />
-            <div className="scene-badge">
-              <Tag tone="info">Canlı · {live.name}</Tag>
-              {live.stats.length > 0 && <Tag>{live.stats[live.stats.length - 1].customers} müşteri dün</Tag>}
+          <div className="col" style={{ gap: 12 }}>
+            <div className="scene-wrap" onClick={() => openShop(live.id, 'ozet')} style={{ cursor: 'pointer' }}>
+              <ShopCanvas g={g} shop={live} />
+              <div className="scene-badge">
+                <Tag tone="info">Canlı · {live.name}</Tag>
+                {live.stats.length > 0 && <Tag>{live.stats[live.stats.length - 1].customers} müşteri dün</Tag>}
+              </div>
             </div>
+            <NewsList g={g} limit={4} />
           </div>
           <div className="col" style={{ gap: 10 }}>
             {g.shops.length > 1 && (
@@ -241,11 +247,6 @@ export default function Dashboard() {
       </Panel>
       <Panel title="Kariyer yolu">
         <CareerLadder g={g} />
-      </Panel>
-      <Panel title="Son olaylar" className="flush">
-        <div style={{ padding: '0 12px' }}>
-          <Feed g={g} limit={40} />
-        </div>
       </Panel>
     </div>
   );

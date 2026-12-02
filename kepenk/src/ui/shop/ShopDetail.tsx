@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon, stripEmoji, type IconName } from '../icons';
 import { useGame } from '../../store';
 import type { GameState, Shop, StaffRole } from '../../game/types';
@@ -16,7 +16,8 @@ import { COMPLIANCE_MAP, complianceCost, complianceFor, isCompliant, renewCompli
 import { replyReview, reviewIncentive, buyFakeReviews } from '../../game/engine/reviews';
 import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engine/social';
 import { shopValue } from '../../game/engine/finance';
-import { nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
+import { TAB_INTRO, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
+import { NewsList } from '../shared/News';
 import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
 import { Bar, Btn, Dots, GLOSSARY, Help, Hint, LineChart, Modal, Money, Panel, Stars, Stat, Tag } from '../components';
 import { ShopCanvas } from '../pixel/ShopCanvas';
@@ -37,9 +38,13 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
   const g = useGame((s) => s.game)!;
   const rawTab = useGame((s) => s.shopTab) as T;
   const tab: T = tabOpen(g, rawTab) ? rawTab : 'ozet';
+  const seenNow = !!g.flags[`seenTab-${tab}`];
   const setTab = useGame((s) => s.setShopTab);
   const openShop = useGame((s) => s.openShop);
   const act = useAct();
+  useEffect(() => {
+    if (!seenNow) act((st) => void (st.flags[`seenTab-${tab}`] = true), true);
+  }, [tab, seenNow, act]);
   const line = getLine(shop.lineId);
   const nb = getNb(shop.nbId);
   const here = g.owner.shopId === shop.id;
@@ -66,7 +71,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
     setTab(t);
     if (t === 'urunler' && !g.flags.seenProducts) act((s) => void (s.flags.seenProducts = true), true);
     if (t === 'personel' && !g.flags.seenStaff) act((s) => void (s.flags.seenStaff = true), true);
-    if (tabIsNew(g, t)) act((s) => void (s.flags[`seenTab-${t}`] = true), true);
+    if (!g.flags[`seenTab-${t}`]) act((s) => void (s.flags[`seenTab-${t}`] = true), true);
     if (scroll) requestAnimationFrame(() => navRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   return (
@@ -117,7 +122,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
             {shop.flooded > 0 && <Tag tone="bad">Su hasarı</Tag>}
           </div>
         </div>
-        <ShopNews g={g} shopId={shop.id} />
+        <NewsList g={g} shopId={shop.id} />
       </div>
       <div className="shop-nav" ref={navRef} style={{ ['--n' as string]: cols }}>
         {tabs.map((x) => (
@@ -132,7 +137,28 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
       </div>
       {upcoming && (
         <div className="sn-next">
-          <Icon name="calendar" size={14} /> Yeni bölümler zamanla açılır. Sıradaki: <b>{upcoming.name}</b>, {Math.max(1, upcoming.day - g.day)} gün sonra.
+          <Icon name="calendar" size={14} />
+          {upcoming.waitFor ? (
+            <span>
+              Önce yeni açılan <b>{upcoming.waitFor}</b> bölümüne bir göz at, sonra sıradaki bölüm açılır.
+            </span>
+          ) : (
+            <span>
+              Yeni bölümler oyun ilerledikçe açılır. Sıradaki: <b>{upcoming.u.name}</b>, yaklaşık {upcoming.inDays} gün sonra.
+            </span>
+          )}
+        </div>
+      )}
+      {TAB_INTRO[tab] && !g.flags[`intro-${tab}`] && (
+        <div className="tab-intro">
+          <Icon name="help" size={18} />
+          <div>
+            <b>{TAB_INTRO[tab].title}</b>
+            <p>{TAB_INTRO[tab].text}</p>
+          </div>
+          <button className="btn small" onClick={() => act((s) => void (s.flags[`intro-${tab}`] = true), true)}>
+            Anladım
+          </button>
         </div>
       )}
       <div
@@ -187,27 +213,6 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
   );
 }
 
-function ShopNews({ g, shopId }: { g: GameState; shopId: string }) {
-  const [more, setMore] = useState(false);
-  const items = g.log.filter((l) => l.shopId === shopId).slice(0, more ? 10 : 3);
-  if (!items.length) return null;
-  return (
-    <div className="shop-news">
-      <div className="shop-news-h">
-        <b>Son olaylar</b>
-        <button className="link" onClick={() => setMore(!more)}>
-          {more ? 'Daha az' : 'Daha fazla'}
-        </button>
-      </div>
-      {items.map((l, i) => (
-        <div key={i} className={`sn-i ${l.type}`}>
-          <span className="sn-d">{fmtDate(l.day)}</span>
-          <span>{stripEmoji(l.text)}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // ======================= ÖZET =======================
 function Overview({ g, shop }: { g: GameState; shop: Shop }) {

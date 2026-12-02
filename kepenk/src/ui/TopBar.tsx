@@ -1,4 +1,5 @@
 import { useGame } from '../store';
+import { stripEmoji } from './icons';
 import { fmtDate, fmtPct, fmtTL } from '../game/engine/util';
 import { netWorth } from '../game/engine/finance';
 import { phaseName, WEATHER_INFO, dayCtx, SPECIAL_NAMES } from '../game/engine/economy';
@@ -41,7 +42,7 @@ export default function TopBar() {
       <div className="date">
         <div className="date-d">{fmtDate(g.day, true)}</div>
         <div className="date-s">
-          {city.name} {e.temp[g.homeCityId]}°C {special.map((x) => SPECIAL_NAMES[x]).join(' ')}
+          {city.name} {e.temp[g.homeCityId]}°C {special.map((x) => stripEmoji(SPECIAL_NAMES[x])).join(' ')}
         </div>
       </div>
       <div className="speed">

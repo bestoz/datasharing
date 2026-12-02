@@ -1,62 +1,105 @@
-// Dükkan sayfasındaki bölümler oyuncuyu boğmasın diye zamanla açılır
+// Dükkan sayfasındaki bölümler oyuncuyu boğmasın diye sırayla açılır.
+// Bir bölüm açılınca haberlere düşer, ilk girişte kısa bir tanıtım gösterilir.
 import type { GameState } from '../types';
 import { B2B } from './b2b';
-import { addLog } from './util';
 import { HOURS_UNLOCK_DAY } from './hours';
+import { uid } from './util';
 
 export interface TabUnlock {
   id: string;
-  day: number;
+  day: number; // en erken açılış günü
   name: string;
   text: string;
   b2b?: boolean;
-  feature?: boolean;
 }
 
 export const BASE_TABS = ['ozet', 'urunler', 'personel'];
 
 export const TAB_UNLOCKS: TabUnlock[] = [
-  { id: 'tedarik', day: 4, name: 'Tedarik', text: 'Malı aldığın toptancıyı burada görürsün. Pazarlık yapabilir, daha ucuz ya da daha kaliteli birine geçebilirsin.' },
-  { id: 'ayar', day: 8, name: 'İşletme Ayarları', text: 'Pazar günü açık mı kapalı mı, veresiye defteri ve stok düzeni gibi günlük kararlar burada.' },
-  { id: 'mahalle', day: 12, name: 'Mahalle & Rakipler', text: 'Semtteki rakiplerini ve komşu esnafı tanı. Komşularla iyi geçinmek müşteri getirir.' },
-  { id: 'gorunum', day: 18, name: 'Dükkan & Ekipman', text: 'Dekoru, tabelayı ve ekipmanı yenileyebilirsin. Bakımlı dükkan daha çok müşteri çeker.' },
-  { id: 'pazarlama', day: 25, name: 'Pazarlama & Yorumlar', text: 'Kampanya yap, sosyal medya hesabı aç, müşteri yorumlarına cevap ver.' },
-  { id: 'evrak', day: 35, name: 'Evrak & Denetim', text: 'Ruhsat, sigorta ve izinlerini buradan takip et. Eksik evrak denetimde cezaya döner.' },
-  { id: 'toptan', day: 50, name: 'Toptan Dağıtım', text: 'Ürettiğin malı başka dükkanlara satarak ek gelir kurabilirsin.', b2b: true },
+  { id: 'tedarik', day: 10, name: 'Tedarik', text: 'Malı aldığın toptancıyı burada görürsün. Pazarlık yapabilir, daha ucuz ya da daha kaliteli birine geçebilirsin.' },
+  { id: 'ayar', day: 22, name: 'İşletme Ayarları', text: 'Pazar günü açık mı kapalı mı, veresiye defteri ve stok düzeni gibi günlük kararlar burada.' },
+  { id: 'mahalle', day: 34, name: 'Mahalle & Rakipler', text: 'Semtteki rakiplerini ve komşu esnafı tanı. Komşularla iyi geçinmek müşteri getirir.' },
+  { id: 'gorunum', day: 48, name: 'Dükkan & Ekipman', text: 'Dekoru, tabelayı ve ekipmanı yenileyebilirsin. Bakımlı dükkan daha çok müşteri çeker.' },
+  { id: 'pazarlama', day: 62, name: 'Pazarlama & Yorumlar', text: 'Kampanya yap, sosyal medya hesabı aç, müşteri yorumlarına cevap ver.' },
+  { id: 'evrak', day: 80, name: 'Evrak & Denetim', text: 'Ruhsat, sigorta ve izinlerini buradan takip et. Eksik evrak denetimde cezaya döner.' },
+  { id: 'toptan', day: 110, name: 'Toptan Dağıtım', text: 'Ürettiğin malı başka dükkanlara satarak ek gelir kurabilirsin.', b2b: true },
 ];
 
+/** Her bölüme ilk girişte gösterilen kısa tanıtım */
+export const TAB_INTRO: Record<string, { title: string; text: string }> = {
+  urunler: { title: 'Ürünler ne işe yarar?', text: 'Sattığın ürün gruplarını ve fiyatlarını burada görürsün. Fiyatı artırırsan kârın artar ama müşteri azalabilir. Raf boşalırsa müşteri eli boş döner, stoklara göz kulak ol.' },
+  personel: { title: 'Personel ne işe yarar?', text: 'Çalışanlarını burada yönetirsin. Kapıya gelen adaylardan birini işe alabilir ya da ilan verebilirsin. Maaşı düşük tutarsan moral düşer, iyi eleman kaçar.' },
+  tedarik: { title: 'Tedarik ne işe yarar?', text: 'Malı kimden aldığını burada seçersin. Ucuz toptancı kârını artırır ama malı çabuk bozulabilir ya da geç gelebilir. İlişkin iyileştikçe pazarlıkla indirim alırsın.' },
+  ayar: { title: 'İşletme ayarları ne işe yarar?', text: 'Pazar günü açık kalmak, veresiye defteri, son kullanma tarihi kontrolü gibi günlük kararları buradan verirsin. Bir süre sonra çalışma saatlerini de buradan belirleyeceksin.' },
+  mahalle: { title: 'Mahalle ne işe yarar?', text: 'Komşu esnafla ilişkini ve rakiplerini burada görürsün. Komşuna bir çay ısmarlamak ufak ama işe yarar bir adım. Rakiplerin fiyatlarına bakarak kendi fiyatını ayarlayabilirsin.' },
+  gorunum: { title: 'Dükkan & ekipman ne işe yarar?', text: 'Dekor, tabela ve ekipman burada. Bakımsız dükkan müşteri kaçırır, bozuk ekipman satışları düşürür. Tabelanı değiştirirsen bilinirliğin artar.' },
+  pazarlama: { title: 'Pazarlama ne işe yarar?', text: 'Kampanya başlatabilir, sosyal medya hesabı açabilir, yorumlara cevap verebilirsin. Ucuz bir el ilanı bile mahallede adını duyurur.' },
+  evrak: { title: 'Evrak & denetim ne işe yarar?', text: 'Ruhsat, sigorta ve izinlerin burada. Süresi dolanları yenile, yoksa denetim gelince ceza yersin.' },
+  toptan: { title: 'Toptan dağıtım ne işe yarar?', text: 'Başka dükkanlara düzenli mal satarak ek gelir kurarsın. Bunun için dağıtım aracı ve yeterli üretim gerekir.' },
+};
+
 const UNLOCK_MAP: Record<string, TabUnlock> = Object.fromEntries(TAB_UNLOCKS.map((u) => [u.id, u]));
+const MIN_GAP = 8; // iki bölüm arasında en az gün
+const FORCE_GAP = 25; // önceki bölüme bakılmasa da açılır
+
+const list = (g: GameState) => (Array.isArray(g.flags.unlockedTabs) ? (g.flags.unlockedTabs as string[]) : null);
 
 export function tabOpen(g: GameState, id: string) {
   if (BASE_TABS.includes(id)) return true;
   if (g.flags[`tab-${id}`] || g.shops.length > 1) return true;
+  const l = list(g);
+  if (l) return l.includes(id);
   const u = UNLOCK_MAP[id];
-  return !u || g.day >= u.day;
+  return !u || g.day >= u.day; // eski kayıtlar
 }
 
-/** Yakın zamanda açılmış ve henüz bakılmamış bölüm mü? */
+/** Yeni açılmış ve henüz bakılmamış bölüm mü? */
 export function tabIsNew(g: GameState, id: string) {
-  const u = UNLOCK_MAP[id];
-  return !!u && tabOpen(g, id) && !g.flags[`seenTab-${id}`] && g.day - u.day < 30;
+  if (!UNLOCK_MAP[id] || !tabOpen(g, id) || g.flags[`seenTab-${id}`]) return false;
+  const at = (g.flags[`unlockDay-${id}`] as number) ?? UNLOCK_MAP[id].day;
+  return g.day - at < 40;
 }
 
-/** Sıradaki kapalı bölüm */
-export function nextTab(g: GameState, lineId: string) {
+/** Sıradaki kapalı bölüm ve ne zaman açılacağı */
+export function nextTab(g: GameState, lineId: string): { u: TabUnlock; inDays: number; waitFor?: string } | null {
   if (g.shops.length > 1) return null;
-  return TAB_UNLOCKS.find((u) => !tabOpen(g, u.id) && (!u.b2b || B2B[lineId])) ?? null;
+  const u = TAB_UNLOCKS.find((x) => !tabOpen(g, x.id) && (!x.b2b || B2B[lineId]));
+  if (!u) return null;
+  const l = list(g) ?? [];
+  const last = (g.flags.lastUnlockDay as number) ?? 0;
+  const prev = l[l.length - 1];
+  const prevSeen = !prev || !!g.flags[`seenTab-${prev}`];
+  const inDays = Math.max(1, Math.max(u.day, last + (prevSeen ? MIN_GAP : FORCE_GAP)) - g.day);
+  return { u, inDays, waitFor: prevSeen ? undefined : UNLOCK_MAP[prev]?.name };
 }
 
-/** Bugün açılan bölümü haber olarak düş, açılanı döndür */
-export function checkUnlocks(s: GameState): TabUnlock | null {
-  if (s.shops.length !== 1) return null;
-  if (s.day === HOURS_UNLOCK_DAY) {
-    const u: TabUnlock = { id: 'ayar', day: HOURS_UNLOCK_DAY, feature: true, name: 'Çalışma saatleri', text: 'Artık dükkanın açılış ve kapanış saatlerini sen belirleyebilirsin. Uzun saat daha çok müşteri getirir ama yeterli çalışan ister.' };
-    addLog(s, `Yeni: ${u.name}. ${u.text}`, 'good', s.shops[0].id);
-    return u;
+function announce(s: GameState, title: string, text: string, tab: string) {
+  s.log.unshift({ id: uid(s, 'n'), day: s.day, title, text, type: 'good', shopId: s.shops[0]?.id, tab });
+  if (s.log.length > 250) s.log.length = 250;
+}
+
+/** Her gün: sıradaki bölümün açılma zamanı geldiyse aç ve haber ver */
+export function checkUnlocks(s: GameState) {
+  if (s.shops.length !== 1) return;
+  if (!list(s)) {
+    s.flags.unlockedTabs = s.day <= 1 ? [] : TAB_UNLOCKS.filter((u) => s.day >= u.day).map((u) => u.id);
+    s.flags.lastUnlockDay = s.day;
   }
-  const u = TAB_UNLOCKS.find((x) => x.day === s.day);
-  if (!u || s.flags[`tab-${u.id}`]) return null;
-  if (u.b2b && !B2B[s.shops[0].lineId]) return null;
-  addLog(s, `Yeni bölüm açıldı: ${u.name}. ${u.text}`, 'good', s.shops[0].id);
-  return u;
+  const l = list(s)!;
+  // çalışma saatleri
+  if (!s.flags.hoursAnnounced && s.day >= HOURS_UNLOCK_DAY && tabOpen(s, 'ayar')) {
+    s.flags.hoursAnnounced = true;
+    announce(s, 'Yeni: Çalışma saatleri', 'Artık dükkanın açılış ve kapanış saatini sen belirleyebilirsin. Uzun saat daha çok müşteri getirir ama yeterli çalışan ister.', 'ayar');
+    return;
+  }
+  const nx = nextTab(s, s.shops[0].lineId);
+  if (!nx || nx.inDays > 1 || s.day < nx.u.day) return;
+  const last = (s.flags.lastUnlockDay as number) ?? 0;
+  const prev = l[l.length - 1];
+  const prevSeen = !prev || !!s.flags[`seenTab-${prev}`];
+  if (s.day - last < (prevSeen ? MIN_GAP : FORCE_GAP)) return;
+  l.push(nx.u.id);
+  s.flags.lastUnlockDay = s.day;
+  s.flags[`unlockDay-${nx.u.id}`] = s.day;
+  announce(s, `Yeni bölüm açıldı: ${nx.u.name}`, nx.u.text, nx.u.id);
 }

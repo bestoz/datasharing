@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame, type Tab } from '../store';
 import { dateOf } from '../game/engine/util';
+import { TAB_UNLOCKS, tabIsNew } from '../game/engine/unlocks';
 import TopBar from './TopBar';
 import { Icon, type IconName } from './icons';
 import MainMenu from './screens/MainMenu';
@@ -25,7 +26,8 @@ const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
   { id: 'ayarlar', icon: 'sliders', label: 'Kayıt & Ayarlar', short: 'Kayıt' },
 ];
 
-const INTERVAL = [0, 1000, 450, 160];
+// Bir oyun gününün gerçek süresi (ms): normal, hızlı, çok hızlı
+const INTERVAL = [0, 2400, 1100, 450];
 
 function useTicker() {
   const speed = useGame((s) => s.speed);
@@ -72,53 +74,6 @@ function MobileSpeed() {
         <button key={v} className={speed === v ? 'on' : ''} onClick={() => setSpeed(v)} aria-label={['Durdur', 'Oynat', 'Hızlı', 'Çok hızlı'][v]}>
           <Icon name={(['pause', 'play', 'ff', 'fff'] as const)[v]} size={18} />
         </button>
-      ))}
-    </div>
-  );
-}
-
-function ResultCardView({ r }: { r: import('../store').ResultCard }) {
-  const drop = useGame((s) => s.dropResult);
-  const ms = Math.min(11000, Math.max(5000, 2500 + r.text.length * 45 + r.deltas.length * 600));
-  useEffect(() => {
-    const id = setTimeout(() => drop(r.id), ms);
-    return () => clearTimeout(id);
-  }, [r.id, ms, drop]);
-  return (
-    <div className={`rcard ${r.tone}`}>
-      <div className="rcard-h">
-        <span className="rcard-i">
-          <Icon name={r.tone === 'good' ? 'star' : r.tone === 'bad' ? 'alert' : 'news'} size={18} />
-        </span>
-        <b>{r.title}</b>
-        <button className="x" onClick={() => drop(r.id)} aria-label="Kapat">
-          ✕
-        </button>
-      </div>
-      <div className="rcard-t">{r.text}</div>
-      {r.deltas.length > 0 && (
-        <div className="rcard-d">
-          {r.deltas.map((d) => (
-            <span key={d.label} className={`chip ${d.good ? 'up' : 'down'}`}>
-              {d.label} <b>{d.text}</b>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="read-bar">
-        <div style={{ animationDuration: `${ms}ms` }} />
-      </div>
-    </div>
-  );
-}
-
-function ResultCards() {
-  const results = useGame((s) => s.results);
-  if (!results.length) return null;
-  return (
-    <div className="rcards">
-      {results.map((r) => (
-        <ResultCardView key={r.id} r={r} />
       ))}
     </div>
   );
@@ -174,6 +129,7 @@ function GameView() {
   const pending = useGame((s) => s.game?.pendingEvents.length ?? 0);
   const ending = useGame((s) => s.game?.ending);
   const shops = useGame((s) => s.game?.shops.length ?? 0);
+  const hasNew = useGame((st) => !!st.game && TAB_UNLOCKS.some((u) => tabIsNew(st.game!, u.id)));
   return (
     <div className="game">
       <TopBar />
@@ -187,6 +143,7 @@ function GameView() {
               <span className="nl">{n.label}</span>
               <span className="ns">{n.short}</span>
               {n.id === 'dukkanlar' && <span className="nb">{shops}</span>}
+              {n.id === 'dukkanlar' && hasNew && tab !== 'dukkanlar' && <span className="ndot" aria-label="Yeni bölüm açıldı" />}
             </button>
           ))}
           <div className="side-foot">
@@ -211,7 +168,6 @@ function GameView() {
         </main>
       </div>
       <MobileSpeed />
-      <ResultCards />
       {pending > 0 && !ending && <EventModal />}
       {ending && <EndingScreen />}
     </div>

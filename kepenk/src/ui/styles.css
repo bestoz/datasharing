@@ -653,7 +653,6 @@ details.more > summary:hover { color: var(--text); }
   .tabs { position: sticky; top: 0; z-index: 15; background: var(--bg); margin-left: -10px; margin-right: -10px; padding: 0 10px; }
   .tab { padding: 11px 12px; font-size: 14px; }
   .shop-news { margin-bottom: 10px; }
-  .shop-news .sn-i:nth-child(n+4) { display: none; }
 }
 
 /* ---------- Dükkan sayfası: üstte sahne + haberler, ikonlu gezinme ---------- */
@@ -726,3 +725,30 @@ body { overflow-wrap: break-word; }
   .hours-row { grid-template-columns: 1fr; }
 }
 .tag { max-width: 100%; white-space: normal; line-height: 1.35; }
+
+/* ---------- Sonuç kartı: tek kart, sakin tempo ---------- */
+.read-bar.static > div { animation: none; transition: width .1s linear; }
+.rcard-f { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.rcard-f .read-bar { flex: 1; margin-top: 0; }
+.rcard-more { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.nav { position: relative; }
+.ndot { position: absolute; top: 6px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 2px var(--bg); }
+@media (min-width: 721px) { .ndot { top: 50%; right: 40px; transform: translateY(-50%); } }
+@media (max-width: 720px) {
+  .rcard { padding: 10px 12px 9px; }
+  .rcard-t { font-size: 14px; line-height: 1.45; }
+}
+
+/* ---------- Son olaylar: sonuçlar burada ---------- */
+.sn-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.sn-t { color: var(--text); font-weight: 700; }
+.sn-x { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip.go { background: #2b2414; border-color: #5c4a1d; color: var(--accent); cursor: pointer; font-weight: 600; }
+.sn-i.fresh { animation: snfresh 6s ease-out 1; border-radius: 8px; }
+@keyframes snfresh { 0%, 40% { background: rgba(240, 169, 59, 0.16); box-shadow: 0 0 0 6px rgba(240, 169, 59, 0.16); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+.tab-intro { display: flex; gap: 10px; align-items: flex-start; background: #172231; border: 1px solid #2c4a6b; color: #cfe2f7; border-radius: 12px; padding: 11px 12px; margin-bottom: 14px; }
+.tab-intro > div { flex: 1; min-width: 0; }
+.tab-intro b { display: block; color: #e8f1fb; margin-bottom: 3px; }
+.tab-intro p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.tab-intro .btn { flex-shrink: 0; align-self: center; }
+@media (max-width: 480px) { .tab-intro { flex-wrap: wrap; } .tab-intro .btn { width: 100%; } }

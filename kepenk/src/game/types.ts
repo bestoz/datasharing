@@ -425,10 +425,14 @@ export interface ScheduledEvent {
 }
 
 export interface LogEntry {
+  id?: string;
   day: number;
+  title?: string;
   text: string;
   type: 'info' | 'good' | 'bad' | 'event' | 'money' | 'news';
   shopId?: string;
+  deltas?: { label: string; text: string; good: boolean }[];
+  tab?: string; // haberden açılacak dükkan bölümü
 }
 
 export interface MonthReport {

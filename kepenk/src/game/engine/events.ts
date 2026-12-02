@@ -3086,7 +3086,12 @@ const MAX_DAILY = 0.24;
 
 /** İki karar penceresi arasında en az kaç gün olsun */
 export function eventGap(s: GameState) {
-  return s.day < 90 ? 7 : s.day < 365 ? 5 : 4;
+  return s.day < 90 ? 12 : s.day < 365 ? 9 : 7;
+}
+
+/** Sonucu kart açmadan sadece haberlere düşen küçük olaylar */
+export function isMinorEvent(defId: string) {
+  return defId.startsWith('t_') || !!EVENT_MAP[defId]?.minor;
 }
 
 export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = {}, force = false): boolean {
