@@ -57,7 +57,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
     { id: 'ozet', label: 'Özet', short: 'Özet', icon: 'dashboard' },
     { id: 'urunler', label: 'Ürünler & Reyonlar', short: 'Ürünler', icon: 'basket' },
     { id: 'tedarik', label: 'Tedarik', short: 'Tedarik', icon: 'truck' },
-    { id: 'personel', label: 'Personel', short: 'Personel', icon: 'users', badge: String(shop.staff.length) },
+    { id: 'personel', label: 'Personel', short: 'Personel', icon: 'users', badge: shop.staff.length ? String(shop.staff.length) : undefined },
     { id: 'gorunum', label: 'Dükkan & Ekipman', short: 'Dükkan', icon: 'roller' },
     { id: 'mahalle', label: 'Mahalle & Rakipler', short: 'Mahalle', icon: 'street' },
     { id: 'pazarlama', label: 'Pazarlama & Yorumlar', short: 'Reklam', icon: 'megaphone' },
@@ -763,36 +763,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
         </table>
         {!shop.staff.length && <div className="empty" style={{ margin: 12 }}>Hiç çalışanın yok. {g.owner.shopId === shop.id ? 'Tezgaha sen bakıyorsun.' : 'Dükkanda kimse olmadığı için açılamıyor!'}</div>}
       </Panel>
-      <div className="grid g2">
-        <Panel title="İş ilanı ver">
-          <div className="col">
-            <div className="field">
-              <label>Pozisyon</label>
-              <div className="pill-group" style={{ flexWrap: 'wrap' }}>
-                {roles.map((r) => (
-                  <button key={r} className={role === r ? 'on' : ''} onClick={() => setRole(r)} title={ROLE_INFO[r].desc}>
-                    {roleName(r, shop.lineId)}
-                  </button>
-                ))}
-              </div>
-              <Help>{ROLE_INFO[role].desc} {shop.tier === 0 && 'Güvenlik, temizlik ve müdür gibi pozisyonlar dükkan büyüyünce açılır.'}</Help>
-            </div>
-            <div className="field">
-              <label>Maaş teklifi seviyesi</label>
-              <div className="pill-group">
-                {['Asgari', 'İyi', 'Çok iyi', 'Sektör üstü'].map((l, i) => (
-                  <button key={l} className={level === i ? 'on' : ''} onClick={() => setLevel(i as 0 | 1 | 2 | 3)}>
-                    {l}
-                  </button>
-                ))}
-              </div>
-              <Help>İyi maaş teklif edersen daha yetenekli adaylar başvurur. İlan ücreti {fmtTL(1500 * g.econ.priceIndex + level * 2500 * g.econ.priceIndex)}.</Help>
-            </div>
-            <Btn kind="primary" onClick={() => act((s) => A.jobAd(s, shop.id, role, level))}>
-              İlanı yayınla
-            </Btn>
-          </div>
-        </Panel>
+      <div className="col" style={{ gap: 14 }}>
         <Panel title={`Adaylar (${shop.candidates.length})`} right={<span className="small muted">Kapıya gelenler her hafta yenilenir</span>}>
           {!shop.candidates.length && <div className="muted">Şu an aday yok.</div>}
           <div className="col">
@@ -829,6 +800,38 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
             ))}
           </div>
         </Panel>
+        <details className="more hire-more">
+          <summary>Daha iyi bir aday mı arıyorsun? İş ilanı ver</summary>
+          <Panel title="İş ilanı ver">
+            <div className="col">
+              <div className="field">
+                <label>Pozisyon</label>
+                <div className="pill-group" style={{ flexWrap: 'wrap' }}>
+                  {roles.map((r) => (
+                    <button key={r} className={role === r ? 'on' : ''} onClick={() => setRole(r)} title={ROLE_INFO[r].desc}>
+                      {roleName(r, shop.lineId)}
+                    </button>
+                  ))}
+                </div>
+                <Help>{ROLE_INFO[role].desc} {shop.tier === 0 && 'Güvenlik, temizlik ve müdür gibi pozisyonlar dükkan büyüyünce açılır.'}</Help>
+              </div>
+              <div className="field">
+                <label>Maaş teklifi seviyesi</label>
+                <div className="pill-group">
+                  {['Asgari', 'İyi', 'Çok iyi', 'Sektör üstü'].map((l, i) => (
+                    <button key={l} className={level === i ? 'on' : ''} onClick={() => setLevel(i as 0 | 1 | 2 | 3)}>
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <Help>İyi maaş teklif edersen daha yetenekli adaylar başvurur. İlan ücreti {fmtTL(1500 * g.econ.priceIndex + level * 2500 * g.econ.priceIndex)}.</Help>
+              </div>
+              <Btn kind="primary" onClick={() => act((s) => A.jobAd(s, shop.id, role, level))}>
+                İlanı yayınla
+              </Btn>
+            </div>
+          </Panel>
+        </details>
       </div>
       {cand && (
         <Modal title={`${cand.name} ile görüşme`} onClose={() => setHire(null)}>

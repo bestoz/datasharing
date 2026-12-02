@@ -157,6 +157,17 @@ export function ek(word: string, kind: 'de' | 'den' | 'e' | 'in' | 'i'): string 
   const hard = 'çfhkpsşt'.includes(last);
   const front = 'eiöü'.includes(v);
   const a = front ? 'e' : 'a';
+  // "Simit Sarayı", "Pide Salonu", "Çınar Kıraathanesi": iyelik ekli tamlama 'n' kaynaştırması alır
+  const words = low.split(/\s+/);
+  const possessive = words.length >= 2 && 'ıiuü'.includes(last) && !'aeıioöuü'.includes(low[low.length - 2] ?? '');
+  if (possessive) {
+    const h0 = ({ a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' } as Record<string, string>)[v] ?? 'i';
+    if (kind === 'de') return `${w}'nd${a}`;
+    if (kind === 'den') return `${w}'nd${a}n`;
+    if (kind === 'e') return `${w}'n${a}`;
+    if (kind === 'i') return `${w}'n${h0}`;
+    return `${w}'n${h0}n`;
+  }
   if (kind === 'de') return `${w}'${hard ? 't' : 'd'}${a}`;
   if (kind === 'den') return `${w}'${hard ? 't' : 'd'}${a}n`;
   if (kind === 'e') return `${w}'${endsVowel ? 'y' : ''}${a}`;

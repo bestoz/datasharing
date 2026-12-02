@@ -3090,6 +3090,10 @@ export function eventGap(s: GameState) {
   return s.day < 60 ? 4 : 3;
 }
 
+/** İlk ay yeni oyuncuyu felaketlerle karşılamayalım: bu olaylar 30. günden önce gelmez */
+const HARSH = new Set(['su_baskini', 'yangin', 'gece_hirsiz', 'camlar_kirildi', 'is_kazasi', 'zehirlenme', 'kentsel_donusum', 'ev_sahibi_tahliye', 'ev_sahibi_zam', 'belediye_yol', 'hijyen_denetim', 'skt_denetim', 'vergi_denetim', 'sgk_denetim', 'kacak_baskin', 'rakip_iftira', 'boru_patladi', 'bozuk_mal', 'tedarikci_zam', 'zincir_acildi', 'kasa_acigi', 'dolandirici_telefon', 'sahte_para', 'ariza', 'toptanci_iflas', 'toptanci_tuzak', 'komsu_kacti', 'tabela_firtina']);
+const inGrace = (s: GameState, id: string) => s.day < 30 && (HARSH.has(id) || id.startsWith('d_'));
+
 /** Sonucu kart açmadan sadece haberlere düşen küçük olaylar */
 export function isMinorEvent(defId: string) {
   return defId.startsWith('t_') || !!EVENT_MAP[defId]?.minor;
@@ -3174,6 +3178,7 @@ export function rollEvents(s: GameState, d: DayCtx) {
   const cands: { def: EventDef; sh?: Shop; p: number }[] = [];
   for (const def of EVENTS) {
     if (!def.chance) continue;
+    if (inGrace(s, def.id)) continue;
     if (def.scope === 'global') {
       if ((s.cooldowns[def.id] ?? -1) > s.day) continue;
       const p = def.chance(s, undefined, d);
