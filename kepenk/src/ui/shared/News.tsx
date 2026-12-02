@@ -38,7 +38,7 @@ export function NewsList({ g, shopId, limit = 3, title = 'Son olaylar' }: { g: G
                   </span>
                 ))}
                 {l.tab && l.shopId && (
-                  <button className="chip go" onClick={() => openShop(l.shopId!, l.tab)}>
+                  <button className="chip go" onClick={() => openShop(l.shopId!, l.tab, true)}>
                     Göster →
                   </button>
                 )}

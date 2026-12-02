@@ -41,6 +41,7 @@ export interface SceneModel {
   seed: number;
   city?: string;
   tod?: number; // görsel saat (0-24)
+  ownerSpot?: number; // 0 tezgah, 1 dükkanın başı, 2 yönetim masası
   openH?: number;
   closeH?: number;
   night?: boolean; // içeride hesaplanır
@@ -656,9 +657,11 @@ function interior(c: CanvasRenderingContext2D, m: SceneModel, b: Box, t: number)
 
 function staffInside(c: CanvasRenderingContext2D, m: SceneModel, b: Box, t: number) {
   srand(m.seed + 99);
-  const n = Math.min(4, m.staff) + (m.ownerHere ? 1 : 0);
+  const spot = m.ownerHere ? m.ownerSpot ?? 0 : 0;
+  const atCounter = m.ownerHere && spot === 0;
+  const n = Math.min(4, m.staff) + (atCounter ? 1 : 0);
   for (let i = 0; i < n; i++) {
-    const isOwner = m.ownerHere && i === 0;
+    const isOwner = atCounter && i === 0;
     const x = b.x + 8 + ((i * 17 + Math.floor(Math.sin(t / 900 + i) * 2)) % Math.max(10, b.w - 16));
     const w = { shirt: isOwner ? '#e0a526' : m.lineId === 'kasap' || m.lineId === 'lokanta' || m.lineId === 'firin' ? '#ffffff' : '#34495e', pants: '#2c3e50', hair: rp(HAIRS), skin: rp(SKINS), bag: false };
     person(c, x, b.y + b.h - 4, w, 0, true);
@@ -668,6 +671,40 @@ function staffInside(c: CanvasRenderingContext2D, m: SceneModel, b: Box, t: numb
     }
     if (isOwner && Math.floor(t / 700) % 4 === 0) drawText(c, '!', x + 1, b.y + b.h - 22, '#ffe066');
   }
+  if (!m.ownerHere || spot === 0) return;
+  srand(m.seed + 7);
+  const hair = rp(HAIRS);
+  const skin = rp(SKINS);
+  if (spot === 1) {
+    // dükkanın başında: kapının yanında ayakta, yelekli, ekibe göz kulak
+    const x = b.x + b.w - 10 + Math.round(Math.sin(t / 1400) * 3);
+    const w = { shirt: '#e0a526', pants: '#2c3e50', hair, skin, bag: false };
+    person(c, x, b.y + b.h, w, Math.floor(t / 400) % 8 === 0 ? 1 : 0);
+    rect(c, x, b.y + b.h - 9, 1, 4, '#5d4037');
+    rect(c, x + 4, b.y + b.h - 9, 1, 4, '#5d4037');
+    if (m.ownerFemale) {
+      rect(c, x, b.y + b.h - 15, 1, 4, hair);
+      rect(c, x + 4, b.y + b.h - 15, 1, 4, hair);
+    }
+    return;
+  }
+  // yönetim: arka köşede masa ve dizüstü, takım elbiseli patron
+  const dx = b.x + b.w - 20;
+  const dy = b.y + b.h - 4;
+  rect(c, dx - 1, b.y + 2, 19, b.h - 6, 'rgba(255,255,255,0.08)');
+  rect(c, dx - 1, b.y + 2, 1, b.h - 6, 'rgba(255,255,255,0.25)');
+  const w = { shirt: '#2c3e50', pants: '#1e272e', hair, skin, bag: false };
+  person(c, dx + 9, dy, w, 0, true);
+  px(c, dx + 11, dy - 9, '#ecf0f1');
+  if (m.ownerFemale) {
+    rect(c, dx + 9, dy - 11, 1, 4, hair);
+    rect(c, dx + 13, dy - 11, 1, 4, hair);
+  }
+  rect(c, dx, dy - 5, 17, 2, '#6d4c41');
+  rect(c, dx + 2, dy - 3, 1, 3, '#4e342e');
+  rect(c, dx + 14, dy - 3, 1, 3, '#4e342e');
+  rect(c, dx + 3, dy - 9, 6, 4, '#bdc3c7');
+  rect(c, dx + 4, dy - 8, 4, 2, Math.floor(t / 1200) % 2 ? '#5dade2' : '#48c9b0');
 }
 
 function glass(c: CanvasRenderingContext2D, m: SceneModel, b: Box) {

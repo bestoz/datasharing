@@ -102,7 +102,7 @@ function NoticeModal() {
             className="btn primary"
             onClick={() => {
               close();
-              openShop(n.shopId!, n.tab);
+              openShop(n.shopId!, n.tab, true);
             }}
           >
             Göster →
@@ -166,11 +166,18 @@ function GameView() {
   const shopIdNow = useGame((st) => st.shopId);
   const pageKey = `${tab}-${shopIdNow ?? ''}`;
   const mainRef = useRef<HTMLElement>(null);
-  // sekme değişince sayfa en üstten açılsın
+  const navFocus = useGame((st) => st.navFocus);
+  const lastFocus = useRef(navFocus);
+  // sekme değişince sayfa en üstten açılsın. "Göster" ile gelindiyse dükkan bölümlerine kay
   useEffect(() => {
+    if (navFocus !== lastFocus.current) {
+      lastFocus.current = navFocus;
+      requestAnimationFrame(() => document.querySelector('.shop-nav')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      return;
+    }
     mainRef.current?.scrollTo(0, 0);
     window.scrollTo(0, 0);
-  }, [pageKey]);
+  }, [pageKey, navFocus]);
   const hasNew = useGame((st) => !!st.game && TAB_UNLOCKS.some((u) => tabIsNew(st.game!, u.id)));
   return (
     <div className="game">

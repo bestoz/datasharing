@@ -801,3 +801,12 @@ tr.t-sep:hover td { background: #1d2128; }
 .notice-i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(240, 169, 59, 0.16); color: var(--accent); flex-shrink: 0; }
 .sheet-actions { gap: 10px; }
 @media (max-width: 720px) { .sheet-actions .btn { flex: 1; min-width: 0; } }
+/* iPhone alt boşluğu menünün yüksekliğinden yemesin */
+@media (max-width: 720px) {
+  .side { height: auto; min-height: calc(62px + env(safe-area-inset-bottom)); padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); align-items: flex-start; }
+  .nav { padding-top: 2px; }
+  .shop-nav { scroll-margin-top: 10px; }
+}
+.sn-next { flex-wrap: nowrap; align-items: flex-start; }
+.sn-next > .ico { margin-top: 2px; }
+.sn-next > span { flex: 1; min-width: 0; }

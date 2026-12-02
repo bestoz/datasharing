@@ -16,6 +16,7 @@ import { COMPLIANCE_MAP, complianceCost, complianceFor, isCompliant, renewCompli
 import { replyReview, reviewIncentive, buyFakeReviews } from '../../game/engine/reviews';
 import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engine/social';
 import { shopValue } from '../../game/engine/finance';
+import { ownerSpot, SPOT_TEXT } from '../../game/engine/ownerSpot';
 import { TAB_INTRO, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
 import { NewsList } from '../shared/News';
 import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
@@ -48,6 +49,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
   const line = getLine(shop.lineId);
   const nb = getNb(shop.nbId);
   const here = g.owner.shopId === shop.id;
+  const spot = ownerSpot(g, shop);
   const navRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const tabs: { id: T; label: string; short: string; icon: IconName; badge?: string }[] = [
@@ -108,8 +110,8 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
                 <LineIcon id={s.lineId} size={16} /> {s.name.slice(0, 14)}
               </button>
             ))}
-          <Btn kind={here ? 'good' : 'normal'} onClick={() => act((s) => A.setOwnerShop(s, here ? null : shop.id))} title="Patron dükkandayken kapasite, itibar artar. Çalışanlar kaçak yapamaz.">
-            {here ? '🧑‍💼 Tezgahtasın' : '🧑‍💼 Burada çalış'}
+          <Btn kind={here ? 'good' : 'normal'} onClick={() => act((s) => A.setOwnerShop(s, here ? null : shop.id))} title={SPOT_TEXT[spot].hint}>
+            {here ? SPOT_TEXT[spot].here : SPOT_TEXT[spot].go}
           </Btn>
         </div>
       </div>
@@ -1374,7 +1376,7 @@ function staffingStatus(g: GameState, shop: Shop) {
   if (st.uncovered > 0.05)
     return { tone: 'bad' as const, text: `Ekip yetmiyor. Günde ${fmtH(st.uncovered)} saat dükkan eksik kadroyla açık, müşteri bekliyor ve itibar düşüyor. Bir eleman al ya da saatleri kısalt.` };
   if (st.otPerHead >= 1) return { tone: 'warn' as const, text: `Çalışan başına günde ${fmtH(st.otPerHead)} saat fazla mesai var. Mesai %50 zamlı ödenir, çalışanlar yorulur ve moral düşer.` };
-  if (st.ownerHours >= 12) return { tone: 'warn' as const, text: `Günde ${fmtH(st.ownerHours)} saat tezgahtasın. Bu tempo stresini artırır, bir eleman işini kolaylaştırır.` };
+  if (st.ownerHours >= 12) return { tone: 'warn' as const, text: `Günde ${fmtH(st.ownerHours)} saat dükkandasın. Bu tempo stresini artırır, bir eleman işini kolaylaştırır.` };
   return { tone: 'good' as const, text: 'Ekibin bu çalışma saatlerine yetiyor.' };
 }
 
@@ -1433,7 +1435,7 @@ function HoursPanel({ g, shop }: { g: GameState; shop: Shop }) {
         {!unlocked && <div className="hours-note">İlk haftalar olağan saatlerle çalışıyorsun. {HOURS_UNLOCK_DAY}. günden sonra saatleri kendin belirleyebilirsin.</div>}
         <div>
           <div className="kv">
-            <span>Tezgahta aynı anda gereken kişi</span>
+            <span>Dükkanda aynı anda gereken kişi</span>
             <b>{st.crew}</b>
           </div>
           <div className="kv">
@@ -1445,7 +1447,7 @@ function HoursPanel({ g, shop }: { g: GameState; shop: Shop }) {
             <b>{fmtH(st.staffNormal)} saat</b>
           </div>
           <div className="kv">
-            <span>Senin tezgahta geçirdiğin</span>
+            <span>Senin dükkanda geçirdiğin</span>
             <b>{fmtH(st.ownerHours)} saat</b>
           </div>
           {st.overtime > 0 && (

@@ -3,6 +3,7 @@ import type { GameState, Shop } from '../../game/types';
 import { drawScene, drawStaticPreview, newSceneState, SH, SW, type SceneModel } from './shopScene';
 import { capacity, ownerPresent } from '../../game/engine/demand';
 import { shopHours } from '../../game/engine/hours';
+import { ownerSpot } from '../../game/engine/ownerSpot';
 import { useGame } from '../../store';
 
 // Sahnelerin ortak saati: oyun akarken döner, durunca durur
@@ -57,6 +58,7 @@ export function sceneModel(g: GameState, shop: Shop): SceneModel {
     brandColor: shop.usesBrand && g.company.brand.registered ? g.company.brand.color : undefined,
     seed: hash,
     city: shop.cityId,
+    ownerSpot: ownerSpot(g, shop),
     openH: shopHours(shop).open,
     closeH: shopHours(shop).close,
   };

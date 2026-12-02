@@ -86,7 +86,8 @@ interface Store {
   act: (fn: (s: GameState) => { ok: boolean; msg: string } | void, silent?: boolean) => boolean;
   setSpeed: (v: 0 | 1 | 2 | 3) => void;
   go: (tab: Tab) => void;
-  openShop: (id: string | null, tab?: string) => void;
+  openShop: (id: string | null, tab?: string, focus?: boolean) => void;
+  navFocus: number;
   setShopTab: (t: string) => void;
   setScreen: (s: Screen) => void;
   resolve: (uid: string, choice: number) => void;
@@ -216,10 +217,12 @@ export const useGame = create<Store>()(
         st.tab = tab;
         if (tab !== 'dukkanlar') st.shopId = null;
       }),
-    openShop: (id, tab) =>
+    navFocus: 0,
+    openShop: (id, tab, focus) =>
       set((st) => {
         st.tab = 'dukkanlar';
         st.shopId = id;
+        if (focus) st.navFocus += 1;
         if (tab) {
           st.shopTab = tab;
           if (st.game && tab !== 'ozet') st.game.flags[`tab-${tab}`] = true;
