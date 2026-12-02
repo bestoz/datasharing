@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type { GameState, Shop } from '../../game/types';
-import { drawScene, drawStaticPreview, newSceneState, SH, SW, type SceneModel } from './shopScene';
+import { drawScene, drawStaticPreview, newSceneState, SH, SW, visual, type SceneModel } from './shopScene';
 import { capacity, ownerPresent } from '../../game/engine/demand';
 import { shopHours } from '../../game/engine/hours';
 import { ownerSpot } from '../../game/engine/ownerSpot';
 import { useGame } from '../../store';
 import { modalsOpen } from '../components';
+import { ambienceDark, playCoin, playShutter } from '../sound';
 
 // Sahnelerin ortak saati: oyun akarken döner, durunca durur
 let clockHour = 7.6;
@@ -86,16 +87,33 @@ export function ShopCanvas({ g, shop, animate = true }: { g: GameState; shop: Sh
     let raf = 0;
     let last = performance.now();
     let acc = 0;
+    let coins = 0;
+    let shut = -1;
     const loop = (now: number) => {
       const dt = Math.min(100, now - last);
       last = now;
       acc += dt;
       advanceClock(now);
       if (acc >= 66) {
-        drawScene(ctx, live.current ? { ...model.current, tod: clockHour } : model.current, st, now, acc);
+        const m = live.current ? { ...model.current, tod: clockHour } : model.current;
+        drawScene(ctx, m, st, now, acc);
         acc = 0;
+        if (live.current) sounds(m);
       }
       raf = requestAnimationFrame(loop);
+    };
+    // canlı sahnenin sesleri: kasaya para girince, kepenk inip kalkınca
+    const sounds = (m: SceneModel) => {
+      const running = useGame.getState().speed > 0 && !modalsOpen() && !document.hidden;
+      if (running && st.coins.length > coins) playCoin();
+      coins = st.coins.length;
+      const V = visual(m);
+      ambienceDark(V.dark);
+      if (shut >= 0 && running && !m.closed) {
+        if (shut === 0 && V.shut > 0) playShutter(false);
+        else if (shut >= 1 && V.shut < 1) playShutter(true);
+      }
+      shut = V.shut;
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);

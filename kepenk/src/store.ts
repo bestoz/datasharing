@@ -7,6 +7,7 @@ import { resolveEvent, dismissEvent } from './game/engine/events';
 import { fmtDate, fmtTL } from './game/engine/util';
 import { checkUnlocks, type Notice } from './game/engine/unlocks';
 import { checkAchievements } from './game/engine/achievements';
+import { playBadge } from './ui/sound';
 
 export type Screen = 'menu' | 'new' | 'game';
 export type Tab = 'genel' | 'dukkanlar' | 'harita' | 'finans' | 'sirket' | 'piyasa' | 'ayarlar';
@@ -248,6 +249,7 @@ export const useGame = create<Store>()(
         if (st.game.ending) st.speed = 0;
       });
       if (autosave && get().game) writeSave('auto', get().game!);
+      if (badges.length) playBadge();
       for (const b of badges) get().toast(`Yeni rozet: ${b}`);
     },
     act: (fn, silent) => {

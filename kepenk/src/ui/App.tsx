@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { setAmbience } from './sound';
 import { markIntendedScroll, useGame, type Tab } from '../store';
 import { dateOf } from '../game/engine/util';
 import { TAB_UNLOCKS, navOpen, tabIsNew } from '../game/engine/unlocks';
@@ -24,7 +25,7 @@ const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
   { id: 'finans', icon: 'wallet', label: 'Finans', short: 'Finans' },
   { id: 'sirket', icon: 'building', label: 'Şirket', short: 'Şirket' },
   { id: 'piyasa', icon: 'news', label: 'Piyasa & Haber', short: 'Piyasa' },
-  { id: 'ayarlar', icon: 'sliders', label: 'Kayıt & Ayarlar', short: 'Kayıt' },
+  { id: 'ayarlar', icon: 'sliders', label: 'Kayıt & Ayarlar', short: 'Ayarlar' },
 ];
 
 // Bir oyun gününün gerçek süresi (ms): normal, hızlı, çok hızlı
@@ -268,8 +269,16 @@ function GameView() {
   );
 }
 
+/** Oyun ekranındayken sokak sesi */
+function useAmbience(screen: string) {
+  useEffect(() => {
+    setAmbience(screen === 'game');
+  }, [screen]);
+}
+
 export default function App() {
   const screen = useGame((s) => s.screen);
+  useAmbience(screen);
   useTicker();
   useAutoSaveOnHide();
   useKeys();
