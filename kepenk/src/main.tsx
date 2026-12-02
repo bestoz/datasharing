@@ -2,6 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './ui/App';
 import './ui/styles.css';
+import './ui/theme-light.css';
+import { initTheme } from './ui/theme';
+initTheme();
 import { useGame } from './store';
 
 // geliştirme sırasında testler için

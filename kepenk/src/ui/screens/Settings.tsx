@@ -5,6 +5,7 @@ import { Btn, Modal, Panel } from '../components';
 import { HowTo } from './MainMenu';
 import { takeVacation, joinEsnafOdasi } from '../../game/engine/actions';
 import { fmtTL } from '../../game/engine/util';
+import { setThemePref, themePref, type ThemePref } from '../theme';
 
 export default function Settings() {
   const g = useGame((s) => s.game)!;
@@ -37,6 +38,7 @@ export default function Settings() {
           <p>Oyun her hafta kendiliğinden kaydedilir.</p>
         </div>
       </div>
+      <ThemePanel />
       <div className="grid g2">
         <Panel title="Kayıt yuvaları">
           <div className="col">
@@ -187,3 +189,36 @@ export default function Settings() {
   );
 }
 
+
+function ThemePanel() {
+  const [p, setP] = useState<ThemePref>(themePref());
+  const opts: [ThemePref, string][] = [
+    ['system', 'Sistem'],
+    ['dark', 'Koyu'],
+    ['light', 'Açık'],
+  ];
+  return (
+    <Panel title="Görünüm">
+      <div className="setting">
+        <div className="sl">
+          <b>Tema</b>
+          <small>Sistem seçiliyse telefonunun ya da bilgisayarının ayarına göre açılır</small>
+        </div>
+        <div className="pill-group">
+          {opts.map(([v, l]) => (
+            <button
+              key={v}
+              className={p === v ? 'on' : ''}
+              onClick={() => {
+                setThemePref(v);
+                setP(v);
+              }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+    </Panel>
+  );
+}
