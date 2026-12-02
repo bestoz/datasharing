@@ -39,17 +39,17 @@ export function CareerLadder({ g }: { g: GameState }) {
   const maxTier = Math.max(0, ...g.shops.map((s) => s.tier));
   const branded = g.shops.filter((s) => s.usesBrand).length;
   const steps = [
-    { label: '🏪 İlk dükkan', done: g.stats.shopsOpened > 0 },
-    { label: '⬆️ Dükkanı büyüt', done: maxTier >= 1 },
-    { label: '🏪🏪 İkinci şube', done: g.peakShops >= 2 },
-    { label: '🏛️ Limited şirket', done: g.company.legalForm !== 'sahis' },
-    { label: '®️ Marka', done: g.company.brand.registered },
-    { label: '🔗 Zincir (3+ markalı)', done: branded >= 3 },
-    { label: '🏭 Kendi ürünün', done: g.company.privateLabels.length > 0 },
-    { label: '🏢 A.Ş.', done: g.company.legalForm === 'anonim' || g.company.legalForm === 'holding' },
-    { label: '🤝 Franchise', done: g.company.franchises.length > 0 },
-    { label: '🏦 Holding', done: g.company.legalForm === 'holding' },
-    { label: '🌍 Yurt dışı', done: g.company.abroad.length > 0 },
+    { label: 'İlk dükkan', done: g.stats.shopsOpened > 0 },
+    { label: 'Dükkanı büyüt', done: maxTier >= 1 },
+    { label: 'İkinci şube', done: g.peakShops >= 2 },
+    { label: 'Limited şirket', done: g.company.legalForm !== 'sahis' },
+    { label: 'Marka', done: g.company.brand.registered },
+    { label: 'Zincir (3+ markalı)', done: branded >= 3 },
+    { label: 'Kendi ürünün', done: g.company.privateLabels.length > 0 },
+    { label: 'A.Ş.', done: g.company.legalForm === 'anonim' || g.company.legalForm === 'holding' },
+    { label: 'Franchise', done: g.company.franchises.length > 0 },
+    { label: 'Holding', done: g.company.legalForm === 'holding' },
+    { label: 'Yurt dışı', done: g.company.abroad.length > 0 },
   ];
   const now = steps.findIndex((s) => !s.done);
   return (
@@ -78,6 +78,56 @@ export function Feed({ g, shopId, limit = 80 }: { g: GameState; shopId?: string;
   );
 }
 
+
+/** Oyuncuyu çeken bir sonraki somut hedef */
+function nextGoal(g: GameState): { title: string; why: string; pct?: number; detail?: string; btn?: { label: string; shopId?: string; tab?: string } } | null {
+  const sh = g.shops[0];
+  if (!sh) return null;
+  const m = g.month;
+  const monthProfit = m.revenue + m.income - (m.cogs + m.waste + m.theft + m.rent + m.wages + m.utilities + m.marketing + m.repairs + m.fines + m.interest + m.tax + m.other);
+  const dom = new Date(Date.UTC(2026, 0, 1) + g.day * 86400000).getUTCDate();
+  if (!g.monthly.length)
+    return { title: 'İlk ayı tamamla', why: 'Ay sonunda kira ve maaşlar ödenir, ilk kâr-zarar tablon çıkar. Rafların dolu, fiyatların makul olsun.', pct: dom / 30, detail: `Ay sonuna ${Math.max(1, 31 - dom)} gün · bu ay şu ana kadar ${monthProfit >= 0 ? '+' : '−'}${fmtTL(Math.abs(monthProfit))}` };
+  if (!g.monthly.some((x) => x.profit > 0))
+    return { title: 'Bir ayı kârla kapat', why: 'Kâr eden dükkan büyüyebilir. Pahalıysan müşteri kaçar, ucuzsan kâr kalmaz. Danışmanın önerilerine göz at.', detail: `Bu ay şu ana kadar ${monthProfit >= 0 ? '+' : '−'}${fmtTL(Math.abs(monthProfit))}`, btn: { label: 'Fiyatlara bak', shopId: sh.id, tab: 'urunler' } };
+  const maxTier = Math.max(...g.shops.map((x) => x.tier));
+  if (maxTier < 1) {
+    const big = g.shops.find((x) => x.tier === 0)!;
+    const next = getLine(big.lineId).tiers[1];
+    const cost = next.cost * g.econ.priceIndex;
+    const pct = Math.min(1, Math.min(big.reputation / next.minRep, Math.max(0, g.cash) / cost, (g.day - big.openedDay) / 90));
+    return { title: `Dükkanı büyüt: ${next.name}`, why: 'Daha büyük dükkan daha çok müşteri ve yeni reyonlar demek. İtibar, birikim ve en az 3 aylık tecrübe gerekir.', pct, detail: `İtibar ${Math.round(big.reputation)}/${next.minRep} · Kasa ${fmtTL(Math.max(0, g.cash))}/${fmtTL(cost)}` };
+  }
+  if (g.peakShops < 2) {
+    const target = 1_000_000 * g.econ.priceIndex;
+    return { title: 'İkinci dükkanı aç', why: 'Bir şube daha açınca kazanç katlanır ama yönetmek zorlaşır. İyi bir müdür ya da güvendiğin bir çalışan şart.', pct: Math.min(1, Math.max(0, g.cash) / target), detail: `Kasa ${fmtTL(Math.max(0, g.cash))} / yaklaşık ${fmtTL(target)}` };
+  }
+  return null;
+}
+
+function NextGoal({ g }: { g: GameState }) {
+  const openShop = useGame((s) => s.openShop);
+  const goal = nextGoal(g);
+  if (!goal) return null;
+  return (
+    <div className="goal">
+      <div className="goal-h">Sıradaki hedef</div>
+      <b className="goal-t">{goal.title}</b>
+      <p className="goal-w">{goal.why}</p>
+      {goal.pct !== undefined && (
+        <div className="goal-bar">
+          <div style={{ width: `${Math.round(goal.pct * 100)}%` }} />
+        </div>
+      )}
+      {goal.detail && <div className="goal-d">{goal.detail}</div>}
+      {goal.btn && goal.btn.shopId && (
+        <button className="chip go" onClick={() => openShop(goal.btn!.shopId!, goal.btn!.tab, true)}>
+          {goal.btn.label} →
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const g = useGame((s) => s.game)!;
@@ -119,9 +169,10 @@ export default function Dashboard() {
                 {live.stats.length > 0 && <Tag>{live.stats[live.stats.length - 1].customers} müşteri dün</Tag>}
               </div>
             </div>
-            <NewsList g={g} limit={4} />
+            <NewsList g={g} limit={3} />
           </div>
           <div className="col" style={{ gap: 10 }}>
+            <NextGoal g={g} />
             {g.shops.length > 1 && (
               <select value={live.id} onChange={(e) => setLiveId(e.target.value)}>
                 {g.shops.map((s) => (
@@ -131,10 +182,6 @@ export default function Dashboard() {
                 ))}
               </select>
             )}
-            <div className="grid g2">
-              <Stat label="Kasadaki para" value={<Money v={g.cash} />} tone={g.cash < 0 ? 'bad' : undefined} sub={<>Eksi limit {fmtTL(overdraftLimit(g))} <Hint text={GLOSSARY.kmh} /></>} />
-              <Stat label="Geçen ay" value={last ? <Money v={last.profit} sign /> : '—'} tone={last ? (last.profit >= 0 ? 'good' : 'bad') : undefined} sub={last ? (last.profit >= 0 ? 'kâr' : 'zarar') : 'ilk ay sürüyor'} />
-            </div>
             <Panel title="Durum">
               <div className="status">
                 {status.map((t, i) => (
@@ -167,23 +214,8 @@ export default function Dashboard() {
             )}
           </div>
         </Panel>
-        <div className="col" style={{ gap: 14 }}>
-          <div className="grid g2">
-            <Stat label="Net servet" value={fmtTL(nw)} sub={<>Borç {fmtTL(totalDebt(g))} <Hint text={GLOSSARY.netdeger} /></>} />
-            <Stat label="Kredi notu" value={`${Math.round(g.company.creditScore)}/100`} sub={<>Bankanın sana güveni <Hint text={GLOSSARY.kredinotu} /></>} />
-          </div>
-        </div>
       </div>
-      <div className="grid g2">
-        <Panel title="Kasadaki para">
-          <p className="caption">{hist.length > 5 ? (cashChange >= 0 ? `Son 6 ayda kasan ${fmtTL(cashChange)} büyüdü.` : `Son 6 ayda kasandan ${fmtTL(-cashChange)} eridi.`) : 'Birkaç gün sonra burada kasanın nasıl değiştiğini göreceksin.'} Çizgi yukarı gidiyorsa iyi.</p>
-          <LineChart data={hist.map((h) => h.cash)} labelOf={(i) => fmtDate(hist[i].day)} />
-        </Panel>
-        <Panel title="Aylık kâr / zarar">
-          <p className="caption">{months.length ? `Son ${months.length} ayın ${profitMonths} tanesinde kâr ettin. Yeşil = kâr, kırmızı = zarar.` : 'İlk ay kapanınca burada göreceksin. Yeşil kâr, kırmızı zarar demek.'}</p>
-          <BarChart data={months.map((m) => m.profit)} labels={months.map((m) => m.label)} />
-        </Panel>
-      </div>
+      {g.shops.length > 1 && (
       <Panel title="Dükkanların" className="flush">
         <table className="t stack">
           <thead>
@@ -219,9 +251,7 @@ export default function Dashboard() {
           </tbody>
         </table>
       </Panel>
-      <Panel title="Kariyer yolu">
-        <CareerLadder g={g} />
-      </Panel>
+      )}
     </div>
   );
 }

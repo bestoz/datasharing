@@ -2,7 +2,7 @@
 import { getNb } from '../data/cities';
 import { getLine } from '../data/lines';
 import type { B2BContract, GameState, Shop } from '../types';
-import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, ek } from './util';
 
 export interface B2BDef {
   label: string;
@@ -180,7 +180,7 @@ export function joinPlatform(s: GameState, shopId: string, pid: string) {
   if (s.cash < cost) return { ok: false, msg: 'Kurulum ücreti için para yok.' };
   spend(s, cost, 'marketing');
   sh.platforms.push(pid);
-  addLog(s, `${p.icon} ${sh.name} artık ${p.name}'de! Paket siparişler başlıyor.`, 'good', sh.id);
+  addLog(s, `${p.icon} ${sh.name} artık ${ek(p.name, 'de')}! Paket siparişler başlıyor.`, 'good', sh.id);
   return { ok: true, msg: `${p.name} üyeliği aktif.` };
 }
 

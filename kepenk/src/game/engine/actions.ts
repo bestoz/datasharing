@@ -8,7 +8,7 @@ import { shopValue } from './finance';
 import { createShop, openingCost, initProducts, ensureCompetitors } from './init';
 import { postJobAd, severance, ROLE_INFO } from './staff';
 import { HOURS_UNLOCK_DAY, hoursUnlocked } from './hours';
-import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap, ek } from './util';
 
 export type Result = { ok: boolean; msg: string };
 const ok = (msg: string): Result => ({ ok: true, msg });
@@ -24,7 +24,7 @@ function need(s: GameState, cost: number): boolean {
 export function setOwnerShop(s: GameState, shopId: string | null): Result {
   s.owner.shopId = shopId;
   const sh = shopId ? findShop(s, shopId) : null;
-  return ok(sh ? `Artık ${sh.name}'da tezgahın başındasın.` : 'Artık dükkanlarda çalışmıyorsun. İşleri uzaktan yönetiyorsun.');
+  return ok(sh ? `Artık ${ek(sh.name, 'de')} tezgahın başındasın.` : 'Artık dükkanlarda çalışmıyorsun. İşleri uzaktan yönetiyorsun.');
 }
 
 export function takeVacation(s: GameState, days: number): Result {
@@ -83,8 +83,8 @@ export function setShopSetting<K extends 'hours' | 'sundayOpen' | 'sktPolicy' | 
   const sh = findShop(s, shopId);
   if (!sh) return fail('Dükkan yok');
   sh[key] = value;
-  if (key === 'veresiye' && value) addLog(s, `📒 ${sh.name}'da veresiye defteri açıldı. Mahalle memnun, tahsilat riskli.`, 'info', sh.id);
-  if (key === 'askidaEkmek' && value) addLog(s, `🍞 ${sh.name}'da “askıda” uygulaması başladı. Mahallede adın hayırla anılıyor.`, 'good', sh.id);
+  if (key === 'veresiye' && value) addLog(s, `📒 ${ek(sh.name, 'de')} veresiye defteri açıldı. Mahalle memnun, tahsilat riskli.`, 'info', sh.id);
+  if (key === 'askidaEkmek' && value) addLog(s, `🍞 ${ek(sh.name, 'de')} “askıda” uygulaması başladı. Mahallede adın hayırla anılıyor.`, 'good', sh.id);
   return ok('Ayar kaydedildi.');
 }
 
@@ -295,7 +295,7 @@ export function giveRaise(s: GameState, shopId: string, staffId: string, pct: nu
   if (!st) return fail('Bulunamadı');
   st.wage = Math.round(st.wage * (1 + pct));
   st.morale = clamp(st.morale + pct * 120, 0, 100);
-  return ok(`${st.name}'e %${Math.round(pct * 100)} zam yapıldı.`);
+  return ok(`${ek(st.name, 'e')} %${Math.round(pct * 100)} zam yapıldı.`);
 }
 
 export function toggleInsured(s: GameState, shopId: string, staffId: string): Result {
@@ -609,7 +609,7 @@ export function relocateShop(s: GameState, shopId: string, nbId: string): Result
   sh.decor.condition = 100;
   if (sh.usesBrand && s.company.brand.registered) sh.name = `${s.company.brand.name} ${nb.name}`;
   ensureCompetitors(s, sh.lineId, nbId);
-  addLog(s, `🚚 ${sh.name} ${nb.name}'a taşınıyor (10 gün).`, 'info', sh.id);
+  addLog(s, `🚚 ${sh.name} ${ek(nb.name, 'e')} taşınıyor (10 gün).`, 'info', sh.id);
   return ok('Taşınma başladı.');
 }
 

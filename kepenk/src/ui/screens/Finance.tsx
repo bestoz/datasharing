@@ -41,7 +41,6 @@ export default function Finance() {
         </div>
       </div>
       <div className="grid g5">
-        <Stat label="Nakit" value={<Money v={g.cash} />} />
         <Stat label="Eksi limit (KMH)" value={fmtTL(overdraftLimit(g))} sub={<>Kasa eksiye düşerse kullanılır <Hint text={GLOSSARY.kmh} /></>} />
         <Stat label="Toplam borç" value={fmtTL(totalDebt(g))} sub={`${g.loans.length} kredi`} />
         <Stat label="Kredi notu" sub={<Hint text={GLOSSARY.kredinotu} />} value={Math.round(g.company.creditScore)} tone={g.company.creditScore < 30 ? 'bad' : g.company.creditScore > 70 ? 'good' : undefined} />
@@ -50,7 +49,8 @@ export default function Finance() {
       <div className="grid g2">
         <Panel title="Kredi teklifleri">
           <div className="col">
-            {offers.map((o) => (
+            {offers.some((o) => !o.available) && <div className="small muted">Büyüdükçe ve şirketleştikçe daha büyük ve ucuz krediler açılır.</div>}
+            {offers.filter((o) => o.available).map((o) => (
               <div key={o.kind} className={`card ${o.available ? '' : 'off'}`} style={{ cursor: 'default' }}>
                 <div className="row between">
                   <b>{o.name}</b>
@@ -110,7 +110,7 @@ export default function Finance() {
               ))}
             </tbody>
           </table>
-          {!g.loans.length && <div className="empty" style={{ margin: 12 }}>Borcun yok. 👏</div>}
+          {!g.loans.length && <div className="empty" style={{ margin: 12 }}>Borcun yok.</div>}
         </Panel>
       </div>
       <div className="grid g2">
@@ -139,7 +139,7 @@ export default function Finance() {
               </Btn>
             )}
             <b style={{ marginTop: 6 }}>Ortak bul</b>
-            {partnerOffers(g).map((o, i) => (
+            {partnerOffers(g).filter((o) => o.available).map((o, i) => (
               <div key={i} className={`setting ${o.available ? '' : 'disabled'}`}>
                 <div className="sl">
                   <span>
@@ -152,7 +152,7 @@ export default function Finance() {
                 </Btn>
               </div>
             ))}
-            <Help>Şirket değeri ~{fmtTL(companyValuation(g))}. Ortaklar her ay kârdan pay alır; memnun değillerse kavga çıkar. Zor günde aileden/mahalleden ortak, büyüyünce yatırımcı.</Help>
+            <Help>Şirket değeri ~{fmtTL(companyValuation(g))}. Ortaklar her ay kârdan pay alır. Memnun değillerse kavga çıkar. Zor günde aileden/mahalleden ortak, büyüyünce yatırımcı.</Help>
           </div>
         </Panel>
         <Panel title="Vergi & fiş politikası">

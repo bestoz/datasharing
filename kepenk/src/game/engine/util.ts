@@ -139,3 +139,28 @@ export function hitap(s: GameState, kind: 'abi' | 'amca' | 'ogul' | 'baba' | 'ad
       return k ? 'Hanım' : 'Bey';
   }
 }
+
+/** Türkçe ek: ünlü uyumu ve sert ünsüzlere göre ("Köşe Market'in", "Kafe'de", "Market'te") */
+export function ek(word: string, kind: 'de' | 'den' | 'e' | 'in' | 'i'): string {
+  const w = word.trim();
+  if (!w) return w;
+  const low = w.toLocaleLowerCase('tr-TR');
+  const last = low[low.length - 1];
+  let v = 'e';
+  for (let i = low.length - 1; i >= 0; i--) {
+    if ('aeıioöuü'.includes(low[i])) {
+      v = low[i];
+      break;
+    }
+  }
+  const endsVowel = 'aeıioöuü'.includes(last);
+  const hard = 'çfhkpsşt'.includes(last);
+  const front = 'eiöü'.includes(v);
+  const a = front ? 'e' : 'a';
+  if (kind === 'de') return `${w}'${hard ? 't' : 'd'}${a}`;
+  if (kind === 'den') return `${w}'${hard ? 't' : 'd'}${a}n`;
+  if (kind === 'e') return `${w}'${endsVowel ? 'y' : ''}${a}`;
+  const h = ({ a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' } as Record<string, string>)[v] ?? 'i';
+  if (kind === 'i') return `${w}'${endsVowel ? 'y' : ''}${h}`;
+  return `${w}'${endsVowel ? 'n' : ''}${h}n`;
+}

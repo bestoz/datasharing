@@ -20,7 +20,7 @@ import { ownerSpot, SPOT_TEXT } from '../../game/engine/ownerSpot';
 import { TAB_INTRO, nextTab, tabIsNew, tabOpen } from '../../game/engine/unlocks';
 import { NewsList } from '../shared/News';
 import { HOURS_UNLOCK_DAY, defaultHours, fmtHour, hoursUnlocked, lateIsNormal, shopHours, staffing } from '../../game/engine/hours';
-import { Bar, Btn, Dots, GLOSSARY, Help, Hint, LineChart, Modal, Money, Panel, Stars, Stat, Tag } from '../components';
+import { Bar, Btn, Dots, GLOSSARY, Help, Hint, LineChart, Modal, Money, Panel, Stars, Stat, Tag, useIsMobile } from '../components';
 import { ShopCanvas } from '../pixel/ShopCanvas';
 import { Feed } from '../screens/Dashboard';
 import { SegmentBar, SignStyle } from '../shared/Pickers';
@@ -91,7 +91,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
             {shop.usesBrand && <Tag tone="info">®️ Markalı</Tag>}
           </div>
           <p>
-            {nb.name}, {nb.district} · {getCity(shop.cityId).name} · Açılış {fmtDate(shop.openedDay)}
+            {nb.district && nb.district !== nb.name ? `${nb.name}, ${nb.district}` : nb.name} · {getCity(shop.cityId).name}
           </p>
         </div>
         <div className="row">
@@ -128,7 +128,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
       </div>
       <div className="shop-nav" ref={navRef} style={{ ['--n' as string]: cols }}>
         {tabs.map((x) => (
-          <button key={x.id} className={`sn-tab ${x.id === tab ? 'on' : ''}`} onClick={() => pick(x.id)}>
+          <button key={x.id} className={`sn-tab ${x.id === tab ? 'on' : ''}`} onClick={() => pick(x.id, true)}>
             <Icon name={x.icon} size={20} />
             <span className="sn-l">{x.label}</span>
             <span className="sn-s">{x.short}</span>
@@ -246,37 +246,48 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
     <div>
       <div className="shop-hero">
         <div className="col">
-          <div className="grid g4 ov-stats">
-            <Stat label="Müşteri/gün (7g ort.)" value={Math.round(avg('customers'))} sub={`Kapasite ${Math.round(cap)} · kaçan ${Math.round(avg('turned'))}`} tone={avg('turned') > avg('customers') * 0.15 ? 'warn' : undefined} />
+          <div className="grid g3 ov-stats">
+            <Stat label="Müşteri/gün" value={Math.round(avg('customers'))} sub={`Kapasite ${Math.round(cap)} · kaçan ${Math.round(avg('turned'))}`} tone={avg('turned') > avg('customers') * 0.15 ? 'warn' : undefined} />
             <Stat label="Ciro/gün" value={fmtTL(avg('revenue'))} sub={`Bu ay ${fmtTL(shop.month.revenue)}`} />
-            <Stat label="Günlük kâr (tahmini)" value={<Money v={avg('profit')} />} sub={<>Geçen ay <Money v={shop.lastMonth.profit} /></>} />
-            <Stat label="Pazar payı" value={fmtPct(share, 0)} sub={<>Semtte günde ~{Math.round(pot)} kişi bu işten alışveriş yapıyor <Hint text={GLOSSARY.pazarpayi} /></>} />
+            <Stat label="Günlük kâr" value={<Money v={avg('profit')} />} sub={<>Geçen ay <Money v={shop.lastMonth.profit} /></>} />
           </div>
           <Bar value={shop.reputation} tone="auto" label={<><span>Müşteri memnuniyeti (itibar) <Hint text={GLOSSARY.itibar} /></span><span>{Math.round(shop.reputation)}/100</span></>} />
           <Bar value={shop.awareness} label={<><span>Bilinirlik <Hint text={GLOSSARY.bilinirlik} /></span><span>{Math.round(shop.awareness)}/100</span></>} />
-          <Bar value={shop.decor.condition} tone="auto" label={<><span>Dükkan bakımı</span><span>{Math.round(shop.decor.condition)}%</span></>} />
-          <Bar value={shop.equipment.condition} tone="auto" label={<><span>{line.equipment}</span><span>{Math.round(shop.equipment.condition)}%</span></>} />
+          {shop.decor.condition < 60 && <Bar value={shop.decor.condition} tone="auto" label={<><span>Dükkan bakımı (düşük)</span><span>{Math.round(shop.decor.condition)}%</span></>} />}
+          {shop.equipment.condition < 60 && <Bar value={shop.equipment.condition} tone="auto" label={<><span>{line.equipment} (yıpranmış)</span><span>{Math.round(shop.equipment.condition)}%</span></>} />}
           <div className="row between">
             <span>
               <Stars n={shop.rating} /> {shop.rating.toFixed(1)} <span className="muted small">({shop.reviewCount} yorum)</span>
             </span>
-            <span className="muted small">Dükkan değeri {fmtTL(shopValue(g, shop))}</span>
           </div>
         </div>
       </div>
       <div className="grid g3">
-        <Panel title="Müşteri (son 60 gün)">
-          <LineChart data={st.map((x) => x.customers)} format={(v) => `${Math.round(v)} müşteri`} labelOf={(i) => fmtDate(st[i].day)} />
-        </Panel>
-        <Panel title="Seni seçme sebepleri">
-          {factors.map(([n, v, d]) => (
-            <div key={n} className="kv" title={d}>
-              <span>{n}</span>
-              <b className={v >= 1.03 ? 'good' : v <= 0.95 ? 'bad' : ''}>{v >= 1 ? '▲' : '▼'} {Math.round(v * 100)}%</b>
-            </div>
-          ))}
+        <Panel title="Müşteri seni neden seçiyor?">
+          {(() => {
+            const sorted = [...factors].sort((a, b) => b[1] - a[1]);
+            const strong = sorted.filter((f) => f[1] >= 1.03).slice(0, 3);
+            const weak = sorted.filter((f) => f[1] <= 0.97).reverse().slice(0, 3);
+            return (
+              <div className="sw">
+                <div>
+                  <b className="good">Güçlü yanların</b>
+                  {strong.length ? strong.map(([n, , d]) => <div key={n} className="sw-i up"><span>{n}</span><small>{d}</small></div>) : <div className="small muted">Henüz öne çıkan bir yanın yok.</div>}
+                </div>
+                <div>
+                  <b className="bad">Geliştirmen gerekenler</b>
+                  {weak.length ? weak.map(([n, , d]) => <div key={n} className="sw-i down"><span>{n}</span><small>{d}</small></div>) : <div className="small muted">Belirgin bir eksiğin yok, böyle devam.</div>}
+                </div>
+              </div>
+            );
+          })()}
         </Panel>
         <Panel title="Büyüme">
+          {g.owner.shopId === shop.id && (
+            <div className="spot-next" style={{ marginBottom: 10 }}>
+              <b>Patron olarak yerin: {SPOT_TEXT[ownerSpot(g, shop)].here}.</b> {SPOT_TEXT[ownerSpot(g, shop)].next ?? ''}
+            </div>
+          )}
           {next ? (
             <div className="col">
               <div>
@@ -286,7 +297,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
                 Kapasite {line.tiers[shop.tier].capacity} → {next.capacity}, kira x{(next.rentMult / line.tiers[shop.tier].rentMult).toFixed(1)}, yeni reyonlar açılır. Gereken itibar {next.minRep}.
               </div>
               <Btn kind="primary" disabled={!can.ok || g.cash < A.tierUpgradeCost(g, shop)} onClick={() => act((s) => A.upgradeTier(s, shop.id))}>
-                🏗️ Büyüt ({fmtTL(A.tierUpgradeCost(g, shop))})
+                Büyüt ({fmtTL(A.tierUpgradeCost(g, shop))})
               </Btn>
               {!can.ok && <div className="small warn">{can.msg}</div>}
             </div>
@@ -294,7 +305,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
             <div className="muted">En büyük seviyedesin. Şube açarak zincirleş!</div>
           )}
           <div style={{ marginTop: 10 }}>
-            <div className="small muted">Kendi bilgin: Patron burada çalışırsa çalışan kaçağı olmaz, itibar ve kapasite artar.</div>
+            <div className="small muted">İpucu: Patron burada çalışırsa çalışan kaçağı olmaz, itibar ve kapasite artar.</div>
           </div>
         </Panel>
       </div>
@@ -311,13 +322,14 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
   const avail = line.categories.filter((c) => categoryAvailable(g, shop, c));
   const locked = line.categories.filter((c) => !categoryAvailable(g, shop, c) && (c.maxTier === undefined || shop.tier <= c.maxTier));
   const nb = getNb(shop.nbId);
+  const mobile = useIsMobile(720);
   return (
     <div className="col" style={{ gap: 14 }}>
       <Panel
         title="Ürün grupları & fiyatlar"
         right={
           <div className="row">
-            <span className="small muted">Tümü:</span>
+            <span className="small muted">Tüm fiyatlar:</span>
             {[0.9, 1, 1.1, 1.2, 1.35].map((m) => (
               <Btn key={m} small onClick={() => act((s) => A.setAllPrices(s, shop.id, m))}>
                 %{Math.round(m * 100)}
@@ -327,6 +339,53 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
         }
         className="flush"
       >
+        {mobile ? (
+          <div className="pc-list">
+            {avail.map((c) => {
+              const p = shop.products[c.id];
+              const mp = marketPrice(g, c);
+              const uc = unitCost(g, shop, c);
+              const price = mp * p.priceMult;
+              const days = p.avgSales > 0 ? p.stock / p.avgSales : 0;
+              const pl = priceLabel(p.priceMult, nb.pp);
+              return (
+                <div key={c.id} className={`pc ${p.enabled ? '' : 'off'}`}>
+                  <div className="pc-h">
+                    <b>{c.name}</b>
+                    <span className={`pc-s ${!c.service && days < 0.6 ? 'bad' : ''}`}>{c.service ? 'Hizmet' : `Stok ${fmtNum(p.stock)} ${c.unit} · ${days.toFixed(1).replace('.', ',')} gün`}</span>
+                  </div>
+                  {p.enabled ? (
+                    <>
+                      <div className="slider">
+                        <input type="range" min={60} max={250} step={5} value={Math.round(p.priceMult * 100)} onChange={(e) => act((s) => A.setPrice(s, shop.id, c.id, Number(e.target.value) / 100), true)} />
+                        <span className="pc-p">{fmtTL(price)}</span>
+                      </div>
+                      <div className="pc-m">
+                        <span className={pl.cls}>{pl.text}</span> · satış başı {price - uc >= 0 ? 'kâr' : 'zarar'} {fmtTL(Math.abs(price - uc))}
+                      </div>
+                      <div className="pc-f">
+                        <span>
+                          Piyasa {fmtTL(mp)} · Alış {fmtTL(uc)} · Günde {fmtNum(p.avgSales)} satış
+                          {p.lostToday > 0.5 && <span className="bad"> · {fmtNum(p.lostToday)} kaçtı</span>}
+                        </span>
+                        <button className="link" onClick={() => act((s) => A.toggleCategory(s, shop.id, c.id))}>
+                          Satıştan kaldır
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="pc-f">
+                      <span>Satışta değil.</span>
+                      <button className="link" onClick={() => act((s) => A.toggleCategory(s, shop.id, c.id))}>
+                        Satışa koy
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
         <table className="t stack">
           <thead>
             <tr>
@@ -357,7 +416,7 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
                   <td>
                     <b>{c.name}</b>
                     <div className="small muted">
-                      {c.service ? 'Hizmet' : `${c.perish >= 0.1 ? '⚠️ Çabuk bozulur' : c.perish > 0 ? 'Bozulabilir' : 'Dayanıklı'}`}
+                      {c.service ? 'Hizmet' : `${c.perish >= 0.1 ? 'Çabuk bozulur' : c.perish > 0 ? 'Bozulabilir' : 'Dayanıklı'}`}
                       {c.premium ? ` · Lüks %${Math.round(c.premium * 100)}` : ''}
                       {c.imported ? ' · İthal (kur riski)' : ''}
                     </div>
@@ -395,6 +454,7 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
             })}
           </tbody>
         </table>
+        )}
         <div style={{ padding: '8px 12px' }}>
           <Help>
             Kaydırıcıyı sağa çekersen fiyat artar: her satıştan daha çok kazanırsın ama daha az kişi alır. Orta nokta piyasa fiyatıdır. Bu semtte ({nb.name}) alım gücü {nb.pp}/5: {nb.pp <= 2 ? 'müşteri fiyata çok hassas, pahalı ve lüks ürün zor satar.' : nb.pp >= 4 ? 'müşteri kaliteye önem verir, biraz pahalı olmak sorun değil.' : 'dengeli bir müşteri kitlesi.'} Ani büyük zamlar müşteride kötü iz bırakır.
@@ -411,7 +471,7 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
             return (
               <div key={c.id} className={`card ${reason ? 'off' : ''}`} style={{ cursor: 'default' }}>
                 <div className="card-h" style={{ fontSize: 14 }}>
-                  {c.imported ? '🚢' : c.tekel ? '🚬' : '🧺'} {c.name}
+                  {c.name}
                 </div>
                 <p>
                   Piyasa fiyatı {fmtTL(marketPrice(g, c))}/{c.unit}
@@ -522,7 +582,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
                         </Btn>
                       )}
                       <Btn small kind="primary" onClick={() => startNego(sp.id)}>
-                        🤝 Pazarlık
+                        Pazarlık
                       </Btn>
                     </div>
                   </td>
@@ -564,7 +624,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
               Acil sipariş<small>%15 pahalı, yarın sabah gelir.</small>
             </div>
             <Btn small onClick={() => act((s) => A.expressOrder(s, shop.id))}>
-              📞 Acil sipariş ver
+              Acil sipariş ver
             </Btn>
           </div>
         </Panel>
@@ -596,7 +656,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
             <span>
               Masadaki indirim: <b className="good">%{(nego.discount * 100).toFixed(1)}</b>
             </span>
-            <span className="muted small">Sabır: {'🟢'.repeat(Math.max(0, nego.patience))}</span>
+            <span className="muted small">Sabır: {'●'.repeat(Math.max(0, nego.patience))}</span>
           </div>
           {!nego.done ? (
             <div className="choices">
@@ -685,7 +745,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
                         +%10 zam
                       </Btn>
                       <Btn small disabled={st.skill >= 5} onClick={() => act((s) => A.trainStaff(s, shop.id, st.id))}>
-                        🎓 Kurs
+                        Kurs
                       </Btn>
                       <Btn small kind="danger" onClick={() => ask(`${st.name} işten çıkarılsın mı? Kıdem tazminatı: ${fmtTL(severance(g, st))}`, () => act((s) => A.fire(s, shop.id, st.id)))}>
                         Kov
@@ -725,7 +785,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
               <Help>İyi maaş teklif edersen daha yetenekli adaylar başvurur. İlan ücreti {fmtTL(1500 * g.econ.priceIndex + level * 2500 * g.econ.priceIndex)}.</Help>
             </div>
             <Btn kind="primary" onClick={() => act((s) => A.jobAd(s, shop.id, role, level))}>
-              📰 İlanı yayınla
+              İlanı yayınla
             </Btn>
           </div>
         </Panel>
@@ -778,11 +838,11 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
                 <input type="range" min={Math.round(cand.wage * 0.7)} max={Math.round(cand.wage * 1.4)} step={500} value={wage} onChange={(e) => setWage(Number(e.target.value))} />
                 <b className="mono">{fmtTL(wage)}</b>
               </div>
-              <Help>İstediğinin altında teklif reddedilebilir; üstünde teklif ilk moralini yükseltir.</Help>
+              <Help>İstediğinin altında teklif reddedilebilir. Üstünde teklif ilk günden moralini yükseltir.</Help>
             </div>
             <div className="setting">
               <div className="sl">
-                Sigorta (SGK)<small>Sigortasız: işveren maliyeti %20 düşük; yakalanırsan kişi başı ağır ceza + geriye dönük prim. İş kazasında felaket.</small>
+                Sigorta (SGK)<small>Sigortasız çalıştırmak maliyeti %20 düşürür ama yakalanırsan kişi başı ağır ceza + geriye dönük prim. İş kazasında felaket.</small>
               </div>
               <div className="pill-group">
                 <button className={insured ? 'on' : ''} onClick={() => setInsured(true)}>
@@ -825,7 +885,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
                 Mevcut tarz: <b>{DECOR_MAP[shop.decor.style].name}</b>
               </span>
               <Btn small disabled={shop.decor.condition > 97} onClick={() => act((s) => A.maintainDecor(s, shop.id))}>
-                🖌️ Boya-badana ({fmtTL(A.maintainCost(g, shop))})
+                Boya-badana ({fmtTL(A.maintainCost(g, shop))})
               </Btn>
             </div>
             <Bar value={shop.decor.condition} tone="auto" label={<><span>Bakım durumu</span><span>{Math.round(shop.decor.condition)}%</span></>} />
@@ -887,10 +947,10 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
             {shop.equipment.broken && <div className="alert bad">Arızalı! Kapasite düştü, ürünler hızlı bozuluyor.</div>}
             <div className="row">
               <Btn onClick={() => act((s) => A.repairEquipment(s, shop.id))} disabled={shop.equipment.condition > 97 && !shop.equipment.broken}>
-                🔧 Bakım/tamir ({fmtTL(A.repairCost(g, shop))})
+                Bakım/tamir ({fmtTL(A.repairCost(g, shop))})
               </Btn>
               <Btn kind="primary" disabled={shop.equipment.level >= 2} onClick={() => act((s) => A.upgradeEquipment(s, shop.id))}>
-                ⬆️ Yenile ({fmtTL(A.equipmentUpgradeCost(g, shop))})
+                Yenile ({fmtTL(A.equipmentUpgradeCost(g, shop))})
               </Btn>
             </div>
             <Help>Bakımsız ekipman bozulur: tamir masrafı, kapasite kaybı, bozulan mal. Yeni model daha yavaş yıpranır.</Help>
@@ -998,12 +1058,6 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
             </div>
             <b>Müşteri profili (bugün)</b>
             <SegmentBar nbId={nb.id} />
-            <div className="small muted">
-              {(Object.keys(seg) as Segment[])
-                .filter((k) => seg[k] > 0.05)
-                .map((k) => `${SEGMENT_ICONS[k]} ${SEGMENT_NAMES[k]} %${Math.round(seg[k] * 100)}`)
-                .join(' · ')}
-            </div>
           </div>
         </Panel>
         <Panel title="Komşu esnaf" right={<span className="small muted">Ort. ilişki {Math.round(neighborAvg(shop))}</span>}>
@@ -1089,7 +1143,7 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
                     <div className="row" style={{ gap: 4 }}>
                       {!c.inspected && (
                         <Btn small onClick={() => act((s) => A.inspectCompetitor(s, c.id))}>
-                          🕵️ İncele
+                          İncele
                         </Btn>
                       )}
                       {c.health <= 45 && !c.isChain && (
@@ -1138,7 +1192,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
                   <small>{c.desc}</small>
                 </div>
                 <Btn small disabled={shop.campaigns.some((x) => x.kind === c.id && x.until > g.day)} onClick={() => act((s) => A.startCampaign(s, c.id, shop.id))}>
-                  {fmtTL(A.campaignCost(g, c.id, shop))}
+                  {shop.campaigns.some((x) => x.kind === c.id && x.until > g.day) ? 'Sürüyor' : `Başlat · ${fmtTL(A.campaignCost(g, c.id, shop))}`}
                 </Btn>
               </div>
             ))}
@@ -1172,10 +1226,10 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
         <Panel title="Müşteri yorumları" right={<span><Stars n={shop.rating} /> <b>{shop.rating.toFixed(1)}</b> <span className="muted small">({shop.reviewCount})</span></span>}>
           <div className="row" style={{ marginBottom: 8 }}>
             <Btn small onClick={() => act((s) => reviewIncentive(s, shop.id))} disabled={shop.reviewBoostUntil > g.day}>
-              🍬 “Yorum yapana ikram” ({fmtTL(4000 * g.econ.priceIndex)})
+              “Yorum yapana ikram” ({fmtTL(4000 * g.econ.priceIndex)})
             </Btn>
             <Btn small kind="danger" onClick={() => ask('Sahte yorum satın almak platform kurallarına aykırı. Yakalanırsan puanın çöker. Emin misin?', () => act((s) => buyFakeReviews(s, shop.id)))}>
-              🤖 Sahte yorum satın al
+              Sahte yorum satın al
             </Btn>
           </div>
           <div className="feed" style={{ maxHeight: 340 }}>
@@ -1263,7 +1317,7 @@ function Wholesale({ g, shop }: { g: GameState; shop: Shop }) {
             </div>
             <div className="row">
               <Btn kind="primary" onClick={() => act((s) => buyVan(s, shop.id))}>
-                🚐 Araç al ({fmtTL(vanCost(g))})
+                Araç al ({fmtTL(vanCost(g))})
               </Btn>
               <Btn disabled={!shop.b2b.vans} onClick={() => act((s) => sellVan(s, shop.id))}>
                 Araç sat
@@ -1542,7 +1596,7 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
             {shop.relocateDeadline > 0 && <div className="alert bad">{shop.relocateDeadline - g.day} gün içinde taşınmazsan dükkan kapanacak!</div>}
             <div className="row">
               <Btn disabled={shop.tier === 0} onClick={() => ask('Dükkan bir seviye küçülsün mü? Kira düşer, ekipmanın bir kısmı satılır.', () => act((s) => A.downgradeTier(s, shop.id)))}>
-                📉 Küçül ({shop.tier > 0 ? line.tiers[shop.tier - 1].name : '—'})
+                Küçül ({shop.tier > 0 ? line.tiers[shop.tier - 1].name : '—'})
               </Btn>
             </div>
             <div className="row">
@@ -1555,7 +1609,7 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
                 ))}
               </select>
               <Btn disabled={!moveTo} onClick={() => act((s) => A.relocateShop(s, shop.id, moveTo))}>
-                🚚 Taşın
+                Taşın
               </Btn>
             </div>
             <Btn
@@ -1567,7 +1621,7 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
                 });
               }}
             >
-              🔒 Dükkanı devret / kapat (~{fmtTL(A.sellValue(g, shop))})
+              Dükkanı devret / kapat (~{fmtTL(A.sellValue(g, shop))})
             </Btn>
           </div>
         </Panel>

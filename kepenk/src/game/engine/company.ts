@@ -4,7 +4,7 @@ import { getLine } from '../data/lines';
 import { FEMALE_NAMES, MALE_NAMES, SURNAMES } from '../data/names';
 import type { GameState, Partner } from '../types';
 import { netWorth, totalDebt, shopValue } from './finance';
-import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, ek } from './util';
 
 export type Result = { ok: boolean; msg: string };
 const ok = (msg: string): Result => ({ ok: true, msg });
@@ -144,7 +144,7 @@ export function grantFranchise(s: GameState, cityId: string, lineId: string): Re
   s.company.franchises.push({ id: uid(s, 'fr'), lineId, cityId, nbName: nb.name, quality, royalty, openedDay: s.day });
   s.cash += info.fee;
   s.month.income += info.fee;
-  addLog(s, `🤝 ${city.name} ${nb.name}'da franchise şube açıldı! Giriş bedeli ${fmtTL(info.fee)}.`, 'good');
+  addLog(s, `🤝 ${city.name} ${ek(nb.name, 'de')} franchise şube açıldı! Giriş bedeli ${fmtTL(info.fee)}.`, 'good');
   return ok('Franchise verildi.');
 }
 
@@ -225,7 +225,7 @@ export function buyoutPartner(s: GameState, partnerId: string): Result {
   s.month.investment += price;
   s.partners = s.partners.filter((x) => x.id !== partnerId);
   s.company.ownership = clamp(s.company.ownership + p.share, 0, 1);
-  addLog(s, `🖊️ ${p.name}'in payını ${fmtTL(price)}'ye satın aldın. Artık şirketin %${Math.round(s.company.ownership * 100)}'i senin.`, 'good');
+  addLog(s, `🖊️ ${ek(p.name, 'in')} payını ${fmtTL(price)}'ye satın aldın. Artık şirketin %${Math.round(s.company.ownership * 100)}'i senin.`, 'good');
   return ok('Pay satın alındı.');
 }
 
@@ -239,7 +239,7 @@ export function sellOwnShare(s: GameState, share: number): Result {
   p.mood = Math.min(100, p.mood + 10);
   s.company.ownership -= share;
   s.cash += price;
-  addLog(s, `💼 Payının %${Math.round(share * 100)}'ini ${p.name}'e ${fmtTL(price)}'ye sattın.`, 'money');
+  addLog(s, `💼 Payının %${Math.round(share * 100)}'ini ${ek(p.name, 'e')} ${fmtTL(price)}'ye sattın.`, 'money');
   return ok('Pay satıldı.');
 }
 

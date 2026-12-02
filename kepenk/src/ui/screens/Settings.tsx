@@ -45,7 +45,7 @@ export default function Settings() {
               return (
                 <div key={slot} className="setting">
                   <div className="sl">
-                    <b>💾 Yuva {slot}</b>
+                    <b>Yuva {slot}</b>
                     <small>{sv ? `${sv.company} · ${sv.label} · ${new Date(sv.savedAt).toLocaleString('tr-TR')}` : 'Boş'}</small>
                   </div>
                   <div className="row" style={{ gap: 4 }}>
@@ -64,7 +64,7 @@ export default function Settings() {
             })}
             <div className="setting">
               <div className="sl">
-                <b>⏱️ Otomatik kayıt</b>
+                <b>Otomatik kayıt</b>
                 <small>{saves.find((x) => x.slot === 'auto')?.label ?? '—'}</small>
               </div>
               <Btn small onClick={() => (save('auto'), setTick((t) => t + 1))}>
@@ -72,7 +72,7 @@ export default function Settings() {
               </Btn>
             </div>
             <div className="row">
-              <Btn onClick={exportSave}>📤 Dosyaya aktar</Btn>
+              <Btn onClick={exportSave}>Dosyaya aktar</Btn>
               <Btn
                 onClick={async () => {
                   try {
@@ -83,14 +83,14 @@ export default function Settings() {
                   }
                 }}
               >
-                📋 Kaydı kopyala
+                Kaydı kopyala
               </Btn>
               <Btn
                 onClick={() => setPaste(true)}
               >
-                📝 Kopyalanmış kaydı yapıştır
+                Kopyalanmış kaydı yapıştır
               </Btn>
-              <Btn onClick={() => fileRef.current?.click()}>📥 Dosyadan yükle</Btn>
+              <Btn onClick={() => fileRef.current?.click()}>Dosyadan yükle</Btn>
               <input
                 ref={fileRef}
                 type="file"
@@ -134,16 +134,16 @@ export default function Settings() {
               <b className={g.owner.criminalRecord >= 1 ? 'bad' : 'good'}>{g.owner.criminalRecord >= 1 ? `${g.owner.criminalRecord} kayıt` : 'Temiz'}</b>
             </div>
             <div className="row">
-              <Btn onClick={() => act((s) => takeVacation(s, 3))}>🏞️ 3 günlük mola ({fmtTL(12000 * g.econ.priceIndex)})</Btn>
-              <Btn onClick={() => act((s) => takeVacation(s, 7))}>🏖️ 1 hafta tatil ({fmtTL(35000 * g.econ.priceIndex)})</Btn>
+              <Btn onClick={() => act((s) => takeVacation(s, 3))}>3 günlük mola ({fmtTL(12000 * g.econ.priceIndex)})</Btn>
+              <Btn onClick={() => act((s) => takeVacation(s, 7))}>1 hafta tatil ({fmtTL(35000 * g.econ.priceIndex)})</Btn>
             </div>
-            {!g.company.esnafOdasi && <Btn onClick={() => act((s) => joinEsnafOdasi(s))}>🏛️ Esnaf odasına üye ol</Btn>}
+            {!g.company.esnafOdasi && <Btn onClick={() => act((s) => joinEsnafOdasi(s))}>Esnaf odasına üye ol</Btn>}
           </div>
         </Panel>
       </div>
       <Panel title="Oyun">
         <div className="row">
-          <Btn onClick={() => setHow(true)}>❓ Nasıl oynanır?</Btn>
+          <Btn onClick={() => setHow(true)}>Nasıl oynanır?</Btn>
           <Btn
             kind="danger"
             onClick={() => {
@@ -151,7 +151,7 @@ export default function Settings() {
               quit();
             }}
           >
-            🚪 Kaydet ve ana menüye dön
+            Kaydet ve ana menüye dön
           </Btn>
         </div>
       </Panel>

@@ -810,3 +810,84 @@ tr.t-sep:hover td { background: #1d2128; }
 .sn-next { flex-wrap: nowrap; align-items: flex-start; }
 .sn-next > .ico { margin-top: 2px; }
 .sn-next > span { flex: 1; min-width: 0; }
+.spot-next { flex-basis: 100%; font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* ---------- Sıradaki hedef ---------- */
+.goal { background: linear-gradient(135deg, #2a2214, #1b1f26 70%); border: 1px solid #5c4a1d; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.goal-h { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.goal-t { font-size: 17px; }
+.goal-w { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.goal-bar { height: 8px; border-radius: 8px; background: #2a2f38; overflow: hidden; margin-top: 2px; }
+.goal-bar > div { height: 100%; background: linear-gradient(90deg, #f0a93b, #ffd36b); border-radius: 8px; transition: width .4s; }
+.goal-d { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.goal .chip.go { align-self: flex-start; }
+
+/* ---------- Telefon için sade ürün kartları ---------- */
+.pc-list { display: flex; flex-direction: column; }
+.pc { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.pc.off { opacity: .55; }
+.pc-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pc-h b { font-size: 15px; }
+.pc-s { font-size: 12.5px; color: var(--muted); }
+.pc-s.bad { color: var(--bad); }
+.pc .slider { display: flex; align-items: center; gap: 10px; }
+.pc .slider input { flex: 1; }
+.pc-p { font-weight: 700; font-size: 15px; min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+.pc-m { font-size: 12.5px; color: var(--muted); }
+.pc-f { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.pc-f .link { font-size: 12.5px; }
+
+/* ---------- Güçlü / zayıf yanlar ---------- */
+.sw { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sw > div { display: flex; flex-direction: column; gap: 6px; }
+.sw-i { display: flex; flex-direction: column; padding: 7px 10px; border-radius: 9px; background: #1d232b; border-left: 3px solid var(--line2); }
+.sw-i.up { border-left-color: var(--good); }
+.sw-i.down { border-left-color: var(--bad); }
+.sw-i span { font-weight: 600; font-size: 13.5px; }
+.sw-i small { color: var(--muted); font-size: 12px; }
+@media (max-width: 720px) { .sw { grid-template-columns: 1fr; } }
+.seg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 0; }
+
+/* ---------- Telefonda başlıklar ve dükkan üst kısmı ---------- */
+@media (max-width: 720px) {
+  .panel-h { flex-wrap: wrap; row-gap: 6px; }
+  .panel-r { max-width: 100%; }
+  .page-h { gap: 8px; }
+  .page-h p { font-size: 12.5px; margin: 2px 0 0; }
+  .page-h h1 .line-ico { width: 24px; height: 24px; }
+  .page-h > div:last-child .btn { padding: 9px 12px; font-size: 14px; }
+}
+.cc { display: inline-grid; place-items: center; min-width: 34px; height: 20px; padding: 0 5px; border-radius: 6px; background: #2a3039; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: .04em; vertical-align: 2px; margin-right: 4px; }
+
+/* ---------- Sihirbaz: dükkan adımı ---------- */
+.wiz-shop { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'form prev' 'form cost'; gap: 14px; align-items: start; }
+.ws-form { grid-area: form; }
+.ws-prev { grid-area: prev; }
+.ws-cost { grid-area: cost; }
+@media (max-width: 900px) {
+  .wiz-shop { grid-template-columns: 1fr; grid-template-areas: 'prev' 'form' 'cost'; }
+  .wiz-shop .cards { grid-template-columns: 1fr 1fr !important; gap: 8px; }
+  .wiz-shop .card { padding: 10px; }
+  .wiz-shop .card p { font-size: 12.5px; }
+}
+
+/* ---------- Semt kartları (telefon) ---------- */
+.nb-list { display: flex; flex-direction: column; gap: 8px; }
+.nb-sep { font-size: 13px; font-weight: 700; color: var(--accent); padding: 10px 2px 2px; }
+.nb-c { text-align: left; background: #1b1f26; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; color: var(--text); display: flex; flex-direction: column; gap: 7px; cursor: pointer; }
+.nb-c.on { border-color: var(--accent); background: #262216; }
+.nb-c.off { opacity: .5; }
+.nb-c-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.nb-c-h b { font-size: 15.5px; }
+.nb-c-h small { color: var(--muted); font-size: 12px; }
+.nb-c-p { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nb-c-m { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.nb-c-m span { display: inline-flex; align-items: center; gap: 5px; }
+.nb-c-f { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+@media (max-width: 720px) {
+  .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px; }
+  .ov-stats .stat { padding: 10px; }
+  .ov-stats .stat-v { font-size: 17px; }
+  .ov-stats .stat-l { font-size: 11.5px; }
+  .ov-stats .stat-s { display: none; }
+}

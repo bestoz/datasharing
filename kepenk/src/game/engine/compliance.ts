@@ -3,7 +3,7 @@ import { getLine } from '../data/lines';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { hasRole } from './demand';
 import type { EventDef } from './events';
-import { chance, clamp, fmtTL, P, spend } from './util';
+import { chance, clamp, fmtTL, P, spend, ek } from './util';
 import { shopHours, staffing } from './hours';
 
 export interface ComplianceDef {
@@ -202,11 +202,11 @@ export const COMPLIANCE_EVENTS: EventDef[] = INSPECTORS.map((ins) => ({
   build: (s: GameState, c: Record<string, any>, sh?: Shop) => {
     const list = [...c.passes.map((x: string) => `✅ ${x}`), ...c.fails.map((x: string) => `❌ ${x}`)].join('\n');
     if (!c.fails.length)
-      return { title: `Denetim: ${ins.who}`, icon: ins.icon, text: `${ins.who} ${sh!.name}'a geldi ve kontrol etti:\n${list}\n\nHer şey tamam!`, choices: [C('👍 Çay ikram et, uğurla')] };
+      return { title: `Denetim: ${ins.who}`, icon: ins.icon, text: `${ins.who} ${ek(sh!.name, 'e')} geldi ve kontrol etti:\n${list}\n\nHer şey tamam!`, choices: [C('👍 Çay ikram et, uğurla')] };
     return {
       title: `Denetim: ${ins.who}`,
       icon: ins.icon,
-      text: `${ins.who} ${sh!.name}'a geldi ve kontrol etti:\n${list}\n\nEksikler için idari para cezası: ${fmtTL(c.fine)}.`,
+      text: `${ins.who} ${ek(sh!.name, 'e')} geldi ve kontrol etti:\n${list}\n\nEksikler için idari para cezası: ${fmtTL(c.fine)}.`,
       choices: [
         C(`💳 Cezayı öde, eksikleri tamamla`, 'Eksik evraklar hemen yenilenir.', 'neutral'),
         C('⚖️ İtiraz et', s.company.esnafOdasi ? 'Esnaf odası avukatı destek olur.' : 'Şansın düşük.', 'risky'),

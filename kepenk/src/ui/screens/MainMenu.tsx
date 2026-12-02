@@ -13,7 +13,7 @@ export function HowTo() {
       </p>
       <ul>
         <li>
-          <b>Zaman:</b> Üstteki ⏸ ▶ ▶▶ ▶▶▶ ile hızı ayarla (klavye: Boşluk, 1, 2, 3). Olaylar çıkınca oyun durur ve karar beklenir.
+          <b>Zaman:</b> Oynat ve hız düğmeleriyle zamanı yönet (klavye: Boşluk, 1, 2, 3). Olaylar çıkınca oyun durur ve karar beklenir.
         </li>
         <li>
           <b>Dükkan:</b> Fiyatları, tedarikçiyi, personeli, reyonları, dekoru ve tabelayı yönet. Stok bitmesin, ürün bozulmasın, müşteri kuyrukta beklemesin.
@@ -22,7 +22,7 @@ export function HowTo() {
           <b>Semt:</b> Alım gücü, yaya yoğunluğu, hırsızlık, rakip sayısı ve müşteri profili satışlarını belirler. Pahalı ürün yoksul semtte satmaz.
         </li>
         <li>
-          <b>Para:</b> Kira, maaş ve faturalar ay başında ödenir. Kasa eksiye düşerse banka limiti (KMH) devreye girer; limit de aşılırsa icra ve iflas kapıda.
+          <b>Para:</b> Kira, maaş ve faturalar ay başında ödenir. Kasa eksiye düşerse banka limiti (KMH) devreye girer. Limit de aşılırsa icra ve iflas kapıda.
         </li>
         <li>
           <b>Stres:</b> Üstteki stres göstergesi 80’i geçerse verimin ve çalışanların morali düşer. 90’ı geçerse kalp krizi riski var. Tatil yap, müdür al, Pazar günü kapat.
@@ -58,7 +58,7 @@ export default function MainMenu() {
             KEP<span>ENK</span>
           </div>
           <div className="menu-sub">
-            Esnaftan holdinge bir Türkiye hikâyesi. Bir bakkalla başla; zincir ol, batma, kepengi açık tut.
+            Esnaftan holdinge bir Türkiye hikâyesi. Küçük bir dükkanla başla, zincir ol, kepengini açık tut.
           </div>
           <div className="menu-actions">
             {auto && (
@@ -70,10 +70,10 @@ export default function MainMenu() {
               🆕 Yeni oyun
             </Btn>
             <Btn onClick={() => setShowLoad(true)} disabled={!saves.length}>
-              📂 Kayıt yükle
+              Kayıt yükle
             </Btn>
-            <Btn onClick={() => fileRef.current?.click()}>📥 Dosyadan yükle</Btn>
-            <Btn onClick={() => setHow(true)}>❓ Nasıl oynanır?</Btn>
+            <Btn onClick={() => fileRef.current?.click()}>Dosyadan yükle</Btn>
+            <Btn onClick={() => setHow(true)}>Nasıl oynanır?</Btn>
           </div>
           <input
             ref={fileRef}
@@ -108,7 +108,7 @@ export default function MainMenu() {
             {saves.map((s) => (
               <button key={s.slot} className="choice" onClick={() => load(s.slot)}>
                 <b>
-                  {s.slot === 'auto' ? '⏱️ Otomatik kayıt' : `💾 Yuva ${s.slot}`} — {s.company}
+                  {s.slot === 'auto' ? 'Otomatik kayıt' : `Yuva ${s.slot}`} — {s.company}
                 </b>
                 <small>
                   {s.owner} · Oyun tarihi {s.label} · {new Date(s.savedAt).toLocaleString('tr-TR')}

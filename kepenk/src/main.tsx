@@ -2,6 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './ui/App';
 import './ui/styles.css';
+import { useGame } from './store';
+
+// geliştirme sırasında testler için
+if (import.meta.env.DEV) (window as unknown as { __store: typeof useGame }).__store = useGame;
 
 // Mobilde tablolar kart olarak dizilir: her hücreye başlığını etiket olarak ver
 let queued = false;

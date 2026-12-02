@@ -55,7 +55,7 @@ export default function Company() {
                   Sonraki: <b>{legal.name}</b> · Şart: {legal.req}
                 </div>
                 <Btn kind="primary" disabled={!legal.can || g.cash < legal.cost} onClick={() => act((s) => Co.upgradeLegal(s))}>
-                  🏛️ {legal.name} kur ({fmtTL(legal.cost)})
+                  {legal.name} kur ({fmtTL(legal.cost)})
                 </Btn>
               </>
             ) : (
@@ -96,7 +96,7 @@ export default function Company() {
               <Btn kind="primary" onClick={() => act((s) => Co.registerBrand(s, brand, color))}>
                 ®️ Marka tescil et ({fmtTL(75000 * g.econ.priceIndex)})
               </Btn>
-              <Help>Tescilli markayla tüm dükkanların aynı adı taşır; bilinirlik şehir çapında birikir. “Zincir” olmak için 3+ markalı dükkan gerekir.</Help>
+              <Help>Tescilli markayla tüm dükkanların aynı adı taşır ve bilinirlik şehir çapında birikir. “Zincir” olmak için 3+ markalı dükkan gerekir.</Help>
             </div>
           )}
         </Panel>
@@ -138,7 +138,7 @@ export default function Company() {
             {g.company.privateLabels.map((p) => (
               <div key={p.id} className="kv">
                 <span>
-                  🏷️ {p.name} <span className="muted small">({getLine(p.lineId).short})</span>
+                  {p.name} <span className="muted small">({getLine(p.lineId).short})</span>
                 </span>
                 <Stars n={p.quality} />
               </div>
@@ -171,11 +171,11 @@ export default function Company() {
                   ))}
                 </div>
                 <Btn kind="primary" disabled={!plCat} onClick={() => act((s) => Co.createPrivateLabel(s, plLine, plCat, plName || `${g.company.brand.name} ${getLine(plLine).categories.find((c) => c.id === plCat)?.name}`, plQ))}>
-                  🏷️ Ürünü geliştir ({fmtTL(Co.privateLabelCost(g) * (plQ >= 4 ? 1.6 : 1))})
+                  Ürünü geliştir ({fmtTL(Co.privateLabelCost(g) * (plQ >= 4 ? 1.6 : 1))})
                 </Btn>
                 {prod && (
                   <Btn disabled={!prod.can || g.cash < prod.cost} onClick={() => act((s) => Co.upgradeProduction(s))}>
-                    🏭 {prod.name} kur ({fmtTL(prod.cost)}) {!prod.can && `· ${prod.req}`}
+                    {prod.name} kur ({fmtTL(prod.cost)}) {!prod.can && `· ${prod.req}`}
                   </Btn>
                 )}
               </>
@@ -188,10 +188,10 @@ export default function Company() {
         <Panel title="İthalat & franchise">
           <div className="col">
             {g.company.importLicense ? (
-              <Tag tone="good">🚢 İthalat yetkin var — reyonlardan ithal ürün açabilirsin</Tag>
+              <Tag tone="good">İthalat yetkin var — reyonlardan ithal ürün açabilirsin</Tag>
             ) : (
               <Btn onClick={() => act((s) => Co.buyImportLicense(s))} disabled={g.company.legalForm === 'sahis'}>
-                🚢 İthalat yetki belgesi ({fmtTL(120000 * g.econ.priceIndex)}) {g.company.legalForm === 'sahis' ? '· Ltd. gerekli' : ''}
+                İthalat yetki belgesi ({fmtTL(120000 * g.econ.priceIndex)}) {g.company.legalForm === 'sahis' ? '· Ltd. gerekli' : ''}
               </Btn>
             )}
             <b style={{ marginTop: 6 }}>Franchise ({g.company.franchises.length})</b>
@@ -251,7 +251,7 @@ export default function Company() {
           </div>
         </Panel>
       </div>
-      <Panel title="🌍 Dünyaya açıl" right={!ab.ok && <span className="small muted">Şart: {ab.req}</span>}>
+      <Panel title="Dünyaya açıl" right={!ab.ok && <span className="small muted">Şart: {ab.req}</span>}>
         <div className="col">
           {g.company.abroad.length > 0 && (
             <div className="grid g3">
@@ -260,7 +260,7 @@ export default function Company() {
                 return (
                   <div key={a.id} className="card" style={{ cursor: 'default' }}>
                     <b>
-                      {c.flag} {c.name} · {getLine(a.lineId).short}
+                      <span className="cc">{c.country.slice(0, 3).toLocaleUpperCase('tr-TR')}</span> {c.name} · {getLine(a.lineId).short}
                     </b>
                     <Bar small value={a.awareness} label={<><span>Bilinirlik</span><span>%{Math.round(a.awareness)}</span></>} />
                     <span className={a.lastProfitUsd >= 0 ? 'good' : 'bad'}>Geçen ay: ${a.lastProfitUsd.toLocaleString('tr-TR')} (≈{fmtTL(a.lastProfitUsd * g.econ.usd)})</span>
@@ -288,7 +288,7 @@ export default function Company() {
               return (
                 <div key={c.key} className={`card ${ab.ok ? '' : 'off'}`} style={{ cursor: 'default' }}>
                   <div className="card-h">
-                    <span className="card-i">{c.flag}</span> {c.name}
+                    <span className="cc">{c.country.slice(0, 3).toLocaleUpperCase('tr-TR')}</span> {c.name}
                   </div>
                   <p>{c.note}</p>
                   <span className={`small ${fit > 1 ? 'good' : fit < 0.9 ? 'bad' : 'muted'}`}>Bu iş koluna uygunluk %{Math.round(fit * 100)} · Gurbetçi {Math.round(c.diaspora * 100)}%</span>
@@ -299,7 +299,7 @@ export default function Company() {
               );
             })}
           </div>
-          <Help>Yurt dışı şubeler dolarla kazanır: TL değer kaybederken servetini korur. Bilinirlik zamanla oturur; ilk aylar zarar normaldir.</Help>
+          <Help>Yurt dışı şubeler dolarla kazanır: TL değer kaybederken servetini korur. Bilinirlik zamanla oturur, ilk aylar zarar normaldir.</Help>
         </div>
       </Panel>
       <Panel title="Büyük kararlar (oyun sonları)">

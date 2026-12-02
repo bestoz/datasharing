@@ -1,7 +1,7 @@
 // Yurt dışı şubeler: dövizle gelir, gurbetçi etkisi
 import { getLine } from '../data/lines';
 import type { GameState } from '../types';
-import { addLog, clamp, fmtTL, randRange, uid } from './util';
+import { addLog, clamp, fmtTL, randRange, uid, ek } from './util';
 
 export interface AbroadCity {
   key: string;
@@ -46,7 +46,7 @@ export function openAbroad(s: GameState, key: string, lineId: string) {
   const avgRep = s.shops.reduce((a, x) => a + x.reputation, 0) / Math.max(1, s.shops.length);
   s.company.abroad.push({ id: uid(s, 'ab'), cityKey: key, lineId, openedDay: s.day, awareness: 8 + s.company.brand.national * 0.2, quality: clamp(avgRep / 100 + randRange(-0.1, 0.1), 0.3, 1), lastProfitUsd: 0 });
   const c = ABROAD_MAP[key];
-  addLog(s, `${c.flag} ${s.company.brand.name} ${c.name}'de açıldı! (${getLine(lineId).short})`, 'good');
+  addLog(s, `${c.flag} ${s.company.brand.name} ${ek(c.name, 'de')} açıldı! (${getLine(lineId).short})`, 'good');
   return { ok: true, msg: `${c.name} şubesi açıldı.` };
 }
 

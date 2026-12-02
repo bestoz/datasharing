@@ -41,7 +41,7 @@ export interface SceneModel {
   seed: number;
   city?: string;
   tod?: number; // görsel saat (0-24)
-  ownerSpot?: number; // 0 tezgah, 1 dükkanın başı, 2 yönetim masası
+  ownerSpot?: number; // 0 tezgah, 1 dükkanın başı, 2-3 ofis
   openH?: number;
   closeH?: number;
   night?: boolean; // içeride hesaplanır

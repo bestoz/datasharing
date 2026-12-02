@@ -32,7 +32,7 @@ export function SegmentBar({ nbId }: { nbId: string }) {
       <div className="row small muted" style={{ gap: 8 }}>
         {keys.slice(0, 4).map((k) => (
           <span key={k}>
-            {SEGMENT_ICONS[k]} {SEGMENT_NAMES[k]} %{Math.round(seg[k] * 100)}
+            <i className="seg-dot" style={{ background: SEG_COLORS[k] }} /> {SEGMENT_NAMES[k]} %{Math.round(seg[k] * 100)}
           </span>
         ))}
       </div>
@@ -245,6 +245,46 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
         <CityMap cityId={cityId} g={g} selected={value} onSelect={onChange} mode={mode} lineId={lineId} />
         {sel && !mobile && selDetail}
       </div>
+      {mobile ? (
+        <div className="nb-list">
+          {rows.map((r, i) => {
+            const can = cash >= r.cost.total;
+            return (
+              <Fragment key={r.n.id}>
+                {i === firstOver && <div className="nb-sep">Bütçeni aşan semtler · büyüdükçe buralarda da açabilirsin</div>}
+                <button
+                  className={`nb-c ${value === r.n.id ? 'on' : ''} ${can ? '' : 'off'}`}
+                  onClick={() => {
+                    onChange(r.n.id);
+                    setSheet(true);
+                  }}
+                >
+                  <div className="nb-c-h">
+                    <span>
+                      <b>{r.n.name}</b> <small>{r.n.district !== r.n.name ? r.n.district : ''}</small>
+                    </span>
+                    <span className={`nb-c-p ${can ? '' : 'bad'}`}>{fmtTL(r.cost.total)}</span>
+                  </div>
+                  <div className="nb-c-m">
+                    <span>
+                      Alım gücü <Dots n={r.n.pp} />
+                    </span>
+                    <span>
+                      Kalabalık <Dots n={r.n.traffic} />
+                    </span>
+                    <span>
+                      Hırsızlık <Dots n={r.n.crime} tone="bad" />
+                    </span>
+                  </div>
+                  <div className="nb-c-f">
+                    Kira {fmtTL(r.cost.rent)}/ay · {r.comps + r.mine} rakip · Kira dengesi <Dots n={Math.max(1, Math.round((r.balance / maxBal) * 5))} tone="good" />
+                  </div>
+                </button>
+              </Fragment>
+            );
+          })}
+        </div>
+      ) : (
       <div className="panel flush" style={{ maxHeight: 520, overflow: 'auto' }}>
         <table className="t stack">
           <thead>
@@ -301,6 +341,7 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
           </tbody>
         </table>
       </div>
+      )}
       {mobile && sheet && sel && (
         <Modal title={sel.n.name} onClose={() => setSheet(false)}>
           {selDetail}
@@ -377,19 +418,13 @@ export function ShopSetup({ lineId, name, setName, decor, setDecor, sign, setSig
               <div className="card-h" style={{ fontSize: 14 }}>
                 {d.name}
               </div>
-              <p>{d.desc}</p>
-              <div className="small muted">{fmtTL(d.cost)} · Varlıklı semtte {d.appeal[4] >= 1.1 ? 'sevilir' : d.appeal[4] < 0.9 ? 'sönük kalır' : 'idare eder'}</div>
+              {decor === d.id && <p>{d.desc}</p>}
+              <div className="small muted">{fmtTL(d.cost)}</div>
             </button>
           ))}
         </div>
-        <p className="help">Dekorun etkisi {line.decorImportance >= 1 ? 'bu iş kolunda çok büyük' : line.decorImportance >= 0.7 ? 'orta' : 'sınırlı'}.</p>
+        <p className="help">Dekorun müşteriye etkisi {line.decorImportance >= 1 ? 'bu iş kolunda çok büyük' : line.decorImportance >= 0.7 ? 'orta' : 'sınırlı'}. Zengin semtlerde şık dekor daha çok sevilir.</p>
       </div>
-      {style && (
-        <div className="field">
-          <label>Tabela yazısı ve renkleri</label>
-          <SignStyle {...style} />
-        </div>
-      )}
       <div className="field">
         <label>Tabela</label>
         <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }}>
@@ -398,12 +433,20 @@ export function ShopSetup({ lineId, name, setName, decor, setDecor, sign, setSig
               <div className="card-h" style={{ fontSize: 14 }}>
                 {sg.name}
               </div>
-              <p>{sg.desc}</p>
+              {sign === sg.id && <p>{sg.desc}</p>}
               <div className="small muted">{fmtTL(sg.cost)}</div>
             </button>
           ))}
         </div>
       </div>
+      {style && (
+        <details className="more">
+          <summary>Tabela yazısını ve renklerini süsle (isteğe bağlı)</summary>
+          <div style={{ marginTop: 10 }}>
+            <SignStyle {...style} />
+          </div>
+        </details>
+      )}
     </div>
   );
 }

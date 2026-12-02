@@ -38,6 +38,18 @@ export const TAB_INTRO: Record<string, { title: string; text: string }> = {
   toptan: { title: 'Toptan dağıtım ne işe yarar?', text: 'Başka dükkanlara düzenli mal satarak ek gelir kurarsın. Bunun için dağıtım aracı ve yeterli üretim gerekir.' },
 };
 
+/** Ana sayfalar da sırayla açılır: yeni başlayan biri ilk gün şirket kurmayı düşünmez */
+export const NAV_UNLOCKS: { id: string; day: number; name: string; text: string }[] = [
+  { id: 'harita', day: 40, name: 'Harita', text: 'Şehirleri ve semtleri haritada görebilir, rakiplerinin nerede olduğuna bakabilirsin. İleride yeni dükkan açacağın yeri buradan seçersin.' },
+  { id: 'sirket', day: 75, name: 'Şirket', text: 'Şirketleşme, marka, kendi ürünün, franchise ve yurt dışı. Esnaflıktan holdinge giden yol burada başlıyor.' },
+];
+
+export function navOpen(g: GameState, id: string) {
+  const u = NAV_UNLOCKS.find((x) => x.id === id);
+  if (!u) return true;
+  return !!g.flags[`nav-${id}`] || g.shops.length > 1 || g.company.legalForm !== 'sahis';
+}
+
 const UNLOCK_MAP: Record<string, TabUnlock> = Object.fromEntries(TAB_UNLOCKS.map((u) => [u.id, u]));
 const MIN_GAP = 8; // iki bölüm arasında en az gün
 const FORCE_GAP = 25; // önceki bölüme bakılmasa da açılır
@@ -78,6 +90,7 @@ export interface Notice {
   text: string;
   tab?: string;
   shopId?: string;
+  cta?: string; // bölüme gitmeyen bilgi penceresinin düğmesi
 }
 
 function announce(s: GameState, title: string, text: string, tab: string): Notice {
@@ -91,9 +104,18 @@ export function checkUnlocks(s: GameState): Notice | null {
   if (s.shops.length !== 1) return null;
   if (!list(s)) {
     s.flags.unlockedTabs = s.day <= 1 ? [] : TAB_UNLOCKS.filter((u) => s.day >= u.day).map((u) => u.id);
+    for (const u of NAV_UNLOCKS) if (s.day > 1 && s.day >= u.day) s.flags[`nav-${u.id}`] = true;
     s.flags.lastUnlockDay = s.day;
   }
   const l = list(s)!;
+  // ana sayfalar
+  for (const u of NAV_UNLOCKS) {
+    if (!s.flags[`nav-${u.id}`] && s.day >= u.day) {
+      s.flags[`nav-${u.id}`] = true;
+      s.log.unshift({ id: uid(s, 'n'), day: s.day, title: `Yeni sayfa açıldı: ${u.name}`, text: u.text, type: 'good' });
+      return { title: `Yeni sayfa: ${u.name}`, text: `${u.text} Alttaki menüde seni bekliyor.`, cta: 'Tamam' };
+    }
+  }
   // çalışma saatleri
   if (!s.flags.hoursAnnounced && s.day >= HOURS_UNLOCK_DAY && tabOpen(s, 'ayar')) {
     s.flags.hoursAnnounced = true;

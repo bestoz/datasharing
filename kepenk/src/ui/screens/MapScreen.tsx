@@ -49,7 +49,7 @@ export default function MapScreen() {
             </div>
           </Panel>
           {nb ? (
-            <Panel title={`${nb.name} · ${nb.district}`} right={<Btn small kind="primary" onClick={() => setOpen(true)}>➕ Burada dükkan aç</Btn>}>
+            <Panel title={`${nb.name} · ${nb.district}`} right={<Btn small kind="primary" onClick={() => setOpen(true)}>Burada dükkan aç</Btn>}>
               <div className="col">
                 <p className="muted" style={{ margin: 0 }}>
                   {nb.note}

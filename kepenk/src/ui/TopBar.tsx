@@ -76,7 +76,7 @@ export default function TopBar() {
         <span>Enf. {fmtPct(e.inflation)}/ay</span>
         <span>$ {e.usd.toFixed(2).replace('.', ',')}</span>
         <span>Faiz {fmtPct(e.rate, 0)}</span>
-        {e.pandemicStage > 0 && <span className="phase kriz">😷 Salgın</span>}
+        {e.pandemicStage > 0 && <span className="phase kriz">Salgın</span>}
       </div>
     </header>
   );

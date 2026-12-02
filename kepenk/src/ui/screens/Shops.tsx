@@ -98,7 +98,7 @@ export function OpenShopModal({ onClose, initCity, initNb, initLine }: { onClose
               }
             }}
           >
-            🔑 Dükkanı aç
+            Dükkanı aç
           </Btn>
         )}
       </div>
@@ -118,10 +118,10 @@ export default function Shops() {
       <div className="page-h">
         <div>
           <h1>Dükkanlarım</h1>
-          <p>Bir dükkana tıklayıp yönet. Yeni şube açarak büyü; aynı semtte aynı işten iki dükkan birbirinin müşterisini çalar.</p>
+          <p>Bir dükkana dokunup yönet. Yeni şube açarak büyürsün. Aynı semtte aynı işten iki dükkan birbirinin müşterisini çalar.</p>
         </div>
         <Btn kind="primary" onClick={() => setOpen(true)}>
-          ➕ Yeni dükkan aç
+          Yeni dükkan aç
         </Btn>
       </div>
       {!g.shops.length && (
@@ -130,7 +130,7 @@ export default function Shops() {
             <h2>Hiç dükkanın kalmadı.</h2>
             <p className="muted">Elindeki nakitle ({fmtTL(g.cash)}) sıfırdan yeni bir dükkan açabilirsin. En ucuz açılışlar ~{fmtTL(cheapestOpening(g))}.</p>
             <Btn kind="primary" onClick={() => setOpen(true)}>
-              🔑 Yeniden başla
+              Yeniden başla
             </Btn>
           </div>
         </Panel>
@@ -175,8 +175,8 @@ export default function Shops() {
                   {sh.closedUntil > g.day && <Tag tone="warn">{sh.closedReason}</Tag>}
                   {sh.equipment.broken && <Tag tone="bad">Arıza</Tag>}
                   {sh.relocateDeadline > 0 && <Tag tone="bad">Taşınmalı!</Tag>}
-                  {sh.platforms.length > 0 && <Tag tone="info">🛵 Paket</Tag>}
-                  {sh.b2b.contracts.length > 0 && <Tag tone="info">🚚 {sh.b2b.contracts.length} sözleşme</Tag>}
+                  {sh.platforms.length > 0 && <Tag tone="info">Paket</Tag>}
+                  {sh.b2b.contracts.length > 0 && <Tag tone="info">{sh.b2b.contracts.length} sözleşme</Tag>}
                 </div>
               </div>
             </div>

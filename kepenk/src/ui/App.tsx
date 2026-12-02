@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame, type Tab } from '../store';
 import { dateOf } from '../game/engine/util';
-import { TAB_UNLOCKS, tabIsNew } from '../game/engine/unlocks';
+import { TAB_UNLOCKS, navOpen, tabIsNew } from '../game/engine/unlocks';
 import TopBar from './TopBar';
 import { Icon, type IconName } from './icons';
 import { Modal } from './components';
@@ -94,9 +94,15 @@ function NoticeModal() {
         <p>{n.text}</p>
       </div>
       <div className="sheet-actions">
-        <button className="btn" onClick={close}>
-          Sonra
-        </button>
+        {n.cta ? (
+          <button className="btn primary" onClick={close}>
+            {n.cta}
+          </button>
+        ) : (
+          <button className="btn" onClick={close}>
+            Sonra
+          </button>
+        )}
         {n.tab && n.shopId && (
           <button
             className="btn primary"
@@ -158,6 +164,7 @@ function Toasts() {
 }
 
 function GameView() {
+  const g = useGame((s) => s.game);
   const tab = useGame((s) => s.tab);
   const go = useGame((s) => s.go);
   const pending = useGame((s) => s.game?.pendingEvents.length ?? 0);
@@ -184,7 +191,7 @@ function GameView() {
       <TopBar />
       <div className="main">
         <nav className="side">
-          {NAV.map((n) => (
+          {NAV.filter((n) => !g || navOpen(g, n.id)).map((n) => (
             <button key={n.id} className={`nav ${tab === n.id ? 'on' : ''}`} onClick={() => go(n.id)}>
               <span className="ni">
                 <Icon name={n.icon} size={19} />

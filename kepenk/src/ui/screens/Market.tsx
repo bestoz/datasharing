@@ -6,6 +6,7 @@ import { fmtDate, fmtMonth, fmtPct, fmtTL } from '../../game/engine/util';
 import { LineChart, Panel, Stat, Tag } from '../components';
 import { Feed } from './Dashboard';
 import { LineIcon } from '../pixel/LineIcon';
+import { stripEmoji } from '../icons';
 
 export default function Market() {
   const g = useGame((s) => s.game)!;
@@ -34,12 +35,12 @@ export default function Market() {
             {e.phase === 'kriz'
               ? 'Ekonomi krizde. Müşteriler harcamayı kıstı, dolar ve maliyetler hızla artıyor. Nakdini koru, büyük yatırımları ertele.'
               : e.phase === 'durgunluk'
-                ? 'Piyasa durgun. İnsanlar daha az harcıyor; ucuz fiyat ve kampanyalar daha etkili.'
+                ? 'Piyasa durgun. İnsanlar daha az harcıyor. Ucuz fiyat ve kampanyalar daha etkili.'
                 : e.phase === 'buyume'
-                  ? 'Ekonomi canlı. İnsanlar alışverişe hevesli; büyümek için iyi bir zaman.'
+                  ? 'Ekonomi canlı. İnsanlar alışverişe hevesli, büyümek için iyi bir zaman.'
                   : 'Piyasa normal seyrediyor.'}
           </p>
-          <p>Fiyatlar her ay ortalama {fmtPct(e.inflation)} artıyor. Yani bugün 100 liraya aldığın mal gelecek ay ~{Math.round(100 * (1 + e.inflation))} lira olacak; satış fiyatların da onunla birlikte yükselir.</p>
+          <p>Fiyatlar her ay ortalama {fmtPct(e.inflation)} artıyor. Yani bugün 100 liraya aldığın mal gelecek ay ~{Math.round(100 * (1 + e.inflation))} lira olacak. satış fiyatların da onunla birlikte yükselir.</p>
           <p>Asgari ücret (işverene maliyeti) şu an {fmtTL(e.minWage)}. Ocak ve Temmuz’da zam gelir.</p>
         </div>
       </Panel>
@@ -66,7 +67,7 @@ export default function Market() {
               return (
                 <div key={u.key} className="setting">
                   <div className="sl">
-                    <b>{u.name}</b>
+                    <b>{stripEmoji(u.name)}</b>
                     <small>{fmtDate(g.day + u.inDays)} · {u.inDays} gün sonra</small>
                   </div>
                   <div className="row" style={{ gap: 4 }}>
@@ -86,10 +87,10 @@ export default function Market() {
             })}
           </div>
         </Panel>
-        <Panel title="Şehirlerde hava durumu" className="flush">
+        <Panel title="Hava durumu" className="flush">
           <table className="t">
             <tbody>
-              {CITIES.map((c) => {
+              {CITIES.filter((c) => g.shops.some((s) => s.cityId === c.id) || c.id === g.homeCityId).map((c) => {
                 const w = e.weather[c.id];
                 return (
                   <tr key={c.id}>
@@ -108,7 +109,7 @@ export default function Market() {
       </div>
       <Panel title="Gündem" className="flush">
         <div style={{ padding: '0 12px' }}>
-          <Feed g={{ ...g, log: g.log.filter((l) => l.type === 'news' || l.type === 'money') }} limit={60} />
+          <Feed g={{ ...g, log: g.log.filter((l) => l.type === 'news' || l.type === 'money') }} limit={12} />
         </div>
       </Panel>
     </div>

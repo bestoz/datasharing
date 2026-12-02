@@ -175,7 +175,15 @@ export const useGame = create<Store>()(
         st.screen = 'game';
         st.tab = 'genel';
         st.shopId = null;
-        st.speed = 1;
+        // karşılama: kısa bir pencere, kapatınca zaman akmaya başlar
+        const sh = g.shops[0];
+        st.notice = {
+          title: 'Kepenkler açıldı!',
+          text: `${sh?.name ?? 'Dükkanın'} artık açık. Alttaki oynat düğmesiyle zaman akar, müşteriler gelir. Ara ara karşına kararlar çıkacak, sonuçlarını Son olaylar listesinde göreceksin. Dükkanın yeni bölümleri sen alıştıkça açılacak.`,
+          cta: 'Başlayalım',
+        };
+        st.noticeSpeed = 1;
+        st.speed = 0;
       });
       writeSave('auto', get().game!);
     },
@@ -215,6 +223,7 @@ export const useGame = create<Store>()(
     go: (tab) =>
       set((st) => {
         st.tab = tab;
+        if (st.game && (tab === 'harita' || tab === 'sirket')) st.game.flags[`nav-${tab}`] = true;
         if (tab !== 'dukkanlar') st.shopId = null;
       }),
     navFocus: 0,

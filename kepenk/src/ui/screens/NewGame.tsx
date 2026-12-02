@@ -163,34 +163,36 @@ export default function NewGame() {
       {step === 3 && (
         <>
           <p className="help">
-            <b>{getCity(cityId).name}</b>'da bir <b>{getLine(lineId).tiers[0].name.toLowerCase()}</b> için semt seç. Kira yüksek semtlerde müşteri zengin ama rakip çok. Ucuz semtlerde pahalı ürün satmaz ve hırsızlık fazla. “Kira dengesi” rakip başına düşen müşterinin kiraya oranıdır. Gözde semtlerde ayrıca hava parası ödenir; oralara büyüyünce açman daha kolay.
+            Dükkanını açacağın semti seç. Zengin semtte müşteri çok harcar ama kira ve rakip fazladır. Ucuz semtte kira düşüktür ama pahalı ürün satmaz. <b>Kira dengesi</b> yeşil noktaları çoksa kirana göre müşterin bol demektir.
           </p>
           <NbPicker cityId={cityId} lineId={lineId} value={nbId} onChange={setNb} cash={totalCash} decor={decor} />
         </>
       )}
       {step === 4 && nbId && (
-        <div className="grid split" style={{ gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)' }}>
-          <div className="col" style={{ gap: 14 }}>
-          <div className="field">
-            <label>Resmi işletme adın (vergi levhasında yazacak)</label>
-            <input
-              value={companyName}
-              maxLength={30}
-              onChange={(e) => {
-                setCompanyTouched(true);
-                setCompany(e.target.value);
-              }}
-            />
-            <p className="help">Biz senin için “{autoCompany}” önerdik. İstediğin gibi değiştirebilirsin. Tabelada yazacak dükkan adı ise aşağıda.</p>
-          </div>
-          <ShopSetup lineId={lineId} name={name} setName={setName} decor={decor} setDecor={setDecor} sign={sign} setSign={setSign} style={{ font: signFont, setFont: setSignFont, fg: signFg, setFg: setSignFg, bg: signBg, setBg: setSignBg }} />
-          </div>
-          <div className="col">
-            {preview && (
-              <div className="scene-wrap">
-                <ShopCanvas g={preview.g} shop={preview.shop} />
+        <div className="wiz-shop">
+          <div className="col ws-form" style={{ gap: 14 }}>
+            <ShopSetup lineId={lineId} name={name} setName={setName} decor={decor} setDecor={setDecor} sign={sign} setSign={setSign} style={{ font: signFont, setFont: setSignFont, fg: signFg, setFg: setSignFg, bg: signBg, setBg: setSignBg }} />
+            <details className="more">
+              <summary>Resmi işletme adı: {companyName || autoCompany} (isteğe bağlı)</summary>
+              <div className="field" style={{ marginTop: 8 }}>
+                <input
+                  value={companyName}
+                  maxLength={30}
+                  onChange={(e) => {
+                    setCompanyTouched(true);
+                    setCompany(e.target.value);
+                  }}
+                />
+                <p className="help">Vergi levhasında yazacak ad. Tabelada dükkan adın görünür.</p>
               </div>
-            )}
+            </details>
+          </div>
+          {preview && (
+            <div className="scene-wrap ws-prev">
+              <ShopCanvas g={preview.g} shop={preview.shop} />
+            </div>
+          )}
+          <div className="col ws-cost">
             {cost && (
               <Panel title="Açılış maliyeti">
                 <div className="summary-line">
@@ -237,7 +239,7 @@ export default function NewGame() {
           ← Geri
         </Btn>
         <Btn kind="primary" disabled={!can} onClick={go}>
-          {step === 4 ? '🔑 Kepenkleri aç!' : 'İleri →'}
+          {step === 4 ? 'Kepenkleri aç!' : 'İleri →'}
         </Btn>
       </div>
     </div>

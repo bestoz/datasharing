@@ -36,7 +36,7 @@ import { monthlyFixedCosts, netWorth, overdraftLimit, shopValue } from './financ
 import { addCompetitor } from './init';
 import { monthlyPartners } from './company';
 import { expectedWage, refreshWalkIns, staffCost, makeExec, execAvailable, EXEC_INFO } from './staff';
-import { addLog, chance, clamp, dateOf, emptyMonth, fmtMonth, fmtTL, gauss, P, rand, randInt, randRange, spend, earn, uid } from './util';
+import { addLog, chance, clamp, dateOf, emptyMonth, fmtMonth, fmtTL, gauss, P, rand, randInt, randRange, spend, earn, uid, ek } from './util';
 
 export function advanceDay(s: GameState) {
   if (s.ending) return;
@@ -624,7 +624,7 @@ function monthlyCompetitors(s: GameState) {
       const chain = nb.pp <= 4 && chance(0.3);
       const c = addCompetitor(s, sh.lineId, sh.nbId, chain);
       if (chain) triggerEvent(s, 'zincir_acildi', sh, { compId: c.id }, true);
-      else addLog(s, `🆕 ${nb.name}'da yeni rakip açıldı: ${c.name}.`, 'bad', sh.id);
+      else addLog(s, `🆕 ${ek(nb.name, 'de')} yeni rakip açıldı: ${c.name}.`, 'bad', sh.id);
     }
   }
 }

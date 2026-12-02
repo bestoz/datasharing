@@ -69,6 +69,9 @@ export function ShopCanvas({ g, shop, animate = true }: { g: GameState; shop: Sh
   const ref = useRef<HTMLCanvasElement>(null);
   const model = useRef<SceneModel>(sceneModel(g, shop));
   model.current = sceneModel(g, shop);
+  // önizlemeler (yeni oyun, dükkan açma) hep gündüz: oyunun saatini sadece gerçek oyun kullanır
+  const live = useRef(false);
+  live.current = g === useGame.getState().game;
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
@@ -88,7 +91,7 @@ export function ShopCanvas({ g, shop, animate = true }: { g: GameState; shop: Sh
       acc += dt;
       advanceClock(now);
       if (acc >= 66) {
-        drawScene(ctx, { ...model.current, tod: clockHour }, st, now, acc);
+        drawScene(ctx, live.current ? { ...model.current, tod: clockHour } : model.current, st, now, acc);
         acc = 0;
       }
       raf = requestAnimationFrame(loop);

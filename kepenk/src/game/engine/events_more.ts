@@ -5,7 +5,7 @@ import { neighborAvg, ownerPresent, rivalsOf } from './demand';
 import type { EventDef } from './events';
 import { shopHours, staffing } from './hours';
 import { makeStaff, refreshWalkIns } from './staff';
-import { addLog, chance, clamp, earn, fmtTL, P, pick, randInt, spend, uid } from './util';
+import { addLog, chance, clamp, earn, fmtTL, P, pick, randInt, spend, uid, ek } from './util';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const OK: EventChoiceView[] = [C('Tamam')];
@@ -20,6 +20,35 @@ const late = (sh?: Shop) => !!sh && shopHours(sh).close >= 23;
 const can = (s: GameState, amount: number) => s.cash >= amount;
 
 export const MORE_EVENTS: EventDef[] = [
+  {
+    id: 'siftah',
+    scope: 'shop',
+    cooldown: 9999,
+    build: (s, c, sh) => ({
+      title: 'Siftah!',
+      icon: '🪙',
+      text: `${ek(sh!.name, 'in')} ilk sabahı. Kapıda seni bekleyen yaşlı bir teyze alışverişini yaptı, parayı uzatırken gülümsedi: "Siftah benden olsun evladım. Allah bereket versin, hayırlı işler."`,
+      choices: [
+        C('Parayı alnına sür, "bereketli olsun" de', 'Eski esnaf geleneği.', 'good'),
+        C('Teşekkür et, poşetlerini kapıya kadar taşı', 'Güler yüz unutulmaz.', 'good'),
+        C('İlk müşteriye hediye olarak bir şey ekle', 'Küçük bir ikram.', 'good'),
+      ],
+    }),
+    resolve: (s, c, i, sh) => {
+      if (i === 0) {
+        rep(sh!, 2);
+        relAll(sh!, 2);
+        return ['Teyze kahkahayı bastı: "Eski usul esnafsın sen!" Komşu esnaf da gülümseyerek el salladı. Bereketli bir başlangıç.', 'good'];
+      }
+      if (i === 1) {
+        rep(sh!, 3);
+        return ['Teyze kapıda durup arkasından dua etti. Akşam gelini de alışverişe geldi.', 'good'];
+      }
+      spend(s, P(s, 150), 'marketing');
+      aw(sh!, 3);
+      return ['Teyze hediyeyi görünce çok sevindi, mahalledeki herkese anlatacağını söyledi.', 'good'];
+    },
+  },
   // ---------- mesai ve personel ----------
   {
     id: 'mesai_isyan',

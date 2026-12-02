@@ -9,7 +9,7 @@ import { makeStaff } from './staff';
 import { finishGame } from './endings';
 import { neighborAvg, ownerPresent, rivalsOf } from './demand';
 import type { EventDef } from './events';
-import { chance, clamp, fmtTL, P, pick, randInt, randRange, spend, earn, uid } from './util';
+import { chance, clamp, fmtTL, P, pick, randInt, randRange, spend, earn, uid, ek } from './util';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const OK: EventChoiceView[] = [C('Tamam')];
@@ -36,7 +36,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Kamyon yanaşamıyor!',
       icon: '🚛',
-      text: `Sabah malın geldi ama ${c.plate} plakalı bir araba tam ${sh!.name}'ın depo kapısının önüne park edilmiş. Bir saattir korna çalınıyor, sahibi ortada yok. Şoför saatine bakıyor: "Abi on dakika daha beklerim, sonra çekip giderim. Başka teslimatım var!"`,
+      text: `Sabah malın geldi ama ${c.plate} plakalı bir araba tam ${ek(sh!.name, 'in')} depo kapısının önüne park edilmiş. Bir saattir korna çalınıyor, sahibi ortada yok. Şoför saatine bakıyor: "Abi on dakika daha beklerim, sonra çekip giderim. Başka teslimatım var!"`,
       choices: [
         C(`🚨 Zabıta + çekici çağır (${fmtTL(P(s, 1500))})`, 'Zamanında gelirse sorun çözülür.', 'neutral'),
         C('📢 Camiden anons ettir, esnafa sor', neighborAvg(sh!) >= 60 ? 'Komşular herkesi tanır.' : 'Komşularla aran pek sıcak değil.', 'neutral'),
@@ -170,7 +170,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Bir kedi seni seçti',
       icon: '🐈',
-      text: `Bir sokak kedisi (${c.name} diyelim) bir haftadır ${sh!.name}'ın vitrininde güneşleniyor. Müşteriler fotoğrafını çekiyor, çocuklar sevmek için uğruyor.`,
+      text: `Bir sokak kedisi (${c.name} diyelim) bir haftadır ${ek(sh!.name, 'in')} vitrininde güneşleniyor. Müşteriler fotoğrafını çekiyor, çocuklar sevmek için uğruyor.`,
       choices: [C('🐾 Sahiplen, dükkanın maskotu olsun', foodLine(sh) ? 'Hijyen denetiminde sorun olabilir.' : 'Müşteriler bayılır!', 'good'), C(`🏥 Veterinere götür, kısırlaştır, bakımını üstlen (${fmtTL(P(s, 3000))})`, '', 'good'), C('🧹 Kovala', 'Mahallenin hayvanseverleri kızar.', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
@@ -238,7 +238,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Dizi çekimi teklifi',
       icon: '🎬',
-      text: `“${c.name}” dizisinin yapımcısı ${sh!.name}'ı mekan olarak kullanmak istiyor: 2 gün çekim, ${fmtTL(c.fee)} kira.`,
+      text: `“${c.name}” dizisinin yapımcısı ${ek(sh!.name, 'i')} mekan olarak kullanmak istiyor: 2 gün çekim, ${fmtTL(c.fee)} kira.`,
       choices: [C('🎬 Kabul et', '2 gün kapalı. Dizi yayınlanınca ünlü olursun.', 'good'), C('Hayır, müşterilerim var')],
     }),
     resolve: (s, c, i, sh) => {
@@ -269,7 +269,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Kaçak elektrik iddiası',
       icon: '⚡',
-      text: `Elektrik dağıtım şirketi ${sh!.name}'ın sayacında “usulsüz kullanım” tespit ettiğini iddia ediyor. Eski kiracıdan kalma bir bağlantı olabilir. Tahakkuk: ${fmtTL(c.fine)}.`,
+      text: `Elektrik dağıtım şirketi ${ek(sh!.name, 'in')} sayacında “usulsüz kullanım” tespit ettiğini iddia ediyor. Eski kiracıdan kalma bir bağlantı olabilir. Tahakkuk: ${fmtTL(c.fine)}.`,
       choices: [C('💳 Öde, uğraşma'), C(`⚖️ Bilirkişi + itiraz (${fmtTL(P(s, 6000))})`, '%60 iptal.', 'risky'), C('🤝 “Tanıdık” birini ara', 'Rüşvet kokuyor…', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
@@ -324,7 +324,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Turist kafilesi kapıda',
       icon: '🚌',
-      text: `Bir tur otobüsü ${sh!.name}'ın önünde durdu. Rehber göz kırpıyor: "Grubu sana getiririm ama %15 komisyon isterim."`,
+      text: `Bir tur otobüsü ${ek(sh!.name, 'in')} önünde durdu. Rehber göz kırpıyor: "Grubu sana getiririm ama %15 komisyon isterim."`,
       choices: [C('🤝 Komisyonu ver, grubu getir', 'Büyük satış.', 'good'), C('🙅 Komisyon vermem', 'Rehber grubu başka yere götürür.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
@@ -367,7 +367,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Kepenk açılmıyor!',
       icon: '🔐',
-      text: `Sabah ${sh!.name}'a geldin. Anahtar kepenk kilidinin içinde kırıldı! Müşteriler kapıda bekliyor.`,
+      text: `Sabah ${ek(sh!.name, 'e')} geldin. Anahtar kepenk kilidinin içinde kırıldı! Müşteriler kapıda bekliyor.`,
       choices: [C(`🔑 Çilingir çağır (${fmtTL(P(s, 2500))})`, '2 saat kayıp.', 'neutral'), C(`🔨 Kilidi kır (${fmtTL(P(s, 8000))} hasar)`, 'Hemen açılır, kilit yenilenir.', 'neutral'), C('☕ Bekle, yedek anahtar evde', 'Yarım gün kayıp.', 'bad')],
     }),
     resolve: (s, c, i, sh) => {
@@ -395,7 +395,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Su kesintisi',
       icon: '🚱',
-      text: `Mahallede ana boru patladı; ${sh!.name}'da bütün gün su yok. ${sh!.lineId === 'kuafor' ? 'Saç yıkamadan kuaförlük olmaz!' : 'Bulaşık, temizlik, hazırlık… hepsi durdu.'}`,
+      text: `Mahallede ana boru patladı; ${ek(sh!.name, 'de')} bütün gün su yok. ${sh!.lineId === 'kuafor' ? 'Saç yıkamadan kuaförlük olmaz!' : 'Bulaşık, temizlik, hazırlık… hepsi durdu.'}`,
       choices: [C(`🚰 Tanker su getirt (${fmtTL(P(s, 4000))})`, 'Normal çalışırsın.', 'neutral'), C(`💧 Damacanayla idare et (${fmtTL(P(s, 1000))})`, 'Yarım kapasite.', 'neutral'), C('🔒 Bugün kapat')],
     }),
     resolve: (s, c, i, sh) => {
@@ -421,7 +421,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Kapının önüne seyyar tezgah',
       icon: '🛒',
-      text: `Bir seyyar satıcı, ${sh!.name}'ın tam önüne tezgah kurdu ve senin sattıklarını yarı fiyatına satıyor. Müşterilerin içeri girmeden alışverişini yapıyor.`,
+      text: `Bir seyyar satıcı, ${ek(sh!.name, 'in')} tam önüne tezgah kurdu ve senin sattıklarını yarı fiyatına satıyor. Müşterilerin içeri girmeden alışverişini yapıyor.`,
       choices: [C('👮 Zabıtaya şikayet et', 'Kaldırılır ama mahallede “acımasız” denebilir.', 'neutral'), C('🍵 Çay ver, biraz öteye gitmesini rica et', '%50.', 'good'), C('🤷 Bırak, herkes ekmeğini kazansın', 'Bir süre müşteri kaybı.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
@@ -454,7 +454,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Bina dış cephe yenileniyor',
       icon: '🏗️',
-      text: `Apartman yönetimi dış cephe mantolaması başlattı. ${sh!.name}'ın tabelası bir ay boyunca iskele ve brandanın arkasında kalacak. Üstüne bir de ek aidat istiyorlar: ${fmtTL(P(s, 15000))}.`,
+      text: `Apartman yönetimi dış cephe mantolaması başlattı. ${ek(sh!.name, 'in')} tabelası bir ay boyunca iskele ve brandanın arkasında kalacak. Üstüne bir de ek aidat istiyorlar: ${fmtTL(P(s, 15000))}.`,
       choices: [C(`🪧 Brandaya dev afiş as (${fmtTL(P(s, 3000))})`, 'Görünmezlikten kurtul.', 'good', s.cash < P(s, 3000)), C('💬 Yönetimden aidat indirimi iste', 'Dükkan zarar görüyor.', 'neutral'), C('Öde ve bekle')],
     }),
     resolve: (s, c, i, sh) => {
@@ -515,7 +515,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Kaybolan çocuk',
       icon: '🧒',
-      text: `Ağlayan küçük bir çocuk ${sh!.name}'a sığındı. Annesini kaybetmiş.`,
+      text: `Ağlayan küçük bir çocuk ${ek(sh!.name, 'e')} sığındı. Annesini kaybetmiş.`,
       choices: [C('🍫 Çikolata ver, polisi ara', '', 'good'), C('📢 Esnafa haber sal, mahallede aratın', '', 'good')],
     }),
     resolve: (s, c, i, sh) => {
@@ -606,7 +606,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Rakip toptancıdan teklif',
       icon: '🤝',
-      text: `${c.name}'nin temsilcisi ${c.contact} kartvizitini bıraktı: "Şu an kiminle çalışıyorsanız bırakın, bize geçin; 6 ay boyunca %${Math.round(c.disc * 100)} indirim, ilk sevkiyat bizden hediye!" Mevcut tedarikçin: ${SUPPLIER_MAP[sh!.supplierId]?.name}.`,
+      text: `${ek(c.name, 'in')} temsilcisi ${c.contact} kartvizitini bıraktı: "Şu an kiminle çalışıyorsanız bırakın, bize geçin; 6 ay boyunca %${Math.round(c.disc * 100)} indirim, ilk sevkiyat bizden hediye!" Mevcut tedarikçin: ${SUPPLIER_MAP[sh!.supplierId]?.name}.`,
       choices: [C('✍️ Teklifi kabul et, tedarikçi değiştir', 'Eski toptancı küser.', 'risky'), C('📞 Eski toptancına teklifi söyle, pazarlık et', 'Belki o da indirir.', 'neutral'), C('🙅 Teşekkür et, gerek yok')],
     }),
     resolve: (s, c, i, sh) => {
@@ -724,7 +724,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Ramazan pidesi kuyruğu',
       icon: '🌙',
-      text: `İftara bir saat kala ${sh!.name}'ın önünde kuyruk köşeyi dönmüş. Herkes sıcak Ramazan pidesi istiyor; fırın yetişmiyor.`,
+      text: `İftara bir saat kala ${ek(sh!.name, 'in')} önünde kuyruk köşeyi dönmüş. Herkes sıcak Ramazan pidesi istiyor; fırın yetişmiyor.`,
       choices: [C(`🔥 Gece vardiyası + ek usta (${fmtTL(P(s, 12000))})`, 'Ramazan boyunca kapasite artar.', 'good', s.cash < P(s, 12000)), C('🧾 Sıra numarası ve ön sipariş defteri', 'Kuyruk düzenlenir, küçük artış.', 'neutral'), C('Yetiştiğimiz kadar')],
     }),
     resolve: (s, c, i, sh) => {
@@ -864,7 +864,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Okullar açılıyor',
       icon: '🎒',
-      text: `Yakındaki okul açıldı; sabahları veliler ve öğrenciler ${sh!.name}'ın önünden geçiyor. ${sh!.lineId === 'telefon' ? 'Herkes kılıf, kulaklık ve hat derdinde.' : 'Kahvaltılık, atıştırmalık, su… talep kıpırdandı.'}`,
+      text: `Yakındaki okul açıldı; sabahları veliler ve öğrenciler ${ek(sh!.name, 'in')} önünden geçiyor. ${sh!.lineId === 'telefon' ? 'Herkes kılıf, kulaklık ve hat derdinde.' : 'Kahvaltılık, atıştırmalık, su… talep kıpırdandı.'}`,
       choices: [C(`🎒 “Okula dönüş” kampanyası (${fmtTL(P(s, 5000))})`, 'Öğrenci ve veli müşteri.', 'good', s.cash < P(s, 5000)), C('Normal devam')],
     }),
     resolve: (s, c, i, sh) => {
@@ -976,7 +976,7 @@ export const EXTRA_EVENTS: EventDef[] = [
       return {
         title: 'Sen de insansın: hastalandın',
         icon: '🤧',
-        text: `${c.ill} seni yatağa düşürdü. Doktor ${c.days} gün istirahat dedi. ${shop.name}'ı ne yapacaksın?`,
+        text: `${c.ill} seni yatağa düşürdü. Doktor ${c.days} gün istirahat dedi. ${ek(shop.name, 'i')} ne yapacaksın?`,
         choices: [
           C(`👪 ${c.rel} dükkana baksın`, 'Akraba işi: iyi de gidebilir, kötü de.', 'risky'),
           C(shop.staff.length ? '🔑 Çalışanlara emanet et' : '🔒 Dükkanı kapat, dinlen', shop.staff.length ? 'Sen yokken kasa açığı riski.' : 'Birkaç gün ciro yok.', 'neutral'),
