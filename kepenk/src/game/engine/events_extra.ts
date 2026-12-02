@@ -18,7 +18,7 @@ const aw = (sh: Shop, d: number) => (sh.awareness = clamp(sh.awareness + d, 0, 1
 const relAll = (sh: Shop, d: number) => sh.neighbors.forEach((n) => (n.relation = clamp(n.relation + d, 0, 100)));
 const stress = (s: GameState, d: number) => (s.owner.stress = clamp(s.owner.stress + d, 0, 100));
 const boost = (s: GameState, sh: Shop, kind: string, days: number, b: number, disc = 0) => sh.campaigns.push({ id: uid(s, 'cm'), kind, until: s.day + days, boost: b, discount: disc });
-const goodsLine = (sh?: Shop) => !!sh && sh.lineId !== 'kuafor';
+const goodsLine = (sh?: Shop) => !!sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId);
 const foodLine = (sh?: Shop) => !!sh && ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'kasap'].includes(sh.lineId);
 
 export const EXTRA_EVENTS: EventDef[] = [
@@ -596,7 +596,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     id: 'toptanci_teklif',
     scope: 'shop',
     cooldown: 200,
-    chance: (s, sh) => (sh && sh.lineId !== 'kuafor' ? 0.0012 : 0),
+    chance: (s, sh) => (sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId) ? 0.0012 : 0),
     prepare: (s, sh) => {
       const alts = suppliersFor(sh!.lineId).filter((x) => x.id !== sh!.supplierId && (x.requires !== 'multi' || s.shops.length >= 3 || s.company.legalForm !== 'sahis'));
       if (!alts.length) return null;
@@ -673,7 +673,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     id: 'toptanci_iflas',
     scope: 'shop',
     cooldown: 900,
-    chance: (s, sh) => (sh && sh.lineId !== 'kuafor' ? 0.0003 * (s.econ.phase === 'kriz' ? 3 : 1) * ((SUPPLIER_MAP[sh.supplierId]?.reliability ?? 0.9) < 0.85 ? 2 : 1) : 0),
+    chance: (s, sh) => (sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId) ? 0.0003 * (s.econ.phase === 'kriz' ? 3 : 1) * ((SUPPLIER_MAP[sh.supplierId]?.reliability ?? 0.9) < 0.85 ? 2 : 1) : 0),
     prepare: (s, sh) => {
       const lost = sh!.orders.reduce((a, o) => a + Object.values(o.items).reduce((b, it) => b + it.qty * it.unitCost, 0), 0);
       sh!.orders = [];
@@ -701,7 +701,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     id: 'vadeli_teklif',
     scope: 'shop',
     cooldown: 400,
-    chance: (s, sh) => (sh && sh.lineId !== 'kuafor' && (s.suppliers[sh.supplierId]?.relation ?? 0) >= 60 ? 0.0008 : 0),
+    chance: (s, sh) => (sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId) && (s.suppliers[sh.supplierId]?.relation ?? 0) >= 60 ? 0.0008 : 0),
     prepare: (s, sh) => ({ amount: Math.round(Object.values(sh!.products).reduce((a, p) => a + p.avgSales * p.avgCost, 0) * 20) }),
     build: (s, c, sh) => ({
       title: 'Vadeli çalışma teklifi',

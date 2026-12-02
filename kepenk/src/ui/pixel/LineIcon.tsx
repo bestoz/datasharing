@@ -19,6 +19,14 @@ const SPRITES: Record<string, string[]> = {
   cicekci: ['....pp......', '...pyyp.....', '....pp..pp..', '.....g.pyyp.', '.....g..pp..', '.....g..g...', '....gg.g....', '.....gg.....', '....dddd....', '....dddd....', '.....dd.....', '............'],
   lokanta: ['...w..w.....', '....w..w....', '...w..w.....', '............', '.kkkkkkkkkk.', 'dkddddddddkd', '.kddddddddk.', '.kdDDDDDDdk.', '.kddddddddk.', '..kkkkkkkk..', '............', '............'],
   waffle: ['............', '..yyyyyyyy..', '.yoyoyoyoyy.', '.yyBByyyyyy.', '.yoyBByoyoy.', '.yyyyBByyyy.', '.yoyoyBBoyy.', '.yyyyyyyyyy.', '..yyyyyyyy..', '............', '............', '............'],
+  kirtasiye: ['..........kk', '.........kyk', '........kyyk', '.......kyyk.', '......kyyk..', '.....kyyk...', '....kyyk....', '...kyyk.....', '..kcck......', '.kcck.......', '.kkk........', 'k...........'],
+  baklava: ['............', '....oo......', '...oyyo.....', '..oyGGyo....', '...oyyo..oo.', '....oo..oyyo', '.......oyGGy', '..oo....oyyo', '.oyyo....oo.', 'oyGGyo......', '.oyyo.......', '..oo........'],
+  pide: ['............', '............', '............', 'oo........oo', '.oooooooooo.', '.omymmymmyo.', '.oomymmymoo.', '..oooooooo..', '...bbbbbb...', '............', '............', '............'],
+  oto: ['..u.....u...', '.......u....', '...kkkkk....', '..kuuuuuk...', '.krrrrrrrk..', 'krrwrrrrwrk.', 'krrrrrrrrrk.', '.kk.....kk..', '.kk.....kk..', '............', '.dddddddddd.', '............'],
+  butik: ['............', '...pp..pp...', '.pppp..pppp.', 'pppppppppppp', 'pp.pppppp.pp', '...pppppp...', '...ppwwpp...', '...pppppp...', '...pppppp...', '...pppppp...', '............', '............'],
+  petshop: ['............', '..bb....bb..', '..bb....bb..', 'bb........bb', 'bb..bbbb..bb', '...bbbbbb...', '..bbbbbbbb..', '..bbbbbbbb..', '...bbbbbb...', '............', '............', '............'],
+  nalbur: ['............', '.dddddd.....', '.dDDDDDdd...', '.dddddd.....', '...bb.......', '...bb.......', '...bb.......', '...bb.......', '...bb.......', '...BB.......', '............', '............'],
+  kuru: ['.....kk.....', '......k.....', '.....k......', '....kdk.....', '...kd.dk....', '..kd...dk...', '.kd.....dk..', 'kddddddddk..', '.uuuuuuuu...', '.uuuwwuuu...', '.uuuuuuuu...', '.uuuuuuuu...'],
   balikci: ['............', '............', '.....uuu....', '...uuuuuu..u', '..uwkuuuuuuu', '..uuuuuUuu.u', '...uuuuuu..u', '.....uuu....', '............', '.dddddddddd.', '............', '............'],
 };
 

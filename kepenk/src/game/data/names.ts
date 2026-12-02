@@ -37,6 +37,14 @@ export const COMPETITOR_NAMES: Record<string, string[]> = {
   cicekci: ['Gül Çiçekçilik', 'Lale Çiçek', 'Papatya Çiçek Evi', 'Orkide Çiçekçilik'],
   waffle: ['Waffle Durağı', 'Çikolata Evi', 'Tatlı Köşe', 'Waffle Sokağı'],
   balikci: ['Reis Balıkçılık', 'Deniz Balık', 'Karadeniz Balıkçısı', 'Mavi Balık'],
+  kirtasiye: ['Okul Kırtasiyesi', 'Kalem Kırtasiye', 'Bilgi Kırtasiye', 'Defter Dünyası', 'Mavi Kırtasiye'],
+  baklava: ['Antepli Usta Baklava', 'Şerbet Tatlı Evi', 'Fıstık Baklava', 'Koçak Tatlıcısı'],
+  pide: ['Karadeniz Pide Salonu', 'Usta Pideci', 'Lahmacun Durağı', 'Fırın Pide Evi'],
+  oto: ['Parlak Oto Yıkama', 'Köpük Oto', 'Express Oto Kuaför', 'Usta Oto Yıkama'],
+  butik: ['Moda Butik', 'Stil Giyim', 'Trend Mağaza', 'Şık Butik', 'Kombin Moda'],
+  petshop: ['Pati Pet Shop', 'Mama Dünyası', 'Dost Pet', 'Mırnav Pet'],
+  nalbur: ['Usta Nalbur', 'Yapı Hırdavat', 'Vida Nalbur', 'Mahalle Hırdavatçısı'],
+  kuru: ['Leke Kuru Temizleme', 'Ütü Evi', 'Terzi Usta', 'Beyaz Kuru Temizleme'],
   lokanta: ['Ev Yemekleri Ana Mutfak', 'Usta Lokantası', 'Tencere Lokanta', 'Sofra Lokantası', 'Kardeşler Lokantası'],
 };
 
@@ -54,6 +62,14 @@ export const CHAIN_NAMES: Record<string, string[]> = {
   cicekci: ['Çiçek Sepeti Butik (zincir)'],
   lokanta: ['Sofra Express (zincir)'],
   waffle: ['WaffleLand (zincir)'],
+  kirtasiye: ['KalemPark (zincir)'],
+  baklava: ['Tatlı Diyarı (zincir)'],
+  pide: ['Pide Express (zincir)'],
+  oto: ['Oto Spa (zincir)'],
+  butik: ['ModaMax (zincir)', 'Ucuz Giyim A.Ş. (zincir)'],
+  petshop: ['PetDünya (zincir)'],
+  nalbur: ['YapıMaster (zincir)'],
+  kuru: ['Express Temizleme (zincir)'],
   balikci: ['Balık Dünyası (zincir)'],
 };
 
@@ -71,5 +87,13 @@ export const NAME_IDEAS: Record<string, string[]> = {
   cicekci: ['Gül Bahçesi', 'Papatya Çiçekçilik', 'Lale Devri', 'Çiçek Sepeti'],
   waffle: ['Waffle Keyfi', 'Çikolata Durağı', 'Tatlı Sokak', 'Waffle Kardeşler'],
   balikci: ['Reis’in Yeri', 'Hamsi Durağı', 'Mavi Tekne', 'Taze Balık'],
+  kirtasiye: ['Okul Yolu Kırtasiye', 'Kalem Kutusu', 'Defter & Kalem', 'Bilgi Kırtasiye'],
+  baklava: ['Fıstık Tatlı Evi', 'Şerbet Baklava', 'Usta Eli Tatlıcı', 'Antep Lezzetleri'],
+  pide: ['Taş Fırın Pide', 'Usta Pideci', 'Lahmacun Sofrası', 'Karadeniz Pidecisi'],
+  oto: ['Parlak Oto Yıkama', 'Köpük Oto Kuaför', 'Pırıl Oto', 'Usta Oto Bakım'],
+  butik: ['Kombin Butik', 'Stil Moda', 'Şık Giyim', 'Trend Köşe'],
+  petshop: ['Pati Dostu', 'Mırnav Pet Shop', 'Can Dostum', 'Pet Sokağı'],
+  nalbur: ['Usta Nalbur', 'Vida & Somun', 'Mahalle Hırdavat', 'Yapı Usta'],
+  kuru: ['Pırıl Kuru Temizleme', 'Ütü & Terzi', 'Leke Yok', 'Beyaz Temizleme'],
   lokanta: ['Ana Eli Lokanta', 'Tencere Yemekleri', 'Esnaf Sofrası', 'Usta Lokantası'],
 };

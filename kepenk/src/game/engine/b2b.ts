@@ -24,6 +24,12 @@ export const B2B: Record<string, B2BDef> = {
   balikci: { label: 'Restoranlara balık tedariki', verb: 'günlük taze balık', minTier: 1, base: 150000, cost: 0.76, clients: ['Meyhane Deniz', 'Balık Restoranı', 'Otel Mutfağı', 'Sahil Lokantası'] },
   cigkofte: { label: 'Marketlere paket çiğ köfte', verb: 'paketli çiğ köfte', minTier: 1, base: 70000, cost: 0.55, clients: ['Zincir Market Şubesi', 'Mahalle Marketi', 'Yurt Kantini', 'Benzinlik Marketi'] },
   doner: { label: 'Şirketlere toplu döner', verb: 'öğle yemeği dürümü', minTier: 1, base: 120000, cost: 0.62, clients: ['Lojistik Deposu', 'Fabrika', 'Kargo Merkezi', 'Spor Kulübü'] },
+  kirtasiye: { label: 'Okul ve ofislere kırtasiye tedariki', verb: 'kırtasiye ve sarf malzemesi', minTier: 1, base: 70000, cost: 0.75, clients: ['Özel Okul', 'Dershane', 'Muhasebe Bürosu', 'Hastane İdaresi'] },
+  baklava: { label: 'Şirketlere bayram & ikram kutusu', verb: 'baklava kutusu', minTier: 1, base: 90000, cost: 0.55, clients: ['Holding Merkezi', 'Otel Restoranı', 'Banka Şubesi', 'Düğün Salonu'] },
+  pide: { label: 'Okul ve fabrikalara toplu pide', verb: 'öğle pidesi', minTier: 1, base: 100000, cost: 0.6, clients: ['Fabrika Yemekhanesi', 'Özel Okul', 'Şantiye', 'Çağrı Merkezi'] },
+  nalbur: { label: 'İnşaat firmalarına malzeme', verb: 'hırdavat ve yapı malzemesi', minTier: 1, base: 200000, cost: 0.82, clients: ['Müteahhit Firma', 'Tadilat Ekibi', 'Site Yönetimi', 'Belediye Fen İşleri'] },
+  kuru: { label: 'Otellere çarşaf & havlu yıkama', verb: 'çamaşır ve ütü', minTier: 1, base: 100000, cost: 0.5, clients: ['Butik Otel', 'Pansiyon', 'Spor Salonu', 'Kuaför Zinciri'] },
+  petshop: { label: 'Veteriner kliniklerine mama', verb: 'mama ve kum', minTier: 1, base: 60000, cost: 0.78, clients: ['Veteriner Kliniği', 'Hayvan Barınağı', 'Pet Otel'] },
   waffle: { label: 'Kafelere hazır waffle hamuru & sos', verb: 'hazır karışım ve sos', minTier: 1, base: 50000, cost: 0.55, clients: ['Sahil Kafe', 'Kampüs Kafe', 'AVM Büfesi', 'Sinema Kafesi'] },
 };
 
@@ -142,14 +148,14 @@ export interface PlatformDef {
   minDays: number;
 }
 
-const FOOD = ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'waffle', 'balikci'];
-const MARKET = ['bakkal', 'manav', 'kasap', 'kuruyemis', 'cicekci', 'telefon', 'balikci', 'firin'];
+const FOOD = ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'waffle', 'balikci', 'pide', 'baklava'];
+const MARKET = ['bakkal', 'manav', 'kasap', 'kuruyemis', 'cicekci', 'telefon', 'balikci', 'firin', 'petshop', 'kirtasiye', 'nalbur', 'butik'];
 
 export const PLATFORMS: PlatformDef[] = [
   { id: 'tiklagelsin', name: 'Tıkla Gelsin', icon: '🛵', desc: 'Türkiye’nin en büyük yemek siparişi uygulaması. Görünürlük yüksek, komisyon da.', commission: 0.2, monthly: 3000, setup: 10000, reach: 0.16, lines: FOOD, minRating: 3.6, minTier: 0, minDays: 30 },
   { id: 'sepetgo', name: 'SepetGo', icon: '🛒', desc: 'Dakikalar içinde market teslimatı. Sadece büyümüş ve düzenli stoklu dükkanları kabul ediyor.', commission: 0.15, monthly: 4000, setup: 15000, reach: 0.14, lines: MARKET, minRating: 3.8, minTier: 1, minDays: 60 },
   { id: 'kuryekusu', name: 'Kurye Kuşu', icon: '🐦', desc: 'Yeni ve ucuz platform: komisyonu düşük, kullanıcısı az.', commission: 0.11, monthly: 1000, setup: 3000, reach: 0.06, lines: [...new Set([...FOOD, ...MARKET])], minRating: 0, minTier: 0, minDays: 0 },
-  { id: 'randevucepte', name: 'Randevu Cepte', icon: '📅', desc: 'Online randevu uygulaması: boş koltuk kalmaz, yeni müşteri gelir.', commission: 0.08, monthly: 1500, setup: 2000, reach: 0.12, lines: ['kuafor'], minRating: 3.5, minTier: 0, minDays: 14 },
+  { id: 'randevucepte', name: 'Randevu Cepte', icon: '📅', desc: 'Online randevu uygulaması: boş koltuk kalmaz, yeni müşteri gelir.', commission: 0.08, monthly: 1500, setup: 2000, reach: 0.12, lines: ['kuafor', 'oto', 'kuru'], minRating: 3.5, minTier: 0, minDays: 14 },
 ];
 export const PLATFORM_MAP = Object.fromEntries(PLATFORMS.map((p) => [p.id, p]));
 

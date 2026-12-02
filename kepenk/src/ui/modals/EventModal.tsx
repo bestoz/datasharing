@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useGame } from '../../store';
 import { fmtDate } from '../../game/engine/util';
 import { Btn, Modal } from '../components';
@@ -10,6 +11,12 @@ export default function EventModal() {
   const resolve = useGame((s) => s.resolve);
   const dismiss = useGame((s) => s.dismiss);
   const ev = g.pendingEvents[0];
+  const readMs = ev?.result ? Math.min(10000, Math.max(4000, 2200 + ev.result.length * 45)) : 0;
+  useEffect(() => {
+    if (!ev?.result) return;
+    const id = setTimeout(() => dismiss(ev.uid), readMs);
+    return () => clearTimeout(id);
+  }, [ev?.uid, ev?.result, readMs, dismiss]);
   if (!ev) return null;
   const shop = ev.shopId ? g.shops.find((s) => s.id === ev.shopId) : undefined;
   const left = g.pendingEvents.length - 1;
@@ -40,6 +47,9 @@ export default function EventModal() {
       ) : (
         <>
           <div className={`result ${ev.resultTone ?? ''}`}>{ev.result}</div>
+          <div className="read-bar">
+            <div key={ev.uid} style={{ animationDuration: `${readMs}ms` }} />
+          </div>
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
             <Btn kind="primary" onClick={() => dismiss(ev.uid)}>
               {left > 0 ? 'Sonraki →' : 'Devam'}

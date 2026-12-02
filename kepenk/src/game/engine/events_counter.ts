@@ -15,7 +15,7 @@ const stress = (s: GameState, d: number) => (s.owner.stress = clamp(s.owner.stre
 export function counterFactor(s: GameState, sh?: Shop) {
   if (!sh || !ownerPresent(s, sh) || sh.closedUntil > s.day) return 0;
   const years = s.day / 365;
-  return Math.max(0, 1.6 - 0.4 * s.shops.length - years * 0.22 - sh.tier * 0.25);
+  return Math.max(0, 1.6 - 0.4 * s.shops.length - years * 0.22 - sh.tier * 0.25) * 0.5;
 }
 const cc = (base: number) => (s: GameState, sh?: Shop) => base * counterFactor(s, sh);
 const W = () => pick(['Teyze', 'Amca', 'Genç bir kız', 'Takım elbiseli bir adam', 'Bir anne', 'Emekli bir öğretmen', 'Üniversiteli bir çocuk']);
@@ -103,7 +103,7 @@ export const COUNTER_EVENTS: EventDef[] = [
     id: 't_iade',
     scope: 'shop',
     cooldown: 25,
-    chance: (s, sh) => (sh && sh.lineId !== 'kuafor' ? 0.007 * counterFactor(s, sh) : 0),
+    chance: (s, sh) => (sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId) ? 0.007 * counterFactor(s, sh) : 0),
     prepare: (s) => ({ amount: P(s, randInt(1, 6) * 100), who: W() }),
     build: (s, c) => ({
       title: 'İade isteği',

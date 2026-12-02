@@ -150,12 +150,12 @@ export interface Backstory {
 
 export const BACKSTORIES: Backstory[] = [
   { id: 'kidem', title: 'Kıdem tazminatı', text: 'On iki yıl çalıştığın fabrika kapandı. Tazminatı aldın, “bir daha kimsenin emrinde çalışmayacağım” dedin.', min: 650000, max: 950000, debt: 0, credit: 55 },
-  { id: 'miras', title: 'Babadan kalan birikim', text: 'Rahmetli baban “esnaflık şereflidir evladım” derdi. Bıraktığı birikimle onun hayalini gerçekleştiriyorsun.', min: 800000, max: 1300000, debt: 0, credit: 50 },
+  { id: 'miras', title: 'Babadan kalan birikim', text: 'Rahmetli baban “esnaflık şereflidir evladım” derdi. Bıraktığı birikimle onun hayalini gerçekleştiriyorsun.', min: 700000, max: 1100000, debt: 0, credit: 50 },
   { id: 'altin', title: 'Düğün altınları', text: 'Düğünde takılan altınları bozdurdun. Aile “batırırsan bir daha yüzümüze bakma” dedi.', min: 450000, max: 750000, debt: 0, credit: 45 },
-  { id: 'gurbet', title: 'Gurbetten dönüş', text: 'Almanya’da yıllarca çalıştın, döviz biriktirdin. Memlekete dönüp kendi işini kuruyorsun.', min: 1100000, max: 1600000, debt: 0, credit: 40 },
+  { id: 'gurbet', title: 'Gurbetten dönüş', text: 'Almanya’da yıllarca çalıştın, döviz biriktirdin. Memlekete dönüp kendi işini kuruyorsun.', min: 900000, max: 1300000, debt: 0, credit: 40 },
   { id: 'kredi', title: 'Birikim + ihtiyaç kredisi', text: 'Biraz birikimin vardı, üstüne kredi çektin. Taksitler her ay kapıda.', min: 700000, max: 1000000, debt: 350000, credit: 50 },
   { id: 'emekli', title: 'Emekli ikramiyesi', text: 'Emekli oldun ama evde oturmak sana göre değil. İkramiyeyle yeni bir sayfa açıyorsun.', min: 700000, max: 1050000, debt: 0, credit: 65 },
-  { id: 'piyango', title: 'Yılbaşı piyangosu', text: 'Amorti değil, gerçek ikramiye! Herkes borç istemeye başlamadan bir dükkan açmaya karar verdin.', min: 1500000, max: 2200000, debt: 0, credit: 45 },
+  { id: 'piyango', title: 'Yılbaşı piyangosu', text: 'Amorti değil, gerçek ikramiye! Herkes borç istemeye başlamadan bir dükkan açmaya karar verdin.', min: 1200000, max: 1600000, debt: 0, credit: 45 },
   { id: 'ortak', title: 'Kuzenle ortaklıktan ayrılık', text: 'Kuzeninle ortak dükkanınızı devrettiniz. Payını aldın, kırgınlıkla yola tek devam ediyorsun.', min: 550000, max: 900000, debt: 0, credit: 50 },
 ];
 

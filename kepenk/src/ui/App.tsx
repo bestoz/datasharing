@@ -56,6 +56,51 @@ function useKeys() {
   }, [setSpeed]);
 }
 
+function ResultCardView({ r }: { r: import('../store').ResultCard }) {
+  const drop = useGame((s) => s.dropResult);
+  const ms = Math.min(11000, Math.max(5000, 2500 + r.text.length * 45 + r.deltas.length * 600));
+  useEffect(() => {
+    const id = setTimeout(() => drop(r.id), ms);
+    return () => clearTimeout(id);
+  }, [r.id, ms, drop]);
+  return (
+    <div className={`rcard ${r.tone}`}>
+      <div className="rcard-h">
+        <span className="rcard-i">{r.icon}</span>
+        <b>{r.title}</b>
+        <button className="x" onClick={() => drop(r.id)} aria-label="Kapat">
+          ✕
+        </button>
+      </div>
+      <div className="rcard-t">{r.text}</div>
+      {r.deltas.length > 0 && (
+        <div className="rcard-d">
+          {r.deltas.map((d) => (
+            <span key={d.label} className={`chip ${d.good ? 'up' : 'down'}`}>
+              {d.label} <b>{d.text}</b>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="read-bar">
+        <div style={{ animationDuration: `${ms}ms` }} />
+      </div>
+    </div>
+  );
+}
+
+function ResultCards() {
+  const results = useGame((s) => s.results);
+  if (!results.length) return null;
+  return (
+    <div className="rcards">
+      {results.map((r) => (
+        <ResultCardView key={r.id} r={r} />
+      ))}
+    </div>
+  );
+}
+
 function AskModal() {
   const ask = useGame((s) => s.ask);
   const close = useGame((s) => s.closeAsk);
@@ -142,6 +187,7 @@ function GameView() {
           {tab === 'ayarlar' && <Settings />}
         </main>
       </div>
+      <ResultCards />
       {pending > 0 && !ending && <EventModal />}
       {ending && <EndingScreen />}
     </div>

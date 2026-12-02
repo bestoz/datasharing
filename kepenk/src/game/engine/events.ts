@@ -35,8 +35,8 @@ export interface EventDef {
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const OK: EventChoiceView[] = [C('Tamam')];
-const goodsLine = (sh?: Shop) => !!sh && !['kuafor'].includes(sh.lineId);
-const foodLine = (sh?: Shop) => !!sh && ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'kasap', 'manav'].includes(sh.lineId);
+const goodsLine = (sh?: Shop) => !!sh && !['kuafor', 'oto', 'kuru'].includes(sh.lineId);
+const foodLine = (sh?: Shop) => !!sh && ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'kasap', 'manav', 'pide', 'baklava', 'waffle', 'balikci'].includes(sh.lineId);
 const perishLine = (sh?: Shop) => !!sh && getLine(sh.lineId).categories.some((c) => c.perish >= 0.03 && !c.service);
 const insured = (sh?: Shop) => !!sh && sh.addons.includes('sigorta');
 const relAll = (sh: Shop, d: number) => sh.neighbors.forEach((n) => (n.relation = clamp(n.relation + d, 0, 100)));
@@ -1585,6 +1585,14 @@ export const EVENTS: EventDef[] = [
         kasap: 'bir restoranın aylık et siparişi',
         kuruyemis: 'bir holdingin bayram hediye kutuları',
         cicekci: 'bir açılışa 20 çelenk',
+        kirtasiye: 'bir okulun dönem başı kırtasiye listesi',
+        baklava: 'bir düğün için 40 kilo baklava',
+        pide: 'bir fabrikanın 200 kişilik pide siparişi',
+        oto: 'bir şirketin 15 araçlık filo yıkaması',
+        butik: 'bir şirketin personel kıyafetleri',
+        petshop: 'bir barınağın aylık mama ihtiyacı',
+        nalbur: 'bir müteahhidin acil malzeme siparişi',
+        kuru: 'bir otelin bayram öncesi perde ve halı yıkaması',
         lokanta: 'bir fabrikanın 200 kişilik iftar yemeği',
       };
       const value = Math.round(P(s, randInt(15, 60) * 1000) * (1 + sh!.tier * 0.8));
@@ -3071,7 +3079,12 @@ EVENTS.push(...EXTRA_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS);
 export const EVENT_MAP: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 
 // ======================================================================
-const MAX_DAILY = 0.3;
+const MAX_DAILY = 0.24;
+
+/** İki karar penceresi arasında en az kaç gün olsun */
+export function eventGap(s: GameState) {
+  return s.day < 90 ? 7 : s.day < 365 ? 5 : 4;
+}
 
 export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = {}, force = false): boolean {
   const def = EVENT_MAP[defId];
@@ -3083,6 +3096,7 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
   if (def.prepare) full = def.prepare(s, sh, ctx);
   if (!full) return false;
   full = { ...ctx, ...full };
+  if (!force && !def.silent && s.day - ((s.flags.lastEventDay as number) ?? -99) < eventGap(s) && !(def.minor && sh && !ownerPresent(s, sh) && hasRole(s, sh, 'mudur'))) return false;
   s.cooldowns[key] = s.day + (def.cooldown ?? 30);
   if (def.silent) {
     const [text, tone] = def.resolve(s, full, 0, sh);
@@ -3100,6 +3114,7 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
   const view = def.build(s, full, sh);
   const inst: EventInstance = { uid: uid(s, 'ev'), defId, shopId: sh?.id, ctx: full, ...view, day: s.day };
   s.pendingEvents.push(inst);
+  s.flags.lastEventDay = s.day;
   return true;
 }
 
@@ -3137,6 +3152,8 @@ export function processScheduled(s: GameState) {
 
 export function rollEvents(s: GameState, d: DayCtx) {
   if (s.ending) return;
+  if (s.day < 10) return;
+  if (s.day - ((s.flags.lastEventDay as number) ?? -99) < eventGap(s)) return;
   const cands: { def: EventDef; sh?: Shop; p: number }[] = [];
   for (const def of EVENTS) {
     if (!def.chance) continue;

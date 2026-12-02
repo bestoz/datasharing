@@ -16,9 +16,9 @@ export interface ComplianceDef {
   minStaff?: number;
 }
 
-const WEIGH = ['manav', 'kasap', 'kuruyemis', 'balikci', 'bakkal'];
-const FRY = ['lokanta', 'doner', 'balikci', 'firin', 'waffle'];
-const FOOD = ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'kasap', 'manav', 'waffle', 'balikci', 'bakkal', 'kuruyemis'];
+const WEIGH = ['manav', 'kasap', 'kuruyemis', 'balikci', 'bakkal', 'baklava'];
+const FRY = ['lokanta', 'doner', 'balikci', 'firin', 'waffle', 'pide'];
+const FOOD = ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'kasap', 'manav', 'waffle', 'balikci', 'bakkal', 'kuruyemis', 'pide', 'baklava'];
 
 export const COMPLIANCE: ComplianceDef[] = [
   { id: 'ruhsat', name: 'İşyeri Açma ve Çalışma Ruhsatı', icon: '📜', desc: 'Belediyeden alınır, açılışta verildi. Taşınınca yenilenmeli.', kind: 'yillik', cost: 0 },

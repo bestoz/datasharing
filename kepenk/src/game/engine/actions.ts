@@ -542,9 +542,9 @@ export function openNewShop(s: GameState, lineId: string, nbId: string, name: st
   if (s.shops.length >= 60) return fail('Yönetebileceğin dükkan sınırına ulaştın.');
   if (!need(s, cost.total)) return fail(`Açılış için ${fmtTL(cost.total)} gerekli.`);
   s.cash -= cost.total;
-  s.month.investment += cost.equipment + cost.decor + cost.permits;
+  s.month.investment += cost.equipment + cost.decor + cost.permits + cost.keyMoney;
   s.flags.deposits = ((s.flags.deposits as number) ?? 0) + cost.deposit;
-  const sh = createShop(s, { lineId, nbId, name, decorStyle, sign });
+  const sh = createShop(s, { lineId, nbId, name, decorStyle, sign, keyMoney: cost.keyMoney });
   const nb = getNb(nbId);
   addLog(s, `🎉 Yeni dükkan: ${sh.name} (${nb.name}, ${getCity(nb.cityId).name}) açıldı!`, 'good', sh.id);
   return ok(`${sh.name} açıldı.`);

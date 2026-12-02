@@ -141,6 +141,16 @@ const LINE_ACCENT: Record<string, string> = {
   telefon: '#5b6bd6',
   cicekci: '#e84393',
   lokanta: '#ca6f1e',
+  waffle: '#d4a017',
+  balikci: '#2a6bb0',
+  kirtasiye: '#3498db',
+  baklava: '#b9770e',
+  pide: '#c0392b',
+  oto: '#16a085',
+  butik: '#8e44ad',
+  petshop: '#e67e22',
+  nalbur: '#7f8c8d',
+  kuru: '#2c3e50',
 };
 export const lineColor = (id: string) => LINE_ACCENT[id] ?? '#e0a526';
 
@@ -428,6 +438,104 @@ function interior(c: CanvasRenderingContext2D, m: SceneModel, b: Box, t: number)
         rect(c, fx, b.y + b.h - 15, 3, 3, rp(['#e84393', '#fd79a8', '#fdcb6e', '#ffffff', '#d63031', '#a29bfe']));
         rect(c, fx - 1, b.y + b.h - 8, 5, 4, '#6d4c41');
       }
+      break;
+    case 'kirtasiye':
+      shelves(c, { x: b.x + 2, y: b.y, w: b.w - 22, h: b.h - 4 }, ['#3498db', '#e74c3c', '#f1c40f', '#2ecc71', '#9b59b6', '#ecf0f1'], seed, 3);
+      rect(c, b.x + b.w - 18, b.y + b.h - 14, 14, 10, '#bdc3c7');
+      rect(c, b.x + b.w - 17, b.y + b.h - 15, 12, 2, '#7f8c8d');
+      if (Math.floor(t / 400) % 2) rect(c, b.x + b.w - 16, b.y + b.h - 11, 10, 1, '#a5f3fc');
+      break;
+    case 'baklava': {
+      rect(c, b.x + 2, b.y + b.h - counterH - 8, b.w - 4, counterH + 4, '#aed6f1');
+      for (let i = 0; i < Math.floor((b.w - 8) / 12); i++) {
+        const tx = b.x + 4 + i * 12;
+        rect(c, tx, b.y + b.h - counterH - 6, 10, 4, '#d68910');
+        for (let k = 0; k < 4; k++) px(c, tx + 1 + k * 2, b.y + b.h - counterH - 5, k % 2 ? '#58a65c' : '#f6d365');
+      }
+      for (let i = 0; i < 3; i++) rect(c, b.x + 6 + i * 16, b.y + 3, 12, 6, ['#f5cba7', '#fad7a0', '#f9e79f'][i]);
+      break;
+    }
+    case 'pide': {
+      rect(c, b.x + b.w - 24, b.y + 3, 20, 14, '#6d4c41');
+      rect(c, b.x + b.w - 21, b.y + 8, 14, 7, Math.floor(t / 200) % 2 ? '#e67e22' : '#f39c12');
+      rect(c, b.x + 4, b.y + b.h - counterH - 4, b.w - 32, counterH, '#d5dbdb');
+      for (let i = 0; i < 3; i++) {
+        const px0 = b.x + 7 + i * 13;
+        if (px0 > b.x + b.w - 40) break;
+        rect(c, px0, b.y + b.h - counterH - 6, 11, 3, '#e0b070');
+        rect(c, px0 + 2, b.y + b.h - counterH - 6, 7, 1, '#c0392b');
+      }
+      break;
+    }
+    case 'oto': {
+      rect(c, b.x, b.y, b.w, b.h - 4, '#566573');
+      for (let y = b.y; y < b.y + b.h - 4; y += 3) rect(c, b.x, y, b.w, 1, '#5d6d7e');
+      const cx = b.x + Math.floor(b.w / 2) - 14;
+      rect(c, cx, b.y + b.h - 11, 28, 6, '#c0392b');
+      rect(c, cx + 6, b.y + b.h - 15, 15, 4, '#a93226');
+      rect(c, cx + 8, b.y + b.h - 14, 11, 2, '#a5d8ff');
+      rect(c, cx + 3, b.y + b.h - 6, 4, 2, '#1b1b1b');
+      rect(c, cx + 21, b.y + b.h - 6, 4, 2, '#1b1b1b');
+      for (let i = 0; i < 6; i++) if ((Math.floor(t / 120) + i) % 3 === 0) px(c, cx + 4 + i * 4, b.y + b.h - 17 - (i % 2), '#ecf0f1');
+      break;
+    }
+    case 'butik': {
+      rect(c, b.x + 3, b.y + 4, b.w - 6, 1, '#95a5a6');
+      srand(seed);
+      for (let xx = b.x + 5; xx < b.x + b.w - 6; xx += 5) {
+        rect(c, xx + 1, b.y + 4, 1, 2, '#7f8c8d');
+        rect(c, xx, b.y + 6, 4, 7, rp(['#e84393', '#2d3436', '#0984e3', '#fdcb6e', '#ffffff', '#6c5ce7']));
+      }
+      rect(c, b.x + b.w - 12, b.y + b.h - 14, 6, 10, '#dfe6e9');
+      rect(c, b.x + b.w - 11, b.y + b.h - 16, 4, 2, '#dfe6e9');
+      break;
+    }
+    case 'petshop': {
+      shelves(c, { x: b.x + 2, y: b.y, w: b.w - 24, h: b.h - 4 }, ['#e67e22', '#27ae60', '#3498db', '#f1c40f', '#ecf0f1'], seed, 3);
+      const ax = b.x + b.w - 20;
+      rect(c, ax, b.y + 4, 16, 10, '#3498db');
+      rect(c, ax, b.y + 13, 16, 1, '#f1c40f');
+      const fx = ax + 2 + (Math.floor(t / 150) % 12);
+      rect(c, fx, b.y + 7, 2, 1, '#f39c12');
+      px(c, ax + 6, b.y + 10 - (Math.floor(t / 300) % 4), '#d6eaf8');
+      break;
+    }
+    case 'nalbur':
+      shelves(c, b, ['#7f8c8d', '#95a5a6', '#bdc3c7', '#e74c3c', '#f1c40f', '#2c3e50'], seed, 4);
+      for (let i = 0; i < 3; i++) rect(c, b.x + 4 + i * 6, b.y + b.h - 9, 5, 5, ['#ecf0f1', '#3498db', '#e67e22'][i]);
+      break;
+    case 'kuru': {
+      rect(c, b.x + 3, b.y + 3, b.w - 22, 1, '#95a5a6');
+      srand(seed);
+      for (let xx = b.x + 5; xx < b.x + b.w - 22; xx += 4) {
+        rect(c, xx + 1, b.y + 3, 1, 2, '#7f8c8d');
+        rect(c, xx, b.y + 5, 3, 10, 'rgba(236,240,241,0.8)');
+        rect(c, xx, b.y + 7, 3, 5, rp(['#2c3e50', '#34495e', '#7f8c8d', '#ffffff', '#8e44ad']));
+      }
+      const mx = b.x + b.w - 18;
+      rect(c, mx, b.y + b.h - 16, 14, 12, '#dfe6e9');
+      rect(c, mx + 3, b.y + b.h - 13, 8, 6, '#7fb3d5');
+      if (Math.floor(t / 250) % 2) rect(c, mx + 5, b.y + b.h - 11, 4, 2, '#ecf0f1');
+      break;
+    }
+    case 'waffle':
+      rect(c, b.x + 4, b.y + b.h - counterH - 4, b.w - 8, counterH, '#f5cba7');
+      for (let i = 0; i < 4; i++) {
+        const wx = b.x + 7 + i * 12;
+        if (wx > b.x + b.w - 12) break;
+        rect(c, wx, b.y + b.h - counterH - 8, 9, 4, '#d4a017');
+        rect(c, wx + 1, b.y + b.h - counterH - 9, 7, 1, ['#6e2c00', '#e84393', '#58d68d', '#f5f5f5'][i]);
+      }
+      break;
+    case 'balikci':
+      rect(c, b.x + 2, b.y + b.h - counterH - 6, b.w - 4, counterH + 2, '#ecf0f1');
+      for (let i = 0; i < Math.floor((b.w - 8) / 8); i++) {
+        const fx = b.x + 4 + i * 8;
+        rect(c, fx, b.y + b.h - counterH - 5, 6, 2, i % 2 ? '#85929e' : '#5d6d7e');
+        px(c, fx + 6, b.y + b.h - counterH - 5, '#5d6d7e');
+        px(c, fx + 1, b.y + b.h - counterH - 5, '#1b1b1b');
+      }
+      rect(c, b.x + 3, b.y + 3, b.w - 6, 6, '#2e86c1');
       break;
     case 'lokanta': {
       rect(c, b.x + 2, b.y + b.h - counterH - 4, b.w - 4, counterH, '#b2bec3');

@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { ShopCanvas } from '../pixel/ShopCanvas';
+import { createPreviewGame } from '../preview';
+import { SPECIAL_NAMES } from '../../game/engine/economy';
+import { stripEmoji } from '../icons';
 import { CITIES, getCity } from '../../game/data/cities';
 import { LINES, getLine } from '../../game/data/lines';
 import { DECOR_STYLES, SIGNS } from '../../game/data/decor';
@@ -40,7 +44,7 @@ function getNbCity(nbId: string) {
   return CITIES.find((c) => c.neighborhoods.some((n) => n.id === nbId))!.id;
 }
 
-export function CityPicker({ value, onChange, g }: { value: string; onChange: (id: string) => void; g?: GameState | null }) {
+export function CityPicker({ value, onChange, g, lineId }: { value: string; onChange: (id: string) => void; g?: GameState | null; lineId?: string }) {
   const counts: Record<string, number> = {};
   if (g) for (const sh of g.shops) counts[sh.cityId] = (counts[sh.cityId] ?? 0) + 1;
   return (
@@ -53,6 +57,11 @@ export function CityPicker({ value, onChange, g }: { value: string; onChange: (i
               <Tag>{c.plate}</Tag> {c.name}
             </div>
             <p>{c.desc}</p>
+            {lineId && (c.lineAffinity[lineId] ?? 1) !== 1 && (
+              <Tag tone={(c.lineAffinity[lineId] ?? 1) > 1 ? 'good' : 'bad'}>
+                {getLine(lineId).short}: {(c.lineAffinity[lineId] ?? 1) > 1 ? 'talep yüksek' : 'talep düşük'}
+              </Tag>
+            )}
           </button>
         ))}
       </div>
@@ -60,35 +69,105 @@ export function CityPicker({ value, onChange, g }: { value: string; onChange: (i
   );
 }
 
-export function LinePicker({ value, onChange, cityId }: { value: string; onChange: (id: string) => void; cityId?: string }) {
+const LINE_GROUPS: { id: string; name: string; lines: string[] }[] = [
+  { id: 'hepsi', name: 'Tümü', lines: [] },
+  { id: 'gida', name: 'Market & Gıda', lines: ['bakkal', 'manav', 'kasap', 'kuruyemis', 'balikci'] },
+  { id: 'yeme', name: 'Yeme-İçme', lines: ['cigkofte', 'kahve', 'firin', 'doner', 'lokanta', 'waffle', 'baklava', 'pide'] },
+  { id: 'hizmet', name: 'Hizmet', lines: ['kuafor', 'oto', 'kuru'] },
+  { id: 'perakende', name: 'Perakende', lines: ['telefon', 'cicekci', 'kirtasiye', 'butik', 'petshop', 'nalbur'] },
+];
+const LEVEL = ['', 'Kolay', 'Orta', 'Zor'];
+const kTL = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1).replace('.', ',')} Mn ₺` : `${Math.round(v / 1000)} bin ₺`);
+
+function LineDetail({ lineId }: { lineId: string }) {
+  const l = getLine(lineId);
+  const pv = useMemo(() => createPreviewGame({ lineId, nbId: 'istanbul-uskudar', name: l.tiers[0].name, decor: 'klasik', sign: 'kutu' }), [lineId]);
+  const good = Object.entries(l.seasonal).filter(([k, v]) => (v ?? 1) >= 1.15 && SPECIAL_NAMES[k]).map(([k]) => stripEmoji(SPECIAL_NAMES[k]));
+  const bad = Object.entries(l.seasonal).filter(([k, v]) => (v ?? 1) <= 0.88 && SPECIAL_NAMES[k]).map(([k]) => stripEmoji(SPECIAL_NAMES[k]));
+  if (l.seasonal.yaz && l.seasonal.yaz >= 1.1) good.push('Yaz');
+  if (l.seasonal.yaz && l.seasonal.yaz <= 0.9) bad.push('Yaz');
+  if (l.seasonal.hamsi) good.push('Hamsi sezonu');
+  if (l.seasonal.avyasagi) bad.push('Av yasağı');
+  if (l.rainEffect <= 0.5) bad.push('Yağmurlu günler');
   return (
-    <div className="cards">
-      {LINES.map((l) => {
-        const aff = cityId ? getCity(cityId).lineAffinity[l.id] ?? 1 : 1;
-        return (
-          <button key={l.id} className={`card ${value === l.id ? 'on' : ''}`} onClick={() => onChange(l.id)} style={{ borderTop: `3px solid ${lineColor(l.id)}` }}>
-            <div className="card-h">
-              <LineIcon id={l.id} size={30} /> {l.name}
+    <aside className="lp-detail" style={{ ['--lc' as string]: lineColor(lineId) }}>
+      <div className="lp-scene">
+        <ShopCanvas g={pv.g} shop={pv.shop} />
+      </div>
+      <div className="lp-d-h">
+        <LineIcon id={lineId} size={34} />
+        <div>
+          <h3>{l.name}</h3>
+          <span className={`lvl l${l.difficulty}`}>{LEVEL[l.difficulty]}</span> <span className="muted small">Kurulum yaklaşık {kTL(l.tiers[0].cost)}</span>
+        </div>
+      </div>
+      <p className="lp-desc">{l.desc}</p>
+      <div className="lp-path">
+        {l.tiers.map((t, i) => (
+          <span key={i} className="lp-step">
+            <i>{i + 1}</i>
+            {t.name}
+          </span>
+        ))}
+        <span className="lp-step chain">
+          <i>★</i>
+          {l.chainName}
+        </span>
+      </div>
+      {(good.length > 0 || bad.length > 0) && (
+        <div className="lp-facts">
+          {good.length > 0 && (
+            <div>
+              <b className="good">Patladığı zamanlar</b>
+              <span>{[...new Set(good)].join(', ')}</span>
             </div>
-            <p>{l.desc}</p>
-            <div className="ladder">
-              {l.tiers.map((t, i) => (
-                <span key={i} className="rung">
-                  {t.icon} {t.name}
-                </span>
-              ))}
-              <span className="rung">🔗 {l.chainName}</span>
+          )}
+          {bad.length > 0 && (
+            <div>
+              <b className="bad">Durgun zamanlar</b>
+              <span>{[...new Set(bad)].join(', ')}</span>
             </div>
-            <div className="row between small">
-              <span>
-                Zorluk <Dots n={l.difficulty} max={3} tone={l.difficulty === 3 ? 'bad' : ''} />
-              </span>
-              <span className="muted">Kurulum ~{fmtTL(l.tiers[0].cost)}</span>
-            </div>
-            {aff !== 1 && <Tag tone={aff > 1 ? 'good' : 'bad'}>{aff > 1 ? `Bu şehirde talep yüksek (+%${Math.round((aff - 1) * 100)})` : `Bu şehirde talep düşük (-%${Math.round((1 - aff) * 100)})`}</Tag>}
+          )}
+        </div>
+      )}
+    </aside>
+  );
+}
+
+export function LinePicker({ value, onChange, cityId }: { value: string; onChange: (id: string) => void; cityId?: string }) {
+  const [group, setGroup] = useState('hepsi');
+  const g = LINE_GROUPS.find((x) => x.id === group)!;
+  const list = LINES.filter((l) => group === 'hepsi' || g.lines.includes(l.id));
+  return (
+    <div className="lp">
+      <div className="lp-filters">
+        {LINE_GROUPS.map((x) => (
+          <button key={x.id} className={`lp-chip ${group === x.id ? 'on' : ''}`} onClick={() => setGroup(x.id)}>
+            {x.name}
           </button>
-        );
-      })}
+        ))}
+      </div>
+      <div className="lp-body">
+        <div className="lp-grid">
+          {list.map((l) => {
+            const aff = cityId ? getCity(cityId).lineAffinity[l.id] ?? 1 : 1;
+            return (
+              <button key={l.id} className={`lp-tile ${value === l.id ? 'on' : ''}`} style={{ ['--lc' as string]: lineColor(l.id) }} onClick={() => onChange(l.id)} aria-pressed={value === l.id}>
+                <div className="lp-art">
+                  <LineIcon id={l.id} size={46} />
+                </div>
+                <div className="lp-name">{l.name}</div>
+                <div className="lp-meta">
+                  <span>{kTL(l.tiers[0].cost)}</span>
+                  <span className={`lvl l${l.difficulty}`}>{LEVEL[l.difficulty]}</span>
+                </div>
+                {aff !== 1 && <span className={`lp-aff ${aff > 1 ? 'up' : 'down'}`}>{aff > 1 ? 'Bu şehirde talep yüksek' : 'Bu şehirde talep düşük'}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <LineDetail lineId={value} />
+      </div>
     </div>
   );
 }

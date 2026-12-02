@@ -36,6 +36,14 @@ const VIDEOS: Record<string, string[]> = {
   lokanta: ['“Esnaf lokantasında 1 gün”', '“Ustanın kuru fasulye sırrı”'],
   waffle: ['“Dev waffle challenge”', '“Çikolata şelalesi ASMR”'],
   balikci: ['“Hamsi nasıl temizlenir?”', '“Balıkçı reisin sabah hali”'],
+  kirtasiye: ['“Okul listesindeki en saçma malzeme”', '“Kalem koleksiyonumuz”'],
+  baklava: ['“40 kat yufka nasıl açılır?”', '“Şerbet dökülme anı ASMR”'],
+  pide: ['“Ustanın pide atma şovu”', '“Taş fırından çıkan lahmacun”'],
+  oto: ['“Çamurdan pırıl pırıla dönüşüm”', '“Köpük yağmuru ASMR”'],
+  butik: ['“Bugünün kombini”', '“Yeni sezon geldi!”'],
+  petshop: ['“Dükkanın kedisi Pamuk”', '“Mama testi: hangisini sevdi?”'],
+  nalbur: ['“Musluk nasıl değişir? 1 dakikada”', '“Ustaların en sevdiği alet”'],
+  kuru: ['“İmkânsız leke çıkarma”', '“Gelinlik temizliği nasıl yapılır?”'],
 };
 
 /** Haftalık paylaşım sonucu */

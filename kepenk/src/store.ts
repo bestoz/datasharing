@@ -4,10 +4,58 @@ import type { GameState, NewGameSetup } from './game/types';
 import { newGame as createGame, SAVE_VERSION } from './game/engine/init';
 import { advanceDay } from './game/engine/tick';
 import { resolveEvent, dismissEvent } from './game/engine/events';
-import { fmtDate } from './game/engine/util';
+import { fmtDate, fmtTL } from './game/engine/util';
 
 export type Screen = 'menu' | 'new' | 'game';
 export type Tab = 'genel' | 'dukkanlar' | 'harita' | 'finans' | 'sirket' | 'piyasa' | 'ayarlar';
+
+export interface ResultCard {
+  id: number;
+  icon: string;
+  title: string;
+  text: string;
+  tone: 'good' | 'bad' | 'neutral';
+  deltas: { label: string; text: string; good: boolean }[];
+}
+
+function snapshot(g: GameState, shopId?: string) {
+  const sh = shopId ? g.shops.find((x) => x.id === shopId) : g.shops.find((x) => x.id === g.owner.shopId) ?? g.shops[0];
+  const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+  return {
+    cash: g.cash,
+    stress: g.owner.stress,
+    credit: g.company.creditScore,
+    rep: sh?.reputation ?? 0,
+    aw: sh?.awareness ?? 0,
+    morale: avg(sh?.staff.map((x) => x.morale) ?? []),
+    staff: sh?.staff.length ?? 0,
+    neigh: avg(sh?.neighbors.map((x) => x.relation) ?? []),
+    supplier: sh ? g.suppliers[sh.supplierId]?.relation ?? 0 : 0,
+    rating: sh?.rating ?? 0,
+    shops: g.shops.length,
+  };
+}
+
+function diffSnap(a: ReturnType<typeof snapshot>, b: ReturnType<typeof snapshot>) {
+  const out: { label: string; text: string; good: boolean }[] = [];
+  const num = (label: string, d: number, invert = false, min = 0.5) => {
+    if (Math.abs(d) < min) return;
+    out.push({ label, text: `${d > 0 ? '+' : '−'}${Math.round(Math.abs(d))}`, good: invert ? d < 0 : d > 0 });
+  };
+  const dc = b.cash - a.cash;
+  if (Math.abs(dc) >= 1) out.push({ label: 'Kasa', text: `${dc > 0 ? '+' : '−'}${fmtTL(Math.abs(dc))}`, good: dc > 0 });
+  num('İtibar', b.rep - a.rep);
+  num('Bilinirlik', b.aw - a.aw);
+  num('Stres', b.stress - a.stress, true);
+  if (a.staff === b.staff) num('Çalışan morali', b.morale - a.morale);
+  else out.push({ label: 'Çalışan', text: `${b.staff - a.staff > 0 ? '+' : '−'}${Math.abs(b.staff - a.staff)} kişi`, good: b.staff > a.staff });
+  num('Komşuluk', b.neigh - a.neigh);
+  num('Tedarikçi ilişkisi', b.supplier - a.supplier);
+  num('Kredi notu', b.credit - a.credit);
+  if (Math.abs(b.rating - a.rating) >= 0.05) out.push({ label: 'Puan', text: `${b.rating - a.rating > 0 ? '+' : '−'}${Math.abs(b.rating - a.rating).toFixed(1)}`, good: b.rating > a.rating });
+  if (b.shops !== a.shops) out.push({ label: 'Dükkan', text: `${b.shops - a.shops > 0 ? '+' : '−'}${Math.abs(b.shops - a.shops)}`, good: b.shops > a.shops });
+  return out;
+}
 
 export interface Toast {
   id: number;
@@ -23,6 +71,8 @@ interface Store {
   shopTab: string;
   speed: 0 | 1 | 2 | 3;
   toasts: Toast[];
+  results: ResultCard[];
+  dropResult: (id: number) => void;
   ask: { msg: string; onYes: () => void } | null;
   confirm: (msg: string, onYes: () => void) => void;
   closeAsk: () => void;
@@ -99,6 +149,8 @@ export const useGame = create<Store>()(
     shopTab: 'ozet',
     speed: 0,
     toasts: [],
+    results: [],
+    dropResult: (id) => set((st) => void (st.results = st.results.filter((r) => r.id !== id))),
     ask: null,
     confirm: (msg, onYes) => set((st) => void (st.ask = { msg, onYes })),
     closeAsk: () => set((st) => void (st.ask = null)),
@@ -151,7 +203,18 @@ export const useGame = create<Store>()(
     setScreen: (s) => set((st) => void (st.screen = s)),
     resolve: (uid, choice) =>
       set((st) => {
-        if (st.game) resolveEvent(st.game, uid, choice);
+        if (!st.game) return;
+        const ev = st.game.pendingEvents.find((e) => e.uid === uid);
+        if (!ev) return;
+        const before = snapshot(st.game, ev.shopId);
+        resolveEvent(st.game, uid, choice);
+        const after = snapshot(st.game, ev.shopId);
+        const done = st.game.pendingEvents.find((e) => e.uid === uid);
+        if (done?.result && !st.game.ending) {
+          st.results.push({ id: toastId++, icon: done.icon, title: done.title, text: done.result, tone: done.resultTone ?? 'neutral', deltas: diffSnap(before, after) });
+          if (st.results.length > 3) st.results.shift();
+          dismissEvent(st.game, uid);
+        }
       }),
     dismiss: (uid) =>
       set((st) => {
