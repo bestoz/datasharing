@@ -32,6 +32,7 @@ import { ensureTraits } from './traits';
 import { rivalsDaily } from './rivals';
 import { castDaily, ensureCast } from './cast';
 import { weeklySummary } from './weekly';
+import { explainMonth, snapMonth, type MonthSnap } from './monthwhy';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
@@ -529,7 +530,13 @@ export function monthlyUpdate(s: GameState) {
       const dp = profit - prev.profit;
       deltas.push({ label: 'Kâr geçen aya göre', text: `${dp >= 0 ? '+' : '−'}${fmtTL(Math.abs(dp))}`, good: dp >= 0 });
     }
-    s.log.unshift({ id: uid(s, 'm'), day: s.day, title: `${fmtMonth(prevMonthDay)} kapandı`, text: `Ciro ${fmtTL(m.revenue)}, net ${profit >= 0 ? 'kâr' : 'zarar'} ${fmtTL(Math.abs(profit))}.`, type: profit >= 0 ? 'money' : 'bad', deltas });
+    // kâr neden değişti?
+    const snapNow = snapMonth(s, s.day - 31);
+    const why = prev ? explainMonth(s, s.monthly[s.monthly.length - 1], prev, snapNow, s.flags.monthSnap as MonthSnap | undefined) : null;
+    s.flags.monthSnap = snapNow;
+    s.flags.monthWhy = why;
+    const base = `Ciro ${fmtTL(m.revenue)}, net ${profit >= 0 ? 'kâr' : 'zarar'} ${fmtTL(Math.abs(profit))}.`;
+    s.log.unshift({ id: uid(s, 'm'), day: s.day, title: `${fmtMonth(prevMonthDay)} kapandı`, text: why ? `${base} ${why.sentence}${why.advice ? ` ${why.advice.text}` : ''}` : base, type: profit >= 0 ? 'money' : 'bad', deltas, tab: why?.advice?.tab, shopId: why?.advice?.tab ? why.advice.shopId : undefined });
     if (s.log.length > 250) s.log.length = 250;
   }
 

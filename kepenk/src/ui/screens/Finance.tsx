@@ -6,6 +6,8 @@ import { setTaxPolicy } from '../../game/engine/actions';
 import { fmtPct, fmtTL } from '../../game/engine/util';
 import { Bar, Btn, GLOSSARY, Help, Hint, Modal, Money, Panel, Stat, Tag } from '../components';
 
+import type { MonthWhy } from '../../game/engine/monthwhy';
+
 export default function Finance() {
   const g = useGame((s) => s.game)!;
   const act = useGame((s) => s.act);
@@ -40,6 +42,7 @@ export default function Finance() {
           <p>Krediler, ortaklar, vergiler ve aylık gelir-gider tablosu.</p>
         </div>
       </div>
+      <MonthWhyPanel />
       <div className="grid g5">
         <Stat label="Eksi limit (KMH)" value={fmtTL(overdraftLimit(g))} sub={<>Kasa eksiye düşerse kullanılır <Hint text={GLOSSARY.kmh} /></>} />
         <Stat label="Toplam borç" value={fmtTL(totalDebt(g))} sub={`${g.loans.length} kredi`} />
@@ -306,5 +309,47 @@ export default function Finance() {
         </Modal>
       )}
     </div>
+  );
+}
+
+/** Geçen ay kâr neden değişti: kalem kalem */
+function MonthWhyPanel() {
+  const g = useGame((s) => s.game)!;
+  const openShop = useGame((s) => s.openShop);
+  const why = g.flags.monthWhy as MonthWhy | null | undefined;
+  if (!why) return null;
+  const max = Math.max(...why.items.map((x) => Math.abs(x.amount)), 1);
+  const items = [...why.items].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 6);
+  return (
+    <Panel title={`${why.label}: kâr neden ${why.profitDelta < 0 ? 'düştü' : 'arttı'}?`}>
+      <div className="col" style={{ gap: 8 }}>
+        <div className="why-sum">{why.sentence}</div>
+        <div className="why-bars">
+          {items.map((x) => (
+            <div key={x.label} className="why-row">
+              <span className="why-l">{x.label}</span>
+              <span className="why-track">
+                <i className={x.amount < 0 ? 'neg' : 'pos'} style={{ width: `${Math.max(4, (Math.abs(x.amount) / max) * 100)}%` }} />
+              </span>
+              <span className={`why-v ${x.amount < 0 ? 'bad' : 'good'}`}>
+                {x.amount < 0 ? '−' : '+'}
+                {fmtTL(Math.abs(x.amount))}
+              </span>
+              {x.note && <small className="why-n">{x.note}</small>}
+            </div>
+          ))}
+        </div>
+        {why.advice && (
+          <div className="row between">
+            <span className="small">{why.advice.text}</span>
+            {why.advice.tab && why.advice.shopId && (
+              <Btn small onClick={() => openShop(why.advice!.shopId!, why.advice!.tab, true)}>
+                Göster
+              </Btn>
+            )}
+          </div>
+        )}
+      </div>
+    </Panel>
   );
 }
