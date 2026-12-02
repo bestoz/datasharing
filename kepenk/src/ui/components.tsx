@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { fmtTL } from '../game/engine/util';
 import { stripEmoji } from './icons';
 
@@ -85,7 +86,8 @@ export function Modal({ children, onClose, wide, title }: { children: ReactNode;
       openModals -= 1;
     };
   }, []);
-  return (
+  // pencereler sayfanın en üst katmanında açılır (üst barın bulanık arka planı içine hapsolmasın)
+  return createPortal(
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className={`modal ${wide ? 'wide' : ''}`}>
         {(title || onClose) && (
@@ -100,7 +102,8 @@ export function Modal({ children, onClose, wide, title }: { children: ReactNode;
         )}
         <div className="modal-b">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

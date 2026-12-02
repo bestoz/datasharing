@@ -910,3 +910,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .trait { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 10px; background: #1d232b; border-left: 3px solid var(--accent); }
 .trait b { font-size: 14px; }
 .trait span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+/* ---------- Dokunulabilir stres kutusu ---------- */
+.kpi-tap { cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.kpi-tap:hover { border-color: var(--accent); }
+.kpi-tap.hot { border-color: #8a2f2a; animation: stresspulse 1.8s ease-in-out infinite; }
+@keyframes stresspulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 72, 58, .45); } 50% { box-shadow: 0 0 0 5px rgba(224, 72, 58, 0); } }
+.btn2 { display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.btn2 small { font-size: 12px; font-weight: 600; opacity: .8; white-space: nowrap; }

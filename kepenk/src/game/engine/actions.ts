@@ -270,6 +270,7 @@ export function hire(s: GameState, shopId: string, candId: string, wage: number,
   if (!insured && !c.student && chance(0.3)) return fail(`${c.name} sigortasız çalışmayı kabul etmedi.`);
   const st = { ...c, wage: Math.round(wage), insured, hiredDay: s.day, morale: clamp(60 + (ratio - 1) * 80, 30, 95) };
   sh.staff.push(st);
+  if (!s.flags.story1) s.flags.story1 = { id: st.id, shopId: sh.id, day: s.day, stage: 0 };
   sh.candidates = sh.candidates.filter((x) => x.id !== candId);
   addLog(s, `🤝 ${sh.name}: ${st.name} işe başladı (${ROLE_INFO[st.role].name}${insured ? '' : ', sigortasız'}).`, 'info', sh.id);
   return ok(`${st.name} ekibe katıldı.`);

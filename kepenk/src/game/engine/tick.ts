@@ -416,6 +416,10 @@ function brandDaily(s: GameState) {
 
 // ======================= AYLIK =======================
 export function monthlyUpdate(s: GameState) {
+  const story = s.flags.story1 as { partnerIncome?: number; name?: string } | undefined;
+  if (story?.partnerIncome) {
+    earn(s, P(s, story.partnerIncome), 'income');
+  }
   const prevMonthDay = s.day - 1;
   // 1. tahakkuk eden giderleri öde
   const pay = s.payables;
@@ -504,7 +508,20 @@ export function monthlyUpdate(s: GameState) {
     sh.lastMonth = { ...sh.month };
     sh.month = { revenue: 0, cogs: 0, customers: 0, profit: 0 };
   }
-  addLog(s, `📒 ${fmtMonth(prevMonthDay)} kapandı: Ciro ${fmtTL(m.revenue)}, net ${profit >= 0 ? 'kâr' : 'zarar'} ${fmtTL(profit)}.`, profit >= 0 ? 'money' : 'bad');
+  {
+    const prev = s.monthly[s.monthly.length - 2];
+    const deltas: { label: string; text: string; good: boolean }[] = [];
+    if (prev) {
+      if (prev.revenue > 0) {
+        const pct = Math.round(((m.revenue - prev.revenue) / prev.revenue) * 100);
+        deltas.push({ label: 'Ciro', text: `${pct >= 0 ? '+' : '−'}%${Math.abs(pct)}`, good: pct >= 0 });
+      }
+      const dp = profit - prev.profit;
+      deltas.push({ label: 'Kâr geçen aya göre', text: `${dp >= 0 ? '+' : '−'}${fmtTL(Math.abs(dp))}`, good: dp >= 0 });
+    }
+    s.log.unshift({ id: uid(s, 'm'), day: s.day, title: `${fmtMonth(prevMonthDay)} kapandı`, text: `Ciro ${fmtTL(m.revenue)}, net ${profit >= 0 ? 'kâr' : 'zarar'} ${fmtTL(Math.abs(profit))}.`, type: profit >= 0 ? 'money' : 'bad', deltas });
+    if (s.log.length > 250) s.log.length = 250;
+  }
 
   // 9. ekonomi
   for (const n of monthlyEconomy(s)) addLog(s, n, 'news');

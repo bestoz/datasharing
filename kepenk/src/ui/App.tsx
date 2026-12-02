@@ -58,6 +58,21 @@ function useTicker() {
   }, []);
 }
 
+/** Uygulamadan çıkınca ya da sekme gizlenince sessizce kaydet */
+function useAutoSaveOnHide() {
+  useEffect(() => {
+    const h = () => {
+      if (document.visibilityState === 'hidden') useGame.getState().saveSilent();
+    };
+    document.addEventListener('visibilitychange', h);
+    window.addEventListener('pagehide', h);
+    return () => {
+      document.removeEventListener('visibilitychange', h);
+      window.removeEventListener('pagehide', h);
+    };
+  }, []);
+}
+
 function useKeys() {
   const setSpeed = useGame((s) => s.setSpeed);
   useEffect(() => {
@@ -256,6 +271,7 @@ function GameView() {
 export default function App() {
   const screen = useGame((s) => s.screen);
   useTicker();
+  useAutoSaveOnHide();
   useKeys();
   return (
     <>

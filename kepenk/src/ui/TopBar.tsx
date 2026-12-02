@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useGame } from '../store';
+import PatronSheet from './modals/PatronSheet';
 import { stripEmoji } from './icons';
 import { fmtDate, fmtPct, fmtTL } from '../game/engine/util';
 import { netWorth } from '../game/engine/finance';
@@ -26,8 +28,10 @@ export default function TopBar() {
   const w = e.weather[g.homeCityId];
   const special = dayCtx(g.day).special.filter((x) => SPECIAL_NAMES[x]);
   const stressTone = g.owner.stress > 80 ? 'bad' : g.owner.stress > 55 ? 'warn' : 'good';
+  const [patron, setPatron] = useState(false);
   return (
     <header className="topbar">
+      {patron && <PatronSheet onClose={() => setPatron(false)} />}
       <div className="brand" onClick={() => go('genel')}>
         <div className="logo">
           <span>K</span>
@@ -66,10 +70,10 @@ export default function TopBar() {
           <span>Net değer</span>
           <b>{fmtTL(nw)}</b>
         </div>
-        <div className="kpi" title="Patronun stresi. 80 üstü: verim ve moral düşer. 90 üstü: kalp krizi riski. Tatil, Pazar tatili, müdür ve bölge müdürü stresi düşürür.">
+        <button className={`kpi kpi-tap ${g.owner.stress >= 70 ? 'hot' : ''}`} onClick={() => setPatron(true)} title="Stresin. Dokun: mola ve tatil seçenekleri">
           <span>Stres</span>
           <b className={stressTone}>{Math.round(g.owner.stress)}</b>
-        </div>
+        </button>
       </div>
       <div className="econ" onClick={() => go('piyasa')} title="Piyasa ekranı">
         <span className={`phase ${e.phase}`}>{phaseName(e.phase)}</span>

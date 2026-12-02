@@ -21,6 +21,149 @@ const late = (sh?: Shop) => !!sh && shopHours(sh).close >= 23;
 const can = (s: GameState, amount: number) => s.cash >= amount;
 
 export const MORE_EVENTS: EventDef[] = [
+  // ---------- ilk elemanın hikâyesi (üç perde) ----------
+  {
+    id: 'hk_ogrenmek',
+    scope: 'global',
+    cooldown: 9999,
+    chance: (s) => {
+      const st = s.flags.story1 as { id: string; day: number; stage: number } | undefined;
+      return st && st.stage === 0 && s.day - st.day >= 45 ? 0.04 : 0;
+    },
+    prepare: (s) => {
+      const story = s.flags.story1 as { id: string; shopId: string } | undefined;
+      if (!story) return null;
+      const sh = s.shops.find((x) => x.id === story.shopId);
+      const st = sh?.staff.find((x) => x.id === story.id);
+      return sh && st ? { name: st.name.split(' ')[0], shopId: sh.id } : null;
+    },
+    build: (s, c) => ({
+      title: `${c.name} işi öğrenmek istiyor`,
+      icon: '🧑‍🎓',
+      text: `İlk elemanın ${c.name} kapanıştan sonra çekinerek yanına geldi. "Patron, ben bu işi gerçekten öğrenmek istiyorum. Malı nereden alırsın, fiyatı nasıl koyarsın, bir gün bana da gösterir misin?"`,
+      choices: [C('Akşamları otur, her şeyi anlat', 'Yorucu ama yetişir.', 'good'), C('Önce işini düzgün yap, sonra bakarız', '', 'neutral')],
+    }),
+    resolve: (s, c, i) => {
+      const story = s.flags.story1 as { id: string; shopId: string; stage: number; taught?: boolean };
+      const st = s.shops.find((x) => x.id === c.shopId)?.staff.find((x) => x.id === story.id);
+      story.stage = 1;
+      if (!st) return ['Ama o hafta işten ayrıldı, konu kapandı.', 'neutral'];
+      if (i === 0) {
+        story.taught = true;
+        st.skill = Math.min(5, st.skill + 1);
+        st.morale = clamp(st.morale + 15, 0, 100);
+        stress(s, 3);
+        return [`Haftalarca akşamları oturdunuz. ${c.name} artık işi senin gibi biliyor, gözlerinin içi gülüyor.`, 'good'];
+      }
+      st.morale = clamp(st.morale - 5, 0, 100);
+      return [`${c.name} başını salladı ama hevesi kaçtı.`, 'neutral'];
+    },
+  },
+  {
+    id: 'hk_teklif',
+    scope: 'global',
+    cooldown: 9999,
+    chance: (s) => {
+      const st = s.flags.story1 as { day: number; stage: number } | undefined;
+      return st && st.stage === 1 && s.day - st.day >= 170 ? 0.03 : 0;
+    },
+    prepare: (s) => {
+      const story = s.flags.story1 as { id: string; shopId: string } | undefined;
+      if (!story) return null;
+      const sh = s.shops.find((x) => x.id === story.shopId);
+      const st = sh?.staff.find((x) => x.id === story.id);
+      return sh && st ? { name: st.name.split(' ')[0], shopId: sh.id, wage: st.wage } : null;
+    },
+    build: (s, c) => ({
+      title: `${ek(c.name, 'e')} başka yerden teklif`,
+      icon: '📨',
+      text: `${c.name} dertli dertli geldi. "Patron, şehrin öbür ucundaki büyük bir yer bana neredeyse iki katı maaş teklif etti. Sizi bırakmak istemiyorum ama çocuk okula başlayacak..."`,
+      choices: [C(`Maaşını %40 artır (+${fmtTL(c.wage * 0.4)}/ay)`, 'Sadakat kazanırsın.', 'good'), C('Hakkını helal et, gitsin', 'Ayrılık.', 'neutral'), C('"Ben seni yetiştirdim, ayıp" de', 'Vicdan yükü.', 'bad')],
+    }),
+    resolve: (s, c, i) => {
+      const story = s.flags.story1 as { id: string; shopId: string; stage: number; taught?: boolean };
+      const sh = s.shops.find((x) => x.id === c.shopId);
+      const st = sh?.staff.find((x) => x.id === story.id);
+      if (!sh || !st) {
+        story.stage = 9;
+        return ['O çoktan gitmişti.', 'neutral'];
+      }
+      if (i === 0) {
+        st.wage = Math.round(st.wage * 1.4);
+        st.morale = 95;
+        story.stage = 2;
+        return [`${c.name} sarıldı: "Sizi bırakmam patron." Dükkanda herkes bu sadakati konuşuyor.`, 'good'];
+      }
+      if (i === 1) {
+        sh.staff = sh.staff.filter((x) => x.id !== st.id);
+        rep(sh, 1);
+        story.stage = 9;
+        return [`${c.name} gözleri dolu dolu vedalaştı. "Siz olmasaydınız bu işi öğrenemezdim." Ara sıra uğrayıp çay içiyor.`, 'neutral'];
+      }
+      if (chance(story.taught ? 0.7 : 0.35)) {
+        st.morale = 50;
+        story.stage = 2;
+        return [`${c.name} mahcup oldu, kaldı. Ama aranızda bir soğukluk var.`, 'neutral'];
+      }
+      sh.staff = sh.staff.filter((x) => x.id !== st.id);
+      story.stage = 9;
+      return [`${c.name} sesini çıkarmadı, ertesi gün gelmedi. Kapıda kısa bir not vardı: "Hakkınızı helal edin."`, 'bad'];
+    },
+  },
+  {
+    id: 'hk_kendi_dukkani',
+    scope: 'global',
+    cooldown: 9999,
+    chance: (s) => {
+      const st = s.flags.story1 as { day: number; stage: number } | undefined;
+      return st && st.stage === 2 && s.day - st.day >= 360 ? 0.03 : 0;
+    },
+    prepare: (s) => {
+      const story = s.flags.story1 as { id: string; shopId: string } | undefined;
+      if (!story) return null;
+      const sh = s.shops.find((x) => x.id === story.shopId);
+      const st = sh?.staff.find((x) => x.id === story.id);
+      return sh && st ? { name: st.name.split(' ')[0], shopId: sh.id, invest: P(s, 250000) } : null;
+    },
+    build: (s, c) => ({
+      title: `${c.name} kendi dükkanını açmak istiyor`,
+      icon: '🏪',
+      text: `Bir yıl oldu. ${c.name} bu sefer kararlı: "Patron, sizden öğrendiklerimle kendi dükkanımı açmak istiyorum. Yan semtte boş bir yer buldum. Sizin desteğiniz olursa daha güzel olur."`,
+      choices: [
+        C(`Ortak ol, sermaye koy (${fmtTL(c.invest)})`, 'Her ay kârdan pay alırsın.', 'good', s.cash < c.invest),
+        C('Hayır duasıyla gönder, ilk ayın malını hediye et', 'Güzel bir veda.', 'good'),
+        C('Müdürüm ol, burada kal', 'Maaşı artar, sorumluluk alır.', 'neutral'),
+      ],
+    }),
+    resolve: (s, c, i) => {
+      const story = s.flags.story1 as { id: string; shopId: string; stage: number; partnerIncome?: number; name?: string };
+      const sh = s.shops.find((x) => x.id === c.shopId);
+      const st = sh?.staff.find((x) => x.id === story.id);
+      story.stage = 3;
+      if (!sh || !st) return ['O çoktan gitmişti.', 'neutral'];
+      if (i === 2) {
+        if (chance(0.6)) {
+          st.role = 'mudur';
+          st.wage = Math.round(st.wage * 1.5);
+          st.morale = 90;
+          return [`${c.name} biraz düşündü, sonra elini sıktı: "Tamam patron, burayı birlikte büyütelim." Artık dükkanın müdürü.`, 'good'];
+        }
+        sh.staff = sh.staff.filter((x) => x.id !== st.id);
+        return [`${c.name} teşekkür etti ama kararını vermişti. Kendi yolunu çizdi.`, 'neutral'];
+      }
+      sh.staff = sh.staff.filter((x) => x.id !== st.id);
+      if (i === 0) {
+        spend(s, c.invest, 'investment');
+        story.partnerIncome = Math.round(c.invest * 0.045);
+        story.name = c.name;
+        return [`Açılışta kurdeleyi birlikte kestiniz. ${ek(c.name, 'in')} dükkanı her ay sana kârdan pay gönderecek.`, 'good'];
+      }
+      spend(s, P(s, 20000), 'other');
+      rep(sh, 3);
+      relAll(sh, 3);
+      return [`Açılışına çiçek gönderdin. ${c.name} herkese "beni o yetiştirdi" diye anlatıyor, adın mahallede altın değerinde.`, 'good'];
+    },
+  },
   // ---------- semt karakterine özel olaylar ----------
   {
     id: 'tr_pazarci',

@@ -95,6 +95,7 @@ interface Store {
   toast: (msg: string, ok?: boolean) => void;
   dropToast: (id: number) => void;
   save: (slot: string) => boolean;
+  saveSilent: () => void;
   load: (slot: string) => boolean;
   loadState: (g: GameState) => void;
   quit: () => void;
@@ -232,6 +233,7 @@ export const useGame = create<Store>()(
             st.speed = 0;
           }
         }
+        if (st.game.day % 7 === 0) st.game.flags.autosave = true;
         if (st.game.flags.autosave) {
           st.game.flags.autosave = false;
           autosave = true;
@@ -306,6 +308,10 @@ export const useGame = create<Store>()(
       setTimeout(() => get().dropToast(id), 3800);
     },
     dropToast: (id) => set((st) => void (st.toasts = st.toasts.filter((t) => t.id !== id))),
+    saveSilent: () => {
+      const g = get().game;
+      if (g && !g.ending && get().screen === 'game') writeSave('auto', g);
+    },
     save: (slot) => {
       const g = get().game;
       if (!g) return false;
