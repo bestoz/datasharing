@@ -244,7 +244,8 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
     ['Kalite', att.qualityF, 'Tedarikçi/ürün kalitesi vs beklenti'],
     ['İtibar', att.repF, 'Hizmet, stok, temizlik'],
     ['Dekor & tabela', att.decorF, 'Tarzın semte uygunluğu'],
-    ['Bilinirlik', att.awF, 'Kaç kişi seni tanıyor'],
+    // bilinirlik çarpanı en fazla 1: %80 bilinirlik iyi sayılsın, yoksa hep "geliştir" listesinde çıkıyordu
+    ['Bilinirlik', att.awF / 0.85, 'Kaç kişi seni tanıyor'],
     ['Büyüklük', att.tierF, 'Dükkan seviyesi'],
     ['Bakım', att.condF, 'Dükkanın durumu'],
     ['Kampanya', att.campF, 'Aktif kampanyalar'],

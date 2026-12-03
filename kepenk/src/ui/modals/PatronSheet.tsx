@@ -1,6 +1,6 @@
 // Üstteki Stres kutusuna dokununca açılan patron penceresi: neden yorgunsun, nasıl dinlenirsin
 import { useGame } from '../../store';
-import { takeVacation, setShopSetting } from '../../game/engine/actions';
+import { takeVacation, setShopSetting, joinEsnafOdasi } from '../../game/engine/actions';
 import { staffing } from '../../game/engine/hours';
 import { fmtTL } from '../../game/engine/util';
 import { Bar, Modal } from '../components';
@@ -65,6 +65,30 @@ export default function PatronSheet({ onClose }: { onClose: () => void }) {
               </button>
             )}
           </>
+        )}
+        <div className="small muted" style={{ lineHeight: 1.5 }}>
+          80 üstünde tezgahta verimin düşer, çalışanların morali bozulur. 90 üstünde kalp krizi riski başlar. Tatil, Pazar kapalı, tavla ve iyi bir müdür stresi düşürür.
+        </div>
+        <div className="kv">
+          <span>Tecrübe</span>
+          <b>{Math.floor(g.owner.experience / 30)} ay tezgah başı</b>
+        </div>
+        {g.owner.hospitalizations > 0 && (
+          <div className="kv">
+            <span>Hastane</span>
+            <b>{g.owner.hospitalizations} kez</b>
+          </div>
+        )}
+        <div className="kv">
+          <span>Sicil</span>
+          <b className={g.owner.criminalRecord >= 1 ? 'bad' : 'good'}>{g.owner.criminalRecord >= 1 ? `${g.owner.criminalRecord} kayıt` : 'Temiz'}</b>
+        </div>
+        {!g.company.esnafOdasi && (
+          <button className="btn" onClick={() => act((s) => joinEsnafOdasi(s))}>
+            <span className="btn2">
+              Esnaf odasına üye ol ({fmtTL(3000 * g.econ.priceIndex)})<small>Hukuki destek ve esnaf dayanışması</small>
+            </span>
+          </button>
         )}
         <div className="col" style={{ gap: 6 }}>
           <span className="small muted">

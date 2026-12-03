@@ -90,9 +90,12 @@ function nextGoal(g: GameState): { title: string; why: string; pct?: number; det
   const monthProfit = m.revenue + m.income - (m.cogs + m.waste + m.theft + m.rent + m.wages + m.utilities + m.marketing + m.repairs + m.fines + m.interest + m.tax + m.other);
   const dom = dateOf(g.day).getUTCDate();
   const staffTotal = g.shops.reduce((t, x) => t + x.staff.length, 0);
-  if (staffTotal === 0 && g.day >= 5) {
-    const last7 = sh.stats.slice(-7);
-    const turned = last7.length ? last7.reduce((t, x) => t + x.turned, 0) / last7.length : 0;
+  const last7 = sh.stats.slice(-7);
+  const turned = last7.length ? last7.reduce((t, x) => t + x.turned, 0) / last7.length : 0;
+  const served = last7.length ? last7.reduce((t, x) => t + x.customers, 0) / last7.length : 0;
+  // ilk ay eleman dayatma: ancak sıra gerçekten kaçırıyorsa ya da patron yoruluyorsa öne çıkar
+  const squeezed = turned >= 5 && turned / Math.max(1, served + turned) >= 0.06;
+  if (staffTotal === 0 && g.day >= 5 && (g.monthly.length > 0 || squeezed || g.owner.stress >= 55)) {
     return {
       title: 'İlk elemanını al',
       why: turned >= 5 ? `Tek başına her müşteriye yetişemiyorsun. Günde ~${Math.round(turned)} kişi sırada beklemekten sıkılıp gidiyor. Kapıya gelen adaylara bir bak.` : 'Tek başına dükkanı çeviriyorsun. Bir eleman hem müşteriye yetişmeni sağlar hem de seni dinlendirir.',
@@ -110,7 +113,7 @@ function nextGoal(g: GameState): { title: string; why: string; pct?: number; det
     const next = getLine(big.lineId).tiers[1];
     const cost = next.cost * g.econ.priceIndex;
     const pct = Math.min(1, Math.min(big.reputation / next.minRep, Math.max(0, g.cash) / cost, (g.day - big.openedDay) / 90));
-    return { title: `Dükkanı büyüt: ${next.name}`, why: 'Daha büyük dükkan daha çok müşteri ve yeni reyonlar demek. İtibar, birikim ve en az 3 aylık tecrübe gerekir.', pct, detail: `İtibar ${Math.round(big.reputation)}/${next.minRep} · Kasa ${fmtTL(Math.max(0, g.cash))}/${fmtTL(cost)}` };
+    return { title: `Dükkanı büyüt: ${next.name}`, why: 'Daha büyük dükkan daha çok müşteri ve yeni reyonlar demek. İtibar, birikim ve en az 3 aylık tecrübe gerekir.', pct, detail: `İtibar ${Math.round(big.reputation)}/${next.minRep} · Kasa ${fmtTL(Math.max(0, g.cash))}/${fmtTL(cost)} · Tecrübe ${Math.min(3, Math.floor((g.day - big.openedDay) / 30))}/3 ay` };
   }
   if (g.peakShops < 2) {
     const target = 1_000_000 * g.econ.priceIndex;

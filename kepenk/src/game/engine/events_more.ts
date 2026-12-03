@@ -631,7 +631,7 @@ export const MORE_EVENTS: EventDef[] = [
     },
     build: (s, c, sh) => {
       const v = SIFTAH_MAP[c.v as string] ?? SIFTAH[0];
-      return { title: 'Siftah!', icon: '🪙', text: `${ek(sh!.name, 'in')} ilk sabahı. ${v.text(s, sh!, c)}`, choices: v.choices(s, sh!, c) };
+      return { title: 'Siftah!', icon: '🪙', text: `${ek(sh!.name, 'in')} ilk günleri, kepenk daha yeni kalkmış. ${v.text(s, sh!, c)}`, choices: v.choices(s, sh!, c) };
     },
     resolve: (s, c, i, sh) => (SIFTAH_MAP[c.v as string] ?? SIFTAH[0]).resolve(s, sh!, c, i),
   },

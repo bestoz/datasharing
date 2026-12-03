@@ -30,7 +30,8 @@ export const BADGES: Badge[] = [
   { id: 'buyuk', name: 'Büyüdük', desc: 'Dükkanını bir üst seviyeye taşıdın.', check: (s) => s.shops.some((sh) => sh.tier >= 1) },
   { id: 'ikinci', name: 'İkinci şube', desc: 'İkinci dükkanını açtın.', check: (s) => s.peakShops >= 2 },
   { id: 'bes_sube', name: 'Beş şube', desc: 'Beş dükkana ulaştın.', check: (s) => s.peakShops >= 5 },
-  { id: 'milyon', name: 'İlk milyon', desc: 'Kasanda bir milyon lira oldu.', check: (s) => s.cash >= 1_000_000 * s.econ.priceIndex },
+  // kasaya bakılmaz: yüklü sermayeyle başlayan ilk gün almasın, kazanılan kâr sayılır
+  { id: 'milyon', name: 'İlk milyon', desc: 'Dükkanların toplam bir milyon lira kâr etti.', check: (s) => s.monthly.reduce((a, m) => a + m.profit, 0) >= 1_000_000 * s.econ.priceIndex },
   { id: 'borcsuz', name: 'Borçsuz bir yıl', desc: 'Bir yıl boyunca hiç kredi kullanmadın.', check: (s) => s.day >= 365 && s.day - ((s.flags.loanDay as number) ?? -1) >= 365 },
   { id: 'yil', name: 'Bir yılı devirdin', desc: 'Kepenk bir yıldır açık.', check: (s) => s.day >= 365 },
   { id: 'usta_cirak', name: 'Usta çırak', desc: 'İlk elemanın hikâyesi tamamlandı.', check: (s) => ((s.flags.story1 as { stage?: number } | undefined)?.stage ?? 0) === 3 },

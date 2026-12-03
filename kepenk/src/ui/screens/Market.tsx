@@ -40,7 +40,7 @@ export default function Market() {
                   ? 'Ekonomi canlı. İnsanlar alışverişe hevesli, büyümek için iyi bir zaman.'
                   : 'Piyasa normal seyrediyor.'}
           </p>
-          <p>Fiyatlar her ay ortalama {fmtPct(e.inflation)} artıyor. Yani bugün 100 liraya aldığın mal gelecek ay ~{Math.round(100 * (1 + e.inflation))} lira olacak. satış fiyatların da onunla birlikte yükselir.</p>
+          <p>Fiyatlar her ay ortalama {fmtPct(e.inflation)} artıyor. Yani bugün 100 liraya aldığın mal gelecek ay ~{Math.round(100 * (1 + e.inflation))} lira olacak. Satış fiyatların da onunla birlikte yükselir.</p>
           <p>Asgari ücret (işverene maliyeti) şu an {fmtTL(e.minWage)}. Ocak ve Temmuz’da zam gelir.</p>
         </div>
       </Panel>

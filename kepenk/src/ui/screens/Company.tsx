@@ -33,6 +33,35 @@ export default function Company() {
   const myLines = [...new Set(g.shops.map((s) => s.lineId))];
   const plCats = getLine(plLine).categories.filter((c) => c.pl && !g.company.privateLabels.some((p) => p.lineId === plLine && p.categoryId === c.id));
   const finales = finaleOptions(g);
+  // tek dükkanlı esnafa holding ekranı göstermeyelim: yalnız sıradaki adımlar, gerisi kısa bir listede
+  const corp = g.company.legalForm !== 'sahis';
+  const showExecs = g.company.execs.length > 0 || g.company.execCandidates.length > 0 || g.shops.length >= 3 || corp;
+  const showPL = g.company.brand.registered || g.company.privateLabels.length > 0 || g.company.production > 0;
+  const showImport = corp || g.company.importLicense;
+  const showBrandAds = g.company.brand.registered;
+  const showAbroad = ab.ok || g.company.abroad.length > 0 || g.company.legalForm === 'holding';
+  const later = [
+    !showExecs && { t: 'Genel merkez yöneticileri', r: '3 dükkan ya da şirket' },
+    !showImport && { t: 'İthalat ve franchise', r: 'Limited şirket' },
+    !showPL && { t: 'Kendi markalı ürünler', r: 'Marka tescili' },
+    !showBrandAds && { t: 'Billboard ve TV reklamı', r: 'Marka tescili' },
+    !showAbroad && { t: 'Yurt dışı şubeler', r: ab.req },
+  ].filter((x): x is { t: string; r: string } => !!x);
+  const finalePanel = (
+    <Panel title="Büyük kararlar (oyun sonları)">
+      <div className="grid g3">
+        {finales.map((f) => (
+          <div key={f.id} className={`card ${f.can ? '' : 'off'}`} style={{ cursor: 'default' }}>
+            <b>{cleanText(f.label)}</b>
+            <p>{f.req}</p>
+            <Btn small kind={f.can ? 'primary' : 'normal'} disabled={!f.can} onClick={() => ask('Bu karar hikâyeni bitirir. Emin misin?', () => act((s) => finishGame(s, f.id)))}>
+              Bu sonu seç
+            </Btn>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
   return (
     <div className="col" style={{ gap: 14 }}>
       <div className="page-h">
@@ -101,6 +130,7 @@ export default function Company() {
             </div>
           )}
         </Panel>
+        {showExecs && (
         <Panel title="Genel merkez yöneticileri">
           <div className="col">
             {g.company.execs.map((e) => (
@@ -129,8 +159,11 @@ export default function Company() {
             {!g.company.execs.length && !g.company.execCandidates.length && <div className="muted small">Büyüdükçe (3+ dükkan, şirketleşme) yönetici adayları her ay başında gelir.</div>}
           </div>
         </Panel>
+        )}
       </div>
+      {(showPL || showImport || showBrandAds) && (
       <div className="grid g3">
+        {showPL && (
         <Panel title="Kendi markalı ürünler">
           <div className="col">
             <div className="small muted">
@@ -186,6 +219,8 @@ export default function Company() {
             <Help>Kendi ürünün tüm dükkanlarında maliyeti düşürür. Atölye/fabrika ile başka marketlere de satarsın (aylık dış satış geliri).</Help>
           </div>
         </Panel>
+        )}
+        {showImport && (
         <Panel title="İthalat & franchise">
           <div className="col">
             {g.company.importLicense ? (
@@ -234,6 +269,8 @@ export default function Company() {
             )}
           </div>
         </Panel>
+        )}
+        {showBrandAds && (
         <Panel title="Marka reklamları">
           <div className="col">
             {CAMPAIGNS.filter((c) => c.scope === 'brand').map((c) => (
@@ -251,7 +288,10 @@ export default function Company() {
             ))}
           </div>
         </Panel>
+        )}
       </div>
+      )}
+      {showAbroad && (
       <Panel title="Dünyaya açıl" right={!ab.ok && <span className="small muted">Şart: {ab.req}</span>}>
         <div className="col">
           {g.company.abroad.length > 0 && (
@@ -303,19 +343,28 @@ export default function Company() {
           <Help>Yurt dışı şubeler dolarla kazanır: TL değer kaybederken servetini korur. Bilinirlik zamanla oturur, ilk aylar zarar normaldir.</Help>
         </div>
       </Panel>
-      <Panel title="Büyük kararlar (oyun sonları)">
-        <div className="grid g3">
-          {finales.map((f) => (
-            <div key={f.id} className={`card ${f.can ? '' : 'off'}`} style={{ cursor: 'default' }}>
-              <b>{cleanText(f.label)}</b>
-              <p>{f.req}</p>
-              <Btn small kind={f.can ? 'primary' : 'normal'} disabled={!f.can} onClick={() => ask('Bu karar hikâyeni bitirir. Emin misin?', () => act((s) => finishGame(s, f.id)))}>
-                Bu sonu seç
-              </Btn>
-            </div>
-          ))}
-        </div>
-      </Panel>
+      )}
+      {later.length > 0 && (
+        <Panel title="İleride açılacaklar">
+          <div className="col" style={{ gap: 6 }}>
+            {later.map((x) => (
+              <div key={x.t} className="kv">
+                <span>{x.t}</span>
+                <span className="small muted">{x.r}</span>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
+      {/* hiçbir son açık değilken bir ekran dolusu kilitli kart göstermek yerine katla */}
+      {finales.some((f) => f.can) ? (
+        finalePanel
+      ) : (
+        <details className="more">
+          <summary>Oyun sonları: hikâye nasıl biter?</summary>
+          {finalePanel}
+        </details>
+      )}
     </div>
   );
 }

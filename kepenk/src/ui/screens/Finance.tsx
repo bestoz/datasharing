@@ -42,6 +42,34 @@ export default function Finance() {
           <p>Krediler, ortaklar, vergiler ve aylık gelir-gider tablosu.</p>
         </div>
       </div>
+      {/* önce en basit soru: para nereden geldi, nereye gitti; krediler ve ortaklar sonra */}
+      {months[0] && (
+        <Panel title={`${months[0].label}: paran nereden geldi, nereye gitti?`}>
+          <p className="caption">
+            {months[0].profit >= 0 ? `Geçen ay gelirin giderlerini ${fmtTL(months[0].profit)} geçti. Aferin!` : `Geçen ay giderlerin gelirini ${fmtTL(-months[0].profit)} aştı. En büyük kalemlere bak.`}
+          </p>
+          {(() => {
+            const m = months[0];
+            const items: [string, number, boolean][] = [
+              ['Satışlar', m.revenue + m.income, true],
+              ['Mal alımı', m.cogs + m.waste, false],
+              ['Kira', m.rent, false],
+              ['Maaşlar', m.wages, false],
+              ['Faturalar', m.utilities, false],
+              ['Vergi', m.tax, false],
+              ['Diğer', m.other + m.marketing + m.repairs + m.fines + m.interest + m.theft, false],
+            ];
+            const max = Math.max(1, ...items.map((x) => x[1]));
+            return items.map(([l, v, inc]) => (
+              <div key={l} className="flow-row">
+                <span>{l}</span>
+                <div className={`flow-bar ${inc ? 'in' : ''}`} style={{ width: `${Math.max(2, (v / max) * 100)}%` }} />
+                <span className="r mono">{inc ? '+' : '−'}{fmtTL(v)}</span>
+              </div>
+            ));
+          })()}
+        </Panel>
+      )}
       <MonthWhyPanel />
       <div className="grid g5">
         <Stat label="Eksi limit (KMH)" value={fmtTL(overdraftLimit(g))} sub={<>Kasa eksiye düşerse kullanılır <Hint text={GLOSSARY.kmh} /></>} />
@@ -178,33 +206,6 @@ export default function Finance() {
           </div>
         </Panel>
       </div>
-      {months[0] && (
-        <Panel title={`${months[0].label}: paran nereden geldi, nereye gitti?`}>
-          <p className="caption">
-            {months[0].profit >= 0 ? `Bu ay gelirin giderlerini ${fmtTL(months[0].profit)} geçti. Aferin!` : `Bu ay giderlerin gelirini ${fmtTL(-months[0].profit)} aştı. En büyük kalemlere bak.`}
-          </p>
-          {(() => {
-            const m = months[0];
-            const items: [string, number, boolean][] = [
-              ['Satışlar', m.revenue + m.income, true],
-              ['Mal alımı', m.cogs + m.waste, false],
-              ['Kira', m.rent, false],
-              ['Maaşlar', m.wages, false],
-              ['Faturalar', m.utilities, false],
-              ['Vergi', m.tax, false],
-              ['Diğer', m.other + m.marketing + m.repairs + m.fines + m.interest + m.theft, false],
-            ];
-            const max = Math.max(1, ...items.map((x) => x[1]));
-            return items.map(([l, v, inc]) => (
-              <div key={l} className="flow-row">
-                <span>{l}</span>
-                <div className={`flow-bar ${inc ? 'in' : ''}`} style={{ width: `${Math.max(2, (v / max) * 100)}%` }} />
-                <span className="r mono">{inc ? '+' : '−'}{fmtTL(v)}</span>
-              </div>
-            ));
-          })()}
-        </Panel>
-      )}
       <details className="more">
         <summary>Detaylı aylık tablo (muhasebeciler için)</summary>
       <Panel title="Aylık gelir-gider tablosu" className="flush">
@@ -335,7 +336,8 @@ function MonthWhyPanel() {
                 {x.amount < 0 ? '−' : '+'}
                 {fmtTL(Math.abs(x.amount))}
               </span>
-              {x.note && <small className="why-n">{x.note}</small>}
+              {/* çubuk kâra etkiyi gösterir; gider kalemlerinde "Hırsızlık +7 bin" yanlış okunmasın */}
+              {(x.note || !['Satış', 'Diğer gelir'].includes(x.label)) && <small className="why-n">{x.note ?? (x.amount > 0 ? 'azaldı' : 'arttı')}</small>}
             </div>
           ))}
         </div>

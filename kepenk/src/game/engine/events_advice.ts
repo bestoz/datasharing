@@ -354,6 +354,10 @@ export const ADVICE_EVENTS: EventDef[] = [
     cooldown: 30,
     prepare: (s, sh) => {
       if (!sh || s.day - sh.openedDay <= 30 || sh.awareness >= 35 || sh.campaigns.some((c) => c.until > s.day)) return null;
+      // sıradan müşteri kaçıyorsa daha çok müşteri çağırmanın anlamı yok
+      const st = sh.stats.slice(-7);
+      const cust = st.reduce((a, x) => a + x.customers, 0);
+      if (st.reduce((a, x) => a + x.turned, 0) > cust * 0.1) return null;
       const cost = campaignCost(s, 'ilan', sh);
       return s.cash >= cost ? { cost } : null;
     },

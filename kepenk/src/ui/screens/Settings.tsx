@@ -3,8 +3,6 @@ import { useGame, listSaves, deleteSave } from '../../store';
 import type { GameState } from '../../game/types';
 import { Btn, Modal, Panel } from '../components';
 import { HowTo } from './MainMenu';
-import { takeVacation, joinEsnafOdasi } from '../../game/engine/actions';
-import { fmtTL } from '../../game/engine/util';
 import { setThemePref, themePref, type ThemePref } from '../theme';
 
 export default function Settings() {
@@ -73,7 +71,9 @@ export default function Settings() {
                 Şimdi kaydet
               </Btn>
             </div>
-            <div className="row">
+            <details className="more">
+              <summary>Yedekle ya da başka cihaza taşı</summary>
+            <div className="row" style={{ marginTop: 8 }}>
               <Btn onClick={exportSave}>Dosyaya aktar</Btn>
               <Btn
                 onClick={async () => {
@@ -112,34 +112,7 @@ export default function Settings() {
                 }}
               />
             </div>
-          </div>
-        </Panel>
-        <Panel title="Patron">
-          <div className="col">
-            <div className="kv">
-              <span>Stres</span>
-              <b className={g.owner.stress > 80 ? 'bad' : ''}>{Math.round(g.owner.stress)}/100</b>
-            </div>
-            <div className="alert info" style={{ lineHeight: 1.5 }}>
-              <b>Stres ne yapar?</b> 80 üstünde tezgahta verimin düşer, çalışanların morali bozulur. 90 üstünde kalp krizi riski başlar: ilki 2 hafta hastane, ikincisinde işi bırakma kararı gelir. Stresi artıranlar: uzun çalışma saatleri, müdürsüz dükkanlar, eksi bakiye, tefeci borcu, kızgın ortaklar. Düşürenler: tatil, Pazar kapalı, tavla, bölge müdürü, aile düğünleri.
-            </div>
-            <div className="kv">
-              <span>Tecrübe</span>
-              <b>{Math.floor(g.owner.experience / 30)} ay tezgah başı</b>
-            </div>
-            <div className="kv">
-              <span>Hastane</span>
-              <b>{g.owner.hospitalizations} kez</b>
-            </div>
-            <div className="kv">
-              <span>Sicil</span>
-              <b className={g.owner.criminalRecord >= 1 ? 'bad' : 'good'}>{g.owner.criminalRecord >= 1 ? `${g.owner.criminalRecord} kayıt` : 'Temiz'}</b>
-            </div>
-            <div className="row">
-              <Btn onClick={() => act((s) => takeVacation(s, 3))}>3 günlük mola ({fmtTL(12000 * g.econ.priceIndex)})</Btn>
-              <Btn onClick={() => act((s) => takeVacation(s, 7))}>1 hafta tatil ({fmtTL(35000 * g.econ.priceIndex)})</Btn>
-            </div>
-            {!g.company.esnafOdasi && <Btn onClick={() => act((s) => joinEsnafOdasi(s))}>Esnaf odasına üye ol</Btn>}
+            </details>
           </div>
         </Panel>
       </div>
