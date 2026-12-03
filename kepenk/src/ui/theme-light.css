@@ -1251,6 +1251,10 @@ html.theme-light .ev-tag {
     background: color-mix(in srgb, var(--info) 22%, transparent);
     color: #0d457f
 }
+html.theme-light .ev-tag.chain {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--accent)
+}
 html.theme-light .lp-tile.off:hover {
     border-color: var(--line)
 }
@@ -1509,4 +1513,35 @@ html.theme-light .t.stack tr.row-missing {
 }
 html.theme-light .t.stack tr.row-missing td:first-child {
     box-shadow: none
+}
+html.theme-light .heir-cta {
+    border: 1px solid rgba(204, 147, 26, 0.35);
+    background: rgba(204, 147, 26, 0.08)
+}
+html.theme-light .heir-cta span {
+    color: var(--muted)
+}
+html.theme-light .seg2 {
+    border: 1px solid var(--line2)
+}
+html.theme-light .seg2 button {
+    background: transparent;
+    color: var(--text);
+    border: 0
+}
+html.theme-light .seg2 button.on {
+    background: var(--accent);
+    color: #f6eee4
+}
+html.theme-light .heir-shops button {
+    border: 1px solid var(--line2);
+    background: transparent;
+    color: var(--text)
+}
+html.theme-light .heir-shops button.on {
+    border-color: var(--accent);
+    background: rgba(204, 147, 26, 0.1)
+}
+html.theme-light .heir-shops small {
+    color: var(--muted)
 }

@@ -7,7 +7,7 @@ import { getCity, getNb } from '../../game/data/cities';
 import { ADDONS, ADDON_MAP, CAMPAIGNS, DECOR_MAP, DECOR_STYLES, SIGNS, SIGN_MAP } from '../../game/data/decor';
 import { suppliersFor, SUPPLIER_MAP } from '../../game/data/suppliers';
 import * as A from '../../game/engine/actions';
-import { FAIR_PRICE, activeCategories, attractiveness, capacity, categoryAvailable, categoryDemandPerCustomer, categoryQuality, competitorAttract, marketPrice, marketShare, needsDept, neighborAvg, potential, rivalsOf, shopMix, siblingsOf, unitCost, upgradeFits, OUTSIDE, segments, SEGMENT_ICONS, SEGMENT_NAMES, type Segment } from '../../game/engine/demand';
+import { FAIR_PRICE, FAMILY_END, familyHelp, activeCategories, attractiveness, capacity, categoryAvailable, categoryDemandPerCustomer, categoryQuality, competitorAttract, marketPrice, marketShare, needsDept, neighborAvg, potential, rivalsOf, shopMix, siblingsOf, unitCost, upgradeFits, OUTSIDE, segments, SEGMENT_ICONS, SEGMENT_NAMES, type Segment } from '../../game/engine/demand';
 import { dayCtx } from '../../game/engine/economy';
 import { expectedWage, ROLE_INFO, rolesAvailable, roleName, severance, staffCost } from '../../game/engine/staff';
 import { fmtDate, fmtNum, fmtPct, fmtTL } from '../../game/engine/util';
@@ -1561,6 +1561,7 @@ function StaffingNote({ g, shop }: { g: GameState; shop: Shop }) {
       <Icon name="calendar" size={16} />
       <span>
         Dükkan {fmtHour(h.open)}–{fmtHour(h.close)} arası açık. {stt.text}
+        {familyHelp(g, shop) > 0 && ` Açılış ayları: sen tezgahtayken ailen de yardım ediyor (${FAMILY_END - (g.day - shop.openedDay)} gün daha).`}
       </span>
       {tabOpen(g, 'ayar') && (
         <button className="link" onClick={() => setTab('ayar')}>

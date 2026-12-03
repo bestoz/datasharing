@@ -27,6 +27,7 @@ export default function EventModal() {
         <div style={{ flex: 1 }}>
           <div className="event-meta">
             {ev.defId.startsWith('dn_') && <span className="ev-tag">Danışman</span>}
+            {typeof ev.ctx?.from === 'string' && <span className="ev-tag chain">Devamı: {ev.ctx.from}</span>}
             {fmtDate(ev.day, true)}
             {shop && <> · <LineIcon id={shop.lineId} size={16} /> {shop.name}</>}
             {left > 0 && ` · ${left} olay daha bekliyor`}

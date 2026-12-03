@@ -22,6 +22,8 @@ import {
   shopMix,
   shopPrice,
   unitCost,
+  FAMILY_END,
+  FAMILY_FULL,
 } from './demand';
 import { dailyMacro, dayCtx, monthlyEconomy, updateWeather, type DayCtx } from './economy';
 import { checkEndings } from './endings';
@@ -59,6 +61,7 @@ export function advanceDay(s: GameState) {
   pactsDaily(s);
   castDaily(s, (a) => earn(s, a, 'income'), (t, id) => addLog(s, t, 'good', id));
   for (const shop of [...s.shops]) simulateShop(s, shop, ctx);
+  familyDaily(s);
   ownerDaily(s, ctx);
   brandDaily(s);
   weeklySummary(s);
@@ -688,3 +691,14 @@ export function shopIsOpen(s: GameState, shop: Shop) {
 void rand;
 void categoryQuality;
 void shopValue;
+
+/** açılış ayları bitince ailenin tezgahtan çekildiğini haber ver */
+function familyDaily(s: GameState) {
+  const sh = s.shops[0];
+  if (!sh || s.flags.familyDone || sh.openedDay > 5) return;
+  if (s.day - sh.openedDay === FAMILY_FULL) addLog(s, `👪 Ailen yavaş yavaş kendi işine dönüyor. Birkaç hafta içinde tezgahta yalnız kalacaksın; sıra uzarsa eleman almayı düşün.`, 'info', sh.id);
+  if (s.day - sh.openedDay >= FAMILY_END) {
+    s.flags.familyDone = true;
+    addLog(s, `👪 Açılış ayları bitti, ailen artık tezgahta değil. Bundan sonrası sana ve ekibine kalmış.`, 'info', sh.id);
+  }
+}

@@ -46,7 +46,9 @@ export function weeklySummary(s: GameState) {
     const pct = Math.round(((revenue - prevRevenue) / prevRevenue) * 100);
     deltas.push({ label: 'Ciro geçen haftaya göre', text: `${pct >= 0 ? '+' : '−'}%${Math.abs(pct)}`, good: pct >= 0 });
   }
-  if (turned >= 5) deltas.push({ label: 'Sıradan sıkılıp giden', text: `${fmtNum(turned)} kişi`, good: false });
+  // haftalık toplam ("2.973 kişi") yeni oyuncuyu ürkütüyordu: günlük ortalama ve talebin payı daha anlaşılır
+  const lostPct = Math.round((turned / Math.max(1, customers + turned)) * 100);
+  if (turned >= 5 && lostPct >= 3) deltas.push({ label: 'Sıra yüzünden kaçan', text: `günde ~${fmtNum(Math.round(turned / 7))} kişi (%${lostPct})`, good: false });
   s.log.unshift({
     id: uid(s, 'w'),
     day: s.day,

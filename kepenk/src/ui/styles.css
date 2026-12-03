@@ -951,6 +951,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* danışman */
 .tip-card .btn { white-space: nowrap; flex-shrink: 0; }
 .ev-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 9px; background: color-mix(in srgb, var(--info) 22%, transparent); color: #9cc8f5; font-size: 11px; font-weight: 600; letter-spacing: .2px; vertical-align: 1px; }
+.ev-tag.chain { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
 /* karar penceresi açıkken bildirimler seçenekleri kapatmasın: üste çık */
 body:has(.modal-bg) .toasts { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
 @media (max-width: 760px) { .toasts .toast:nth-last-child(n+3) { display: none; } }
@@ -1152,3 +1153,17 @@ body { background: var(--bg); }
 .t.stack tr.row-missing td:first-child { box-shadow: none; }
 tr[data-focus] { animation: focus-flash 1.6s ease-out 0.4s 1; }
 @keyframes focus-flash { 0% { background: rgba(242, 171, 124, 0.22); } 100% { background: transparent; } }
+
+/* nesil devri */
+.heir-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 14px; border: 1px solid rgba(232, 182, 74, .35); border-radius: 14px; background: rgba(232, 182, 74, .08); text-align: left; }
+.heir-cta > div { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; }
+.heir-cta span { font-size: 13px; color: var(--muted); }
+.seg2 { display: inline-flex; border: 1px solid var(--line2); border-radius: 999px; overflow: hidden; }
+.seg2 button { background: transparent; color: var(--text); border: 0; padding: 8px 18px; min-height: 40px; cursor: pointer; font: inherit; }
+.seg2 button.on { background: var(--accent); color: #241604; font-weight: 700; }
+.heir-name { display: flex; align-items: center; gap: 8px; }
+.heir-name input { flex: 1; min-width: 0; }
+.heir-shops { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
+.heir-shops button { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line2); background: transparent; color: var(--text); cursor: pointer; font: inherit; }
+.heir-shops button.on { border-color: var(--accent); background: rgba(232, 182, 74, .1); }
+.heir-shops small { color: var(--muted); font-size: 12px; }

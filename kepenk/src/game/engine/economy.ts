@@ -1,6 +1,6 @@
 import { CITIES } from '../data/cities';
 import type { City, GameState, Weather } from '../types';
-import { addLog, chance, clamp, dateOf, dayOfDate, fmtPct, gauss, pick, rand, randInt, randRange } from './util';
+import { addLog, calOffset, chance, clamp, dateOf, dayOfDate, fmtPct, gauss, pick, rand, randInt, randRange } from './util';
 
 // ---------- Takvim ----------
 export interface DayCtx {
@@ -11,12 +11,14 @@ export interface DayCtx {
   special: string[];
 }
 
-const RAMAZAN_BASE = dayOfDate(2026, 1, 18);
+// mutlak gün (takvim kaymasından bağımsız, modül yüklenirken kayma 0)
+const RAMAZAN_BASE = Math.round((Date.UTC(2026, 1, 18) - Date.UTC(2026, 0, 1)) / 86400000);
 function lunarWindows(day: number) {
   const res: string[] = [];
-  for (let k = -1; k < 30; k++) {
+  // yalnızca bu güne yakın üç ramazan penceresi (nesil devrinde takvim on yıllarca ileri gidebilir)
+  const k0 = Math.floor((day - RAMAZAN_BASE) / 354.37) - 1;
+  for (let k = k0; k <= k0 + 2; k++) {
     const start = RAMAZAN_BASE + Math.round(k * 354.37);
-    if (start > day + 400) break;
     if (day >= start && day < start + 29) res.push('ramazan');
     if (day >= start + 29 && day < start + 32) res.push('bayram');
     if (day >= start + 97 && day < start + 101) res.push('kurban');
@@ -31,7 +33,7 @@ export function dayCtx(day: number): DayCtx {
   const m = d.getUTCMonth();
   const dd = d.getUTCDate();
   const wd = d.getUTCDay();
-  const special = lunarWindows(day);
+  const special = lunarWindows(day + calOffset());
   if (m === 1 && (dd === 13 || dd === 14)) special.push('sevgililer');
   if (m === 4 && dd >= 8 && dd <= 10) special.push('anneler');
   if (m === 11 && dd >= 28) special.push('yilbasi');
@@ -158,13 +160,20 @@ export function initEconomy(): GameState['econ'] {
     demand: 1,
     pandemic: 0,
     pandemicStage: 0,
-    electionDay: dayOfDate(2028, 4, 14),
+    electionDay: nextElection(),
     electionEffectUntil: 0,
     quakeUntil: 0,
     weather: {},
     temp: {},
     history: [],
   };
+}
+
+/** 2028'den beri beş yılda bir; takvim kaydıysa (nesil devri) sıradaki seçim */
+function nextElection() {
+  let y = 2028;
+  while (dayOfDate(y, 4, 14) < 60) y += 5;
+  return dayOfDate(y, 4, 14);
 }
 
 /** Aylık makro güncelleme. Haber/olay listesi döner. */

@@ -5,9 +5,10 @@ import { newGame as createGame, SAVE_VERSION } from './game/engine/init';
 import { checkScenario, getScenario, scenarioStartCash } from './game/engine/scenarios';
 import { advanceDay } from './game/engine/tick';
 import { resolveEvent, dismissEvent, triggerEvent } from './game/engine/events';
-import { fmtDate, fmtTL } from './game/engine/util';
+import { fmtDate, fmtTL, setCalendar } from './game/engine/util';
 import { checkUnlocks, type Notice } from './game/engine/unlocks';
 import { checkAchievements } from './game/engine/achievements';
+import { heirGame, type HeirOpts, type Legacy } from './game/engine/legacy';
 
 export type Screen = 'menu' | 'new' | 'game';
 export type Tab = 'genel' | 'dukkanlar' | 'harita' | 'finans' | 'sirket' | 'piyasa' | 'ayarlar';
@@ -87,6 +88,8 @@ interface Store {
   closeAsk: () => void;
   startGame: (setup: NewGameSetup, scenarioId?: string) => void;
   startScenario: (id: string, ownerName: string, gender: 'kadin' | 'erkek') => void;
+  /** oyun sonunda kepengi çocuğa devret: aynı aileyle yeni oyun */
+  startHeir: (o: HeirOpts) => void;
   tick: () => void;
   act: (fn: (s: GameState) => { ok: boolean; msg: string } | void, silent?: boolean) => boolean;
   setSpeed: (v: 0 | 1 | 2 | 3) => void;
@@ -213,6 +216,7 @@ export const useGame = create<Store>()(
       get().startGame({ ownerName, gender, backstoryId: sc.backstoryId, difficulty: sc.difficulty, startCash: scenarioStartCash(sc), startDebt: 0, cityId: sc.nbId.split('-')[0], nbId: sc.nbId, lineId: sc.lineId, shopName: sc.shopName, decorStyle: 'klasik', companyName: `${surname} Ticaret`, sign: 'boya' } as NewGameSetup, id);
     },
     startGame: (setup, scenarioId?: string) => {
+      setCalendar(null);
       const g = createGame(setup);
       const sc = getScenario(scenarioId);
       if (sc) {
@@ -240,11 +244,35 @@ export const useGame = create<Store>()(
       });
       writeSave('auto', get().game!);
     },
+    startHeir: (o) => {
+      const prev = get().game;
+      if (!prev) return;
+      const g = heirGame(prev, o);
+      const leg = g.flags.legacy as Legacy;
+      const sh = g.shops[0];
+      const pFirst = leg.parent.split(' ')[0];
+      const rel = leg.parentGender === 'kadin' ? 'Annen' : 'Baban';
+      set((st) => {
+        st.game = g;
+        st.screen = 'game';
+        st.tab = 'genel';
+        st.shopId = null;
+        st.notice = {
+          title: `${leg.gen}. kuşak: ${g.owner.name}`,
+          text: `${rel} ${pFirst} ${leg.years} yıl sonra kepengi sana devretti. ${sh.name} itibarı ve müdavimleriyle senin${sh.staff.length ? `, ${sh.staff.length} kişilik ekip de yerinde` : ''}. Kasada ${fmtTL(g.cash)} var. Bütün bölümler baştan açık; aile adını nereye taşıyacağın sana kalmış.`,
+          cta: 'Başlayalım',
+        };
+        st.noticeSpeed = 1;
+        st.speed = 0;
+      });
+      writeSave('auto', get().game!);
+    },
     tick: () => {
       let autosave = false;
       let badges: string[] = [];
       set((st) => {
         if (!st.game || st.game.ending) return;
+        setCalendar(st.game);
         const dayBefore = st.game.day;
         advanceDay(st.game);
         if (st.game.day !== dayBefore && !st.game.ending) badges = checkAchievements(st.game).map((b) => b.name);
@@ -369,6 +397,7 @@ export const useGame = create<Store>()(
     },
     loadState: (g) =>
       set((st) => {
+        setCalendar(g);
         st.game = g;
         st.screen = 'game';
         st.tab = 'genel';

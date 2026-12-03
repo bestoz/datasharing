@@ -15,6 +15,8 @@ interface EndingDef {
 
 const firstLine = (s: GameState) => {
   const f = s.flags.first as { name: string; nb: string; city: string; line: string } | undefined;
+  const leg = s.flags.legacy as { gen: number; parent: string } | undefined;
+  if (leg && f) return `${s.owner.name}, ${ek(leg.parent.split(' ')[0], 'den')} devraldığı “${f.name}” ile ${ek(f.city, 'in')} ${f.nb} semtinde ailenin ${leg.gen}. kuşağı olarak tezgaha geçmişti.`;
   if (!f) return `${s.owner.name} bir zamanlar küçük bir dükkanla yola çıkmıştı.`;
   return `${s.owner.name}, ${ek(f.city, 'in')} ${f.nb} semtinde “${f.name}” adlı küçük bir ${getLine(f.line).tiers[0].name.toLowerCase()} ile yola çıkmıştı.`;
 };

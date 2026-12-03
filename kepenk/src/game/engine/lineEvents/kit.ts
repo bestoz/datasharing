@@ -40,6 +40,12 @@ export interface LOut {
   nbr?: number;
   /** dükkan kaç gün kapalı */
   close?: number;
+  /** zincir: bu sonuçtan sonra haftalar içinde gelecek devam olayının kimliği (o olay chain: true olmalı) */
+  then?: string;
+  /** devam olayı kaç gün sonra gelsin [en az, en çok] (varsayılan 14-35) */
+  in?: [number, number];
+  /** {eleman} işi bırakır */
+  leave?: boolean;
 }
 
 export interface LCh {
@@ -70,6 +76,9 @@ export interface LEv {
   when?: Cond;
   /** ilk ay gelmez */
   harsh?: boolean;
+  /** zincirin devamı: kendiliğinden gelmez, yalnızca önceki olayın sonucu zamanlar.
+   *  Önceki olaydaki isimler aynen gelir; {onceki} önceki seçimde ödenen/kazanılan tutar. */
+  chain?: boolean;
 }
 
 // ---------------- yuvalar ----------------
@@ -102,6 +111,7 @@ function slots(s: GameState, sh: Shop): Record<string, string> {
     urun2: cat2.name,
     birim: cat.unit ?? 'adet',
     eleman: staff?.name.split(' ')[0] ?? 'çırağın',
+    elemanId: staff?.id ?? '',
     rakip: rv.length ? pick(rv).name : 'karşıdaki dükkan',
     sahip: s.owner.name.split(' ')[0],
     hitap: s.owner.gender === 'kadin' ? 'abla' : 'abi',
@@ -186,13 +196,14 @@ export function lineMix(s: GameState, id: string) {
 
 export function buildLineEvent(e: LEv): EventDef {
   const lines = new Set(e.lines);
+  const usesStaff = JSON.stringify(e).includes('{eleman');
   return {
     id: e.id,
     scope: 'shop',
     side: true,
     cooldown: e.cd ?? tune('LINE_CD', 300),
     chance: (s, sh, d) => {
-      if (!sh || !lines.has(sh.lineId)) return 0;
+      if (e.chain || !sh || !lines.has(sh.lineId)) return 0;
       if (e.harsh && s.day < 30) return 0;
       if (s.day < 10) return 0;
       if (e.when && !e.when(s, sh, d)) return 0;
@@ -200,14 +211,18 @@ export function buildLineEvent(e: LEv): EventDef {
       const seen = (s.flags.lvSeen as Record<string, number> | undefined)?.[e.id] ?? 0;
       return (BASE_CHANCE * (e.w ?? 1) * lineMix(s, e.id) * Math.pow(NOVELTY, seen)) / eventMix(s, e.id);
     },
-    prepare: (s, sh) => {
+    prepare: (s, sh, ctx) => {
       if (!sh) return null;
       const texts = Array.isArray(e.text) ? e.text : [e.text];
       const choices = e.ch.map((c, i) => ({ c, i })).filter(({ c }) => !c.if || c.if(s, sh));
       if (!choices.length) return null;
       const seen = (s.flags.lvSeen ??= {}) as Record<string, number>;
       seen[e.id] = (seen[e.id] ?? 0) + 1;
-      return { sl: slots(s, sh), ti: Math.floor(rand() * texts.length), idx: choices.map((x) => x.i) };
+      // zincirin devamında önceki olayın isimleri korunur (aynı eleman, aynı tedarikçi)
+      const prev = ctx?.sl as Record<string, string> | undefined;
+      // aradan geçen haftalarda o eleman ayrıldıysa devam olayı anlamsız kalır
+      if (prev?.elemanId && usesStaff && !sh.staff.some((x) => x.id === prev.elemanId)) return null;
+      return { sl: prev ? { ...slots(s, sh), ...prev } : slots(s, sh), ti: Math.floor(rand() * texts.length), idx: choices.map((x) => x.i) };
     },
     build: (s, ctx, sh) => {
       const texts = Array.isArray(e.text) ? e.text : [e.text];
@@ -226,7 +241,13 @@ export function buildLineEvent(e: LEv): EventDef {
       if (c.cost) spend(s, money(s, sh, c.cost), 'other');
       const o = pickOut(c.out);
       const amt = applyOut(s, sh, o);
-      const sl = { ...(ctx.sl as Record<string, string>), g: fmtTL(amt) };
+      const sl: Record<string, string> = { ...(ctx.sl as Record<string, string>), g: fmtTL(amt) };
+      if (o.leave && sl.elemanId) sh.staff = sh.staff.filter((x) => x.id !== sl.elemanId);
+      if (o.then) {
+        const [a, b] = o.in ?? [14, 35];
+        const paid = c.cost ? money(s, sh, c.cost) : Math.abs(amt);
+        s.scheduled.push({ day: s.day + a + Math.floor(rand() * (b - a + 1)), defId: o.then, shopId: sh.id, ctx: { sl: { ...(ctx.sl as Record<string, string>), onceki: fmtTL(paid) }, from: fill(e.title, sl) } });
+      }
       return [fill(o.t, sl), o.tone ?? (o.cash && o.cash < 0 ? 'bad' : 'neutral')];
     },
   };

@@ -3,7 +3,7 @@ import { getLine } from '../data/lines';
 import type { GameState } from '../types';
 import { BADGES, badgesEarned } from './achievements';
 import { castOf, CAST_INFO } from './cast';
-import { fmtDate, fmtTL } from './util';
+import { dateOf, fmtDate, fmtTL } from './util';
 
 export interface Persona {
   id: string;
@@ -72,7 +72,7 @@ export function buildWrapped(s: GameState): Wrapped {
     bestRel = m.rel;
     bestFriend = { name: m.name, title: CAST_INFO[m.role].title };
   }
-  const startYear = 2026;
+  const startYear = dateOf(0).getUTCFullYear();
   const w: Partial<Wrapped> = {
     owner: s.owner.name,
     company: s.company.name,
@@ -124,6 +124,8 @@ export interface PastGame {
   badges: number;
   persona: string;
   scenario?: string;
+  /** aile kuşağı (2 = çocukla devam) */
+  gen?: number;
 }
 
 const KEY = 'kepenk-history';
@@ -167,6 +169,7 @@ export function recordGame(s: GameState, w: Wrapped): { newRecords: string[] } {
     badges: w.badges.length,
     persona: w.persona.title,
     scenario: (s.flags.scenarioName as string | undefined) ?? undefined,
+    gen: (s.flags.legacy as { gen: number } | undefined)?.gen,
   };
   if (list.some((x) => x.id === entry.id)) return { newRecords: [] };
   list.unshift(entry);

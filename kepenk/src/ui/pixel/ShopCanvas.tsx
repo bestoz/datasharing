@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { GameState, Shop } from '../../game/types';
-import { drawScene, drawStaticPreview, newSceneState, SH, SW, type SceneModel } from './shopScene';
+import { drawScene, drawStaticPreview, newSceneState, SH, SW, type Fest, type SceneModel } from './shopScene';
+import { dayCtx } from '../../game/engine/economy';
+import { dateOf } from '../../game/engine/util';
 import { capacity, ownerPresent } from '../../game/engine/demand';
 import { shopHours } from '../../game/engine/hours';
 import { ownerSpot } from '../../game/engine/ownerSpot';
@@ -19,10 +21,25 @@ function advanceClock(now: number) {
   if (sp > 0 && !modalsOpen() && !useGame.getState().game?.pendingEvents.length) clockHour = (clockHour + dt / HOUR_MS[sp]) % 24;
 }
 
+/** Takvime göre vitrin süsü: Ramazan ışıkları, bayram flamaları, yılbaşı ampulleri, millî bayramlarda Türk bayrağı */
+export function festOf(day: number): Fest | undefined {
+  const sp = dayCtx(day).special;
+  const next = dayCtx(day + 1).special;
+  // arife günü de süslenir
+  if (sp.includes('bayram') || sp.includes('kurban') || next.includes('kurban')) return 'bayram';
+  if (sp.includes('ramazan')) return 'ramazan';
+  const d = dateOf(day);
+  const mo = d.getUTCMonth();
+  const dd = d.getUTCDate();
+  if ((mo === 11 && dd >= 20) || (mo === 0 && dd === 1)) return 'yilbasi';
+  if ((mo === 3 && dd >= 22 && dd <= 23) || (mo === 4 && dd >= 18 && dd <= 19) || (mo === 7 && dd >= 29 && dd <= 30) || (mo === 9 && dd >= 28 && dd <= 29)) return 'milli';
+  return undefined;
+}
+
 export function sceneModel(g: GameState, shop: Shop): SceneModel {
   const last = shop.stats[shop.stats.length - 1];
   const cap = Math.max(1, capacity(g, shop));
-  const sunday = new Date(Date.UTC(2026, 0, 1) + g.day * 86400000).getUTCDay() === 0;
+  const sunday = dateOf(g.day).getUTCDay() === 0;
   const closed = shop.closedUntil > g.day || (sunday && !shop.sundayOpen);
   let hash = 0;
   for (const ch of shop.id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
@@ -63,6 +80,8 @@ export function sceneModel(g: GameState, shop: Shop): SceneModel {
     ownerSpot: ownerSpot(g, shop),
     openH: shopHours(shop).open,
     closeH: shopHours(shop).close,
+    // önizleme oyunlarında (yeni oyun sihirbazı) süs yok
+    fest: g === useGame.getState().game ? festOf(g.day) : undefined,
   };
 }
 

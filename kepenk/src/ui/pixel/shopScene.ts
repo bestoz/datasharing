@@ -47,7 +47,10 @@ export interface SceneModel {
   night?: boolean; // içeride hesaplanır
   /** kepenkte sprey boya: karalama kat sayısı ya da sanatsal kepenk resmi */
   graffiti?: { kind: 'tag' | 'mural'; n: number; seed: number };
+  /** takvime göre vitrin süsü */
+  fest?: Fest;
 }
+export type Fest = 'ramazan' | 'bayram' | 'yilbasi' | 'milli';
 
 export interface Walker {
   x: number;
@@ -307,7 +310,8 @@ function signBoard(c: CanvasRenderingContext2D, m: SceneModel, x: number, y: num
       break;
     case 'led': {
       rect(c, x, y, w, h, '#111111');
-      const msg = `${name.toLocaleUpperCase('tr-TR')}  *  ${m.campaign ? 'KAMPANYA!' : 'HOŞ GELDİNİZ'}  *  `;
+      const hello = m.fest === 'bayram' ? 'İYİ BAYRAMLAR' : m.fest === 'ramazan' ? 'HAYIRLI RAMAZANLAR' : m.fest === 'yilbasi' ? 'MUTLU YILLAR' : 'HOŞ GELDİNİZ';
+      const msg = `${name.toLocaleUpperCase('tr-TR')}  *  ${m.campaign ? 'KAMPANYA!' : hello}  *  `;
       const full = textWidth(msg) + 4;
       const off = Math.floor(t / 70) % full;
       c.save();
@@ -363,6 +367,102 @@ function awning(c: CanvasRenderingContext2D, m: SceneModel, x: number, y: number
   }
   rect(c, x, y, w, 1, shade(pal.awning, 0.7));
   if (m.weather === 'kar') rect(c, x, y - 1, w, 2, '#ffffff');
+}
+
+// ----- özel gün süsleri -----
+/** iki nokta arasında sarkan ip boyunca her step pikselde bir öğe */
+function garland(c: CanvasRenderingContext2D, x1: number, x2: number, y: number, sag: number, step: number, line: string | null, item: (x: number, y: number, i: number) => void) {
+  const w = x2 - x1;
+  const yAt = (x: number) => y + Math.round(sag * (1 - Math.pow((2 * (x - x1)) / w - 1, 2)));
+  if (line) for (let x = x1; x <= x2; x++) px(c, x, yAt(x), line);
+  let i = 0;
+  for (let x = x1 + Math.floor(step / 2); x < x2; x += step) item(x, yAt(x) + 1, i++);
+}
+
+const TR_RED = '#e30a17';
+/** küçük Türk bayrağı (w>=9): hilal ve yıldız */
+function trFlag(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  rect(c, x, y, w, h, TR_RED);
+  const cy = y + Math.floor(h / 2);
+  const cx = x + Math.max(2, Math.floor(w * 0.25));
+  rect(c, cx + 1, cy - 2, 2, 1, '#ffffff');
+  rect(c, cx, cy - 1, 1, 3, '#ffffff');
+  rect(c, cx + 1, cy + 2, 2, 1, '#ffffff');
+  const sx = cx + 4;
+  px(c, sx, cy, '#ffffff');
+  px(c, sx + 1, cy, '#ffffff');
+  px(c, sx, cy - 1, '#ffffff');
+  px(c, sx, cy + 1, '#ffffff');
+}
+
+/** ışıksız süsler: bayraklar, flamalar, çam ağacı, hilal (karanlıkta kararır) */
+function festDecor(c: CanvasRenderingContext2D, m: SceneModel, x0: number, bw: number, win: Box, t: number) {
+  const f = m.fest;
+  if (!f) return;
+  const top = m.tier < 2 ? 22 : 30;
+  if (f === 'milli') {
+    // cepheye asılmış büyük bayrak ve tente altında küçük bayrak dizisi
+    const fw = m.tier === 2 ? 26 : 20;
+    const fx = x0 + Math.floor(bw / 2) - Math.floor(fw / 2);
+    rect(c, fx - 1, top - 1, fw + 2, 1, '#5d4037');
+    const wave = Math.floor(t / 500) % 2;
+    trFlag(c, fx, top, fw, 13);
+    if (wave) rect(c, fx + fw - 1, top + 13, 1, 1, TR_RED);
+    else rect(c, fx, top + 13, 1, 1, TR_RED);
+    garland(c, x0 + 2, x0 + bw - 2, 78, 2, 11, '#ecf0f1', (x, y) => {
+      rect(c, x - 2, y, 5, 4, TR_RED);
+      px(c, x - 1, y + 1, '#ffffff');
+      px(c, x - 1, y + 2, '#ffffff');
+      px(c, x + 1, y + 1, '#ffffff');
+    });
+  } else if (f === 'bayram') {
+    // rengarenk üçgen flamalar
+    const cols = ['#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#e67e22', '#9b59b6'];
+    garland(c, x0 + 1, x0 + bw - 1, 78, 3, 6, '#ecf0f1', (x, y, i) => {
+      const col = cols[i % cols.length];
+      rect(c, x - 2, y, 5, 1, col);
+      rect(c, x - 1, y + 1, 3, 1, col);
+      px(c, x, y + 2, col);
+    });
+  } else if (f === 'ramazan' && !m.closed) {
+    // vitrinin köşesinde ipe asılı hilal fener
+    const hx = win.x + 4;
+    rect(c, hx + 2, win.y, 1, 3, '#bdc3c7');
+    const gold = '#f7c948';
+    rect(c, hx + 1, win.y + 3, 3, 1, gold);
+    rect(c, hx, win.y + 4, 1, 3, gold);
+    rect(c, hx + 1, win.y + 7, 3, 1, gold);
+    px(c, hx + 4, win.y + 4, gold);
+    px(c, hx + 4, win.y + 6, gold);
+  } else if (f === 'yilbasi' && !m.closed) {
+    // vitrinde küçük çam ağacı
+    const tx = win.x + win.w - 9;
+    const by = win.y + win.h - 1;
+    rect(c, tx + 3, by - 1, 2, 2, '#6d4c41');
+    for (let i = 0; i < 4; i++) rect(c, tx + 3 - i, by - 3 - (3 - i) * 2, 2 + i * 2, 2, '#1e8449');
+    for (let i = 0; i < 3; i++) px(c, tx + 2 + ((i * 3 + Math.floor(t / 600)) % 4), by - 9 + i * 2, ['#e74c3c', '#f1c40f', '#3498db'][i]);
+    px(c, tx + 3, by - 12, '#f1c40f');
+    px(c, tx + 4, by - 12, '#f1c40f');
+  }
+}
+
+/** ışıklı süsler: ampul dizileri. Karartmadan sonra çizilir, gece parlar. */
+function festLights(c: CanvasRenderingContext2D, m: SceneModel, x0: number, bw: number, t: number, dark: number) {
+  const f = m.fest;
+  if (f !== 'ramazan' && f !== 'yilbasi') return;
+  const cols = f === 'ramazan' ? ['#ffe08a', '#ffd166', '#fff3c4'] : ['#ff4d4d', '#4dd2ff', '#ffe14d', '#5dff8a'];
+  const phase = Math.floor(t / (f === 'ramazan' ? 700 : 350));
+  const wire = dark > 0.3 ? '#3a3a3a' : '#5d6d7e';
+  // tabelanın üstünde, iki ucundan sarkan ampul dizisi
+  garland(c, x0 + 1, x0 + bw - 1, 55, 2, 5, wire, (x, y, i) => {
+    const on = f === 'ramazan' ? (i + phase) % 5 !== 0 : (i + phase) % 2 === 0;
+    const col = cols[i % cols.length];
+    if (dark > 0.2 && on) {
+      c.fillStyle = `rgba(255,230,160,${(0.22 * dark).toFixed(3)})`;
+      c.fillRect(x - 2, y - 1, 6, 4);
+    }
+    rect(c, x, y, 2, 2, on ? col : shade(col, 0.55));
+  });
 }
 
 // ----- iç mekanlar -----
@@ -961,6 +1061,7 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
       drawText(c, 'TEKEL', door.x, door.y - 7 + 1, '#ffffff');
     }
   }
+  festDecor(c, m, x0, bw, win, t);
   if (V.shut > 0 && V.shut < 1) {
     partialShutter(c, win, V.shut);
     partialShutter(c, door, V.shut);
@@ -1152,6 +1253,7 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
       c.fillRect(win.x - 4, 100, door.x + door.w - win.x + 8, 12);
     }
   }
+  festLights(c, m, x0, bw, t, V.dark);
   for (const lx of [x0 - 9, x0 + bw + 8]) {
     if (lx < 6 || lx > SW - 6) continue;
     rect(c, lx, 76, 1, 36, '#3d434a');

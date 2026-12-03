@@ -209,6 +209,18 @@ export function ownerSkill(s: GameState) {
   return 2 + Math.min(3, s.owner.experience / 400);
 }
 
+/** Açılış ayları: ilk dükkanda patron tezgahtayken ailesi de yardım eder (eşi, kardeşi, yeğeni).
+ *  İlk 45 gün tam, 120. güne doğru azalarak biter. Yeni oyuncu ilk haftalarda sıradan kaçan müşteriyle boğulmasın.
+ *  Değer: kaç kişilik ek tezgah gücü (perStaff çarpanı). */
+export const FAMILY_FULL = 45;
+export const FAMILY_END = 120;
+export function familyHelp(s: GameState, shop: Shop) {
+  if (shop.id !== s.shops[0]?.id || shop.openedDay > 5) return 0;
+  const age = s.day - shop.openedDay;
+  if (age >= FAMILY_END) return 0;
+  return 0.9 * (age < FAMILY_FULL ? 1 : (FAMILY_END - age) / (FAMILY_END - FAMILY_FULL));
+}
+
 export function capacity(s: GameState, shop: Shop) {
   const line = getLine(shop.lineId);
   const tier = line.tiers[shop.tier];
@@ -221,6 +233,7 @@ export function capacity(s: GameState, shop: Shop) {
   if (ownerPresent(s, shop)) {
     const stressPenalty = s.owner.stress > 80 ? 0.75 : 1;
     cap += line.perStaff * (0.7 + 0.1 * ownerSkill(s)) * stressPenalty;
+    cap += line.perStaff * familyHelp(s, shop);
   }
   cap *= hoursCap;
   if (shop.equipment.broken) cap *= 0.6;

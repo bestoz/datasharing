@@ -48,7 +48,14 @@ export function shuffle<T>(arr: T[]): T[] {
 // ---------- Tarih ----------
 export const START = Date.UTC(2026, 0, 1);
 export const DAY_MS = 86400000;
-export const dateOf = (day: number) => new Date(START + day * DAY_MS);
+/** Takvim kayması (gün): nesil devrinde yeni oyun önceki neslin bittiği yılın ertesinden başlar.
+ *  Oyun içi gün sayacı yine 0'dan başlar; yalnızca tarih ve takvim (hafta günü, bayramlar) kayar. */
+let CAL_OFF = 0;
+export const calOffset = () => CAL_OFF;
+export function setCalendar(g: { flags: Record<string, unknown> } | null | undefined) {
+  CAL_OFF = (g?.flags.calOffset as number | undefined) ?? 0;
+}
+export const dateOf = (day: number) => new Date(START + (day + CAL_OFF) * DAY_MS);
 export const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 export const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 export function fmtDate(day: number, withWeekday = false) {
@@ -60,7 +67,8 @@ export function fmtMonth(day: number) {
   const d = dateOf(day);
   return `${AYLAR[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
-export const dayOfDate = (y: number, m: number, d: number) => Math.round((Date.UTC(y, m, d) - START) / DAY_MS);
+/** takvim tarihinin oyun günü (kaymaya göre) */
+export const dayOfDate = (y: number, m: number, d: number) => Math.round((Date.UTC(y, m, d) - START) / DAY_MS) - CAL_OFF;
 export const yearsPlayed = (day: number) => day / 365.25;
 
 // ---------- Para ----------

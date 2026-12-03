@@ -8,7 +8,7 @@ import { getLine } from '../../game/data/lines';
 import { lt } from '../../game/engine/lineText';
 import { getNb } from '../../game/data/cities';
 import { netWorth, overdraftLimit, totalDebt } from '../../game/engine/finance';
-import { fmtDate, fmtTL } from '../../game/engine/util';
+import { dateOf, fmtDate, fmtTL } from '../../game/engine/util';
 import { upcomingSpecials } from '../../game/engine/economy';
 import { COMPLIANCE_MAP, complianceFor, isCompliant } from '../../game/engine/compliance';
 import { Bar, BarChart, Btn, GLOSSARY, Hint, LineChart, Money, Panel, Stat, Tag } from '../components';
@@ -88,7 +88,7 @@ function nextGoal(g: GameState): { title: string; why: string; pct?: number; det
   if (!sh) return null;
   const m = g.month;
   const monthProfit = m.revenue + m.income - (m.cogs + m.waste + m.theft + m.rent + m.wages + m.utilities + m.marketing + m.repairs + m.fines + m.interest + m.tax + m.other);
-  const dom = new Date(Date.UTC(2026, 0, 1) + g.day * 86400000).getUTCDate();
+  const dom = dateOf(g.day).getUTCDate();
   const staffTotal = g.shops.reduce((t, x) => t + x.staff.length, 0);
   if (staffTotal === 0 && g.day >= 5) {
     const last7 = sh.stats.slice(-7);

@@ -182,6 +182,7 @@ function PastGames() {
               <small className={g.good ? 'good' : 'bad'}>
                 {g.ending} · {g.persona}
                 {g.scenario ? ` · ${g.scenario}` : ''}
+                {g.gen ? ` · ${g.gen}. kuşak` : ''}
               </small>
             </div>
             <div className="r">
