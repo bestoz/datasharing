@@ -4,7 +4,7 @@ import { getLine } from '../data/lines';
 import { FEMALE_NAMES, MALE_NAMES, SURNAMES } from '../data/names';
 import type { GameState, Partner } from '../types';
 import { netWorth, totalDebt, shopValue } from './finance';
-import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, ek } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, ek, numEk } from './util';
 
 export type Result = { ok: boolean; msg: string };
 const ok = (msg: string): Result => ({ ok: true, msg });
@@ -225,7 +225,7 @@ export function buyoutPartner(s: GameState, partnerId: string): Result {
   s.month.investment += price;
   s.partners = s.partners.filter((x) => x.id !== partnerId);
   s.company.ownership = clamp(s.company.ownership + p.share, 0, 1);
-  addLog(s, `🖊️ ${ek(p.name, 'in')} payını ${fmtTL(price)}'ye satın aldın. Artık şirketin %${Math.round(s.company.ownership * 100)}'i senin.`, 'good');
+  addLog(s, `🖊️ ${ek(p.name, 'in')} payını ${fmtTL(price)}'ye satın aldın. Artık şirketin %${numEk(Math.round(s.company.ownership * 100), 'i')} senin.`, 'good');
   return ok('Pay satın alındı.');
 }
 

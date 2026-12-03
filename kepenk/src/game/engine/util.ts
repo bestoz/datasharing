@@ -141,6 +141,16 @@ export function hitap(s: GameState, kind: 'abi' | 'amca' | 'ogul' | 'baba' | 'ad
 }
 
 /** Türkçe ek: ünlü uyumu ve sert ünsüzlere göre ("Köşe Market'in", "Kafe'de", "Market'te") */
+const DIG = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+const TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+/** Sayıya hal eki, okunuşuna göre: 90'a, 85'e, %60'ı, 12.5'e */
+export function numEk(n: number | string, kind: 'de' | 'den' | 'e' | 'in' | 'i'): string {
+  const str = String(n);
+  const v = Number(str.replace(/[^\d]/g, '')) || 0;
+  const word = v % 10 ? DIG[v % 10] : v % 100 ? TENS[(v % 100) / 10] : v % 1000 ? 'yüz' : v % 1e6 ? 'bin' : v ? 'milyon' : 'sıfır';
+  return str + ek(word, kind).slice(word.length);
+}
+
 export function ek(word: string, kind: 'de' | 'den' | 'e' | 'in' | 'i'): string {
   const w = word.trim();
   if (!w) return w;

@@ -2,7 +2,7 @@
 import { getNb } from '../data/cities';
 import { getLine } from '../data/lines';
 import type { GameState, Shop } from '../types';
-import { addLog, chance, clamp, fmtNum, P, pick, randInt, spend, uid } from './util';
+import { addLog, chance, clamp, ek, fmtNum, P, pick, randInt, spend, uid } from './util';
 
 export const SOCIAL_MANAGERS = {
   patron: { name: 'Kendin çek', icon: '🤳', monthly: 0, desc: 'Bedava ama her gün video çekmek yorar (stres). Kalite orta.', skill: 0.9, viral: 0.04, cringe: 0.08 },
@@ -70,7 +70,7 @@ export function weeklySocial(s: GameState, sh: Shop) {
     sh.awareness = clamp(sh.awareness + 15, 0, 100);
     sh.campaigns.push({ id: uid(s, 'cm'), kind: 'viral', until: s.day + 12, boost: 1.3, discount: 0 });
     sh.social.lastPost = `🔥 ${platform}: ${video} VİRAL oldu! +${fmtNum(gain)} takipçi`;
-    addLog(s, `🔥 ${sh.name}: ${platform}'ta ${video} viral oldu! Kapıda kuyruk var.`, 'good', sh.id);
+    addLog(s, `🔥 ${sh.name}: ${ek(platform, 'de')} ${video} viral oldu! Kapıda kuyruk var.`, 'good', sh.id);
     return;
   }
   if (r < (cfg.viral + cfg.cringe) * (1 + youth * 0.5)) {

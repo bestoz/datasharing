@@ -22,7 +22,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     icon: '🔑',
     text: ['Birçok tamirci yanında anahtar kopyalama da yapıyor. Müşteriler sana da soruyor.', 'Satıcı: "Anahtar kopyalama makinesi, ikinci el, sağlam. Tamircinin yan geliri olur."'],
     ch: [
-      { l: 'Makineyi al', cost: 3000, tone: 'good', out: { t: 'Anahtar kopyalatmaya gelen ayakkabısını da bırakıyor: {g}.', cash: 1500, equip: 3, tone: 'good' } },
+      { l: 'Makineyi al', cost: 3000, tone: 'good', out: { t: 'Anahtar kopyalatmaya gelen ayakkabısını da bırakıyor: {g}.', cash: 2500, equip: 3, tone: 'good' } },
       { l: 'Gerek yok', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -33,7 +33,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     icon: '⌚',
     text: ['{yasli}: "Saatimin pili bitti, kayışı da koptu. Sende yok mu evladım?"', 'Müşteriler "saat pili değiştiriyor musunuz?" diye sık soruyor.'],
     ch: [
-      { l: 'Saat pili ve kayış köşesi aç', cost: 800, tone: 'good', out: { t: 'Küçük ama sürekli gelir: {g}.', cash: 900, reg: 1, tone: 'good' } },
+      { l: 'Saat pili ve kayış köşesi aç', cost: 800, tone: 'good', out: { t: 'Küçük ama sürekli gelir: {g}.', cash: 1500, reg: 1, tone: 'good' } },
       { l: 'Saatçiye yönlendir', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -56,7 +56,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     when: or(W.kar, W.kis),
     text: ['Kar yağdı, kaldırımlar buz. Yaşlılar "kaymaz taban yapıştırır mısın?" diye geliyor.', '{yasli}: "Geçen kış düştüm, kalçam kırıldı. Bu ayakkabılara kaymaz taban lazım."'],
     ch: [
-      { l: 'Kaydırmaz taban kampanyası yap', cost: 800, tone: 'good', out: { t: 'Kış boyu yoğun iş: {g}.', cash: 1800, rep: 1, tone: 'good' } },
+      { l: 'Kaydırmaz taban kampanyası yap', cost: 800, tone: 'good', out: { t: 'Kış boyu yoğun iş: {g}.', cash: 3000, rep: 1, tone: 'good' } },
       { l: 'Yaşlılara indirim yap', out: { t: 'Mahallede adın iyiye çıktı: {g}.', cash: 900, rep: 2, tone: 'good' } },
     ],
   },
@@ -68,7 +68,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     when: or(W.zengin, W.ogrenci),
     text: ['Bir genç kutusundan nadir bir spor ayakkabı çıkardı: "Tabanı sararmış, yeni gibi yapabilir misin? Çok değerli."', 'Koleksiyoncular spor ayakkabı restorasyonu yapacak birini arıyor.'],
     ch: [
-      { l: 'Restorasyon tekniklerini öğren, işi al', cost: 1500, tone: 'risky', out: [{ t: 'Ayakkabı yeni gibi oldu, video paylaşıldı, koleksiyoncular akın etti: {g}.', cash: 2100, aw: 5, tone: 'good' }, { p: 0.4, t: 'Taban rengi tam tutmadı, müşteri yarı memnun: {g}.', cash: 500, tone: 'neutral' }] },
+      { l: 'Restorasyon tekniklerini öğren, işi al', cost: 1500, tone: 'risky', out: [{ t: 'Ayakkabı yeni gibi oldu, video paylaşıldı, koleksiyoncular akın etti: {g}.', cash: 3500, aw: 5, tone: 'good' }, { p: 0.4, t: 'Taban rengi tam tutmadı, müşteri yarı memnun: {g}.', cash: 800, tone: 'neutral' }] },
       { l: 'Sadece temizlik yap', out: { t: 'Güvenli iş: {g}.', cash: 400, tone: 'neutral' } },
       { l: 'Riskli, reddet', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -80,7 +80,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     icon: '🦶',
     text: ['{adF}: "Yeni aldım ama çok sıkıyor, iade süresi de geçti. Genişletebilir misiniz?"', 'Bir adam: "Ayakkabı parmaklarımı vuruyor, kalıba alabilir misin?"'],
     ch: [
-      { l: 'Kalıp makinesi al', cost: 2000, tone: 'good', out: { t: 'Genişletme hizmeti çok talep görüyor: {g}.', cash: 1300, equip: 3, tone: 'good' } },
+      { l: 'Kalıp makinesi al', cost: 2000, tone: 'good', out: { t: 'Genişletme hizmeti çok talep görüyor: {g}.', cash: 2200, equip: 3, tone: 'good' } },
       { l: 'Elle gerdir', out: [{ t: 'İşe yaradı: {g}.', cash: 200, tone: 'neutral' }, { p: 0.4, t: 'Deri çatladı, ayakkabının parasını ödedin.', cash: -1000, tone: 'bad' }] },
     ],
   },
@@ -152,7 +152,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     when: or(W.yaz, W.bahar),
     text: ['Bir gelin adayı: "Ayakkabımın altına bekar arkadaşlarımın isimlerini yazdırmak istiyorum, bir de taş işlemesi."', 'Düğün sezonu. Gelinler ayakkabılarına taş, inci ve kurdele işletmek istiyor.'],
     ch: [
-      { l: 'Süsleme hizmeti başlat', cost: 600, tone: 'good', out: { t: 'Gelinler birbirine tavsiye etti: {g}.', cash: 1300, aw: 2, tone: 'good' } },
+      { l: 'Süsleme hizmeti başlat', cost: 600, tone: 'good', out: { t: 'Gelinler birbirine tavsiye etti: {g}.', cash: 2200, aw: 2, tone: 'good' } },
       { l: 'Sadece isim yaz', out: { t: 'Küçük iş: {g}.', cash: 200, tone: 'neutral' } },
     ],
   },
@@ -164,7 +164,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     when: or(W.yagmur, W.sonbahar),
     text: ['Yağmurlar başladı. Müşteriler süet botlarının su almasından şikayetçi.', '{adM}: "Botum su aldı, çorabım ıslandı. Bir çaresi yok mu?"'],
     ch: [
-      { l: 'Su geçirmez sprey ve bakım hizmeti ver', cost: 500, tone: 'good', out: { t: 'Yağmur sezonu boyunca sprey işi çok: {g}.', cash: 1100, tone: 'good' } },
+      { l: 'Su geçirmez sprey ve bakım hizmeti ver', cost: 500, tone: 'good', out: { t: 'Yağmur sezonu boyunca sprey işi çok: {g}.', cash: 1800, tone: 'good' } },
       { l: 'Sadece sprey sat', out: { t: 'Satıyor: {g}.', cash: 400, tone: 'neutral' } },
     ],
   },
@@ -251,7 +251,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     text: ['Lüks bir villa için ev sahibi "drone çekimi ve sanal tur istiyorum, yoksa başka ofise veririm" dedi.', 'Rakip emlak ofisi tüm ilanlarına drone videosu koyuyor. İzlenmeleri çok yüksek.'],
     ch: [
       { l: 'Drone ve 360 kamera al', cost: 5000, tone: 'good', out: { t: 'İlanların öne çıktı, lüks portföy gelmeye başladı.', aw: 6, rep: 2, tone: 'good' } },
-      { l: 'Çekimi dışarıdan yaptır', cost: 1500, out: { t: 'Villa ilanı çok izlendi: {g}.', cash: 1500, aw: 2, tone: 'good' } },
+      { l: 'Çekimi dışarıdan yaptır', cost: 1500, out: { t: 'Villa ilanı çok izlendi: {g}.', cash: 2500, aw: 2, tone: 'good' } },
       { l: 'Fotoğraf yeter', out: { t: 'Ev sahibi villayı başka ofise verdi.', tone: 'neutral' } },
     ],
   },
@@ -262,7 +262,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     icon: '✒️',
     text: ['Ev sahibi evini beş emlakçıya birden vermiş. Herkes aynı ilanı farklı fiyatla koymuş.', 'Bir ev sahibine "bana özel yetki ver, üç ayda satarım" demeyi düşünüyorsun.'],
     ch: [
-      { l: 'Münhasır yetki iste, karşılığında güçlü tanıtım sun', cost: 800, tone: 'good', out: [{ t: 'Ev sahibi kabul etti, ev iki ayda satıldı: {g}.', cash: 3000, rep: 2, tone: 'good' }, { p: 0.5, t: 'Ev sahibi kabul etmedi, ilan karmaşası sürdü.', tone: 'neutral' }] },
+      { l: 'Münhasır yetki iste, karşılığında güçlü tanıtım sun', cost: 800, tone: 'good', out: [{ t: 'Ev sahibi kabul etti, ev iki ayda satıldı: {g}.', cash: 5000, rep: 2, tone: 'good' }, { p: 0.5, t: 'Ev sahibi kabul etmedi, ilan karmaşası sürdü.', tone: 'neutral' }] },
       { l: 'Herkes gibi ilana koy', out: { t: 'Ev başka emlakçının üzerinden satıldı.', tone: 'neutral' } },
     ],
   },
@@ -297,7 +297,7 @@ export const SERVICE_EVENTS_4: LEv[] = [
     when: or(W.yaz, W.turist),
     text: ['Yaz geldi. Ev sahipleri yazlıklarını haftalık kiraya vermek istiyor, kiracılar telefonu düşürmüyor.', 'Sahil kasabasındaki ev sahipleri "sezonluk yönetimi sen yap, yüzde yirmi komisyon" diyor.'],
     ch: [
-      { l: 'Yazlık yönetimini üstlen', cost: 1000, tone: 'good', out: [{ t: 'Sezon boyunca yazlıklar doldu: {g}.', cash: 3000, stress: 4, tone: 'good' }, { p: 0.3, t: 'Bir kiracı evi hasarlı bıraktı, depozitoyla zor kapattın: {g}.', cash: 1500, stress: 5, tone: 'neutral' }] },
+      { l: 'Yazlık yönetimini üstlen', cost: 1000, tone: 'good', out: [{ t: 'Sezon boyunca yazlıklar doldu: {g}.', cash: 5000, stress: 4, tone: 'good' }, { p: 0.3, t: 'Bir kiracı evi hasarlı bıraktı, depozitoyla zor kapattın: {g}.', cash: 2500, stress: 5, tone: 'neutral' }] },
       { l: 'Sadece kiracı bul, yönetme', out: { t: 'Bul-bırak komisyonları: {g}.', cash: 1200, tone: 'good' } },
     ],
   },

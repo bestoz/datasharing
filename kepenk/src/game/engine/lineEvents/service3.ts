@@ -24,7 +24,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     text: ['Bir anne kızının saçını kestirirken saçta bit gördün. Anne fark etmemiş.', 'Okulda bit salgını varmış. Annelerin yarısı "bit şampuanı ve tarama yapar mısınız?" diye soruyor.'],
     ch: [
       { l: 'Anneyi kenara çekip sessizce söyle, tarakları dezenfekte et', tone: 'good', out: { t: 'Anne utandı ama teşekkür etti. Salon temiz kaldı.', rep: 1, tone: 'good' } },
-      { l: 'Bit temizleme hizmeti başlat', cost: 500, out: { t: 'Okul döneminde talep çok: {g}.', cash: 1100, tone: 'good' } },
+      { l: 'Bit temizleme hizmeti başlat', cost: 500, out: { t: 'Okul döneminde talep çok: {g}.', cash: 1800, tone: 'good' } },
       { l: 'Kesmeyi reddet', out: { t: 'Anne kırıldı, dedikodu yayıldı.', rep: -2, tone: 'bad' } },
     ],
   },
@@ -48,7 +48,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     when: or(W.ogrenci, W.zengin),
     text: ['Gençler telefonlarında fotoğraf gösteriyor: "Böyle kıvırcık perma yapabilir misiniz?"', 'Lise ve üniversite gençlerinde erkek perması moda oldu. Her gün soran var.'],
     ch: [
-      { l: 'Erkek perması hizmeti başlat', cost: 800, tone: 'good', out: [{ t: 'Gençler akın etti: {g}.', cash: 1500, aw: 3, tone: 'good' }, { p: 0.3, t: 'İlk denemeler biraz sert oldu, sonra el alıştı: {g}.', cash: 600, tone: 'neutral' }] },
+      { l: 'Erkek perması hizmeti başlat', cost: 800, tone: 'good', out: [{ t: 'Gençler akın etti: {g}.', cash: 2500, aw: 3, tone: 'good' }, { p: 0.3, t: 'İlk denemeler biraz sert oldu, sonra el alıştı: {g}.', cash: 1000, tone: 'neutral' }] },
       { l: 'Sadece kıvırcık kesim yap', out: { t: 'Yarım çözüm.', tone: 'neutral' } },
       { l: 'Berber klasiği', out: { t: 'Gençler başka yere gitti.', tone: 'neutral' } },
     ],
@@ -110,7 +110,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     when: or(W.zengin, W.buyuk),
     text: ['Müşteriler ipek kirpik ve kaş laminasyonu soruyor. Yakındaki güzellik merkezinde sıra var.', 'Bir güzellik uzmanı iş istiyor: "Salonunuzda kirpik ve kaş masası açayım, kazancı bölüşelim."'],
     ch: [
-      { l: 'Uzmanı al, köşe aç', cost: 2000, tone: 'good', out: { t: 'Kirpik masası hiç boş kalmıyor: {g}.', cash: 1800, aw: 2, tone: 'good' } },
+      { l: 'Uzmanı al, köşe aç', cost: 2000, tone: 'good', out: { t: 'Kirpik masası hiç boş kalmıyor: {g}.', cash: 3000, aw: 2, tone: 'good' } },
       { l: 'Koltuk kirasıyla ver', out: { t: 'Garanti kira geliri: {g}.', cash: 900, tone: 'good' } },
       { l: 'Saç yeter', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -123,7 +123,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     when: or(W.yaz, W.bahar),
     text: ['Damat ve sağdıçları cumartesi sabahı geliyor: tıraş, cilt bakımı, fön. Davullu zurnalı gelecekler.', 'Damadın abisi aradı: "Damat tıraşı paketi var mı? On kişiyiz, fotoğrafçı da gelecek."'],
     ch: [
-      { l: 'Damat paketi hazırla, salonu süsle', cost: 600, tone: 'good', out: { t: 'Davul zurna eşliğinde tıraş videosu paylaşıldı: {g}.', cash: 1800, aw: 4, tone: 'good' } },
+      { l: 'Damat paketi hazırla, salonu süsle', cost: 600, tone: 'good', out: { t: 'Davul zurna eşliğinde tıraş videosu paylaşıldı: {g}.', cash: 3000, aw: 4, tone: 'good' } },
       { l: 'Normal fiyattan tıraş', out: { t: 'İş tamam: {g}.', cash: 700, tone: 'neutral' } },
     ],
   },
@@ -201,7 +201,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     text: ['Ağaçlar polen saçıyor, bütün arabalar sapsarı. Sabahtan beri sıra var.', 'Sürücüler söyleniyor: "Dün yıkattım, bugün yine sarı!"'],
     ch: [
       { l: 'Polen sezonu aboneliği başlat', tone: 'good', out: { t: 'Haftalık abonelikler doldu: {g}.', cash: 1800, reg: 2, tone: 'good' } },
-      { l: 'Hızlı dış yıkama hattı aç', cost: 600, out: { t: 'Kuyruk eridi: {g}.', cash: 1300, tone: 'good' } },
+      { l: 'Hızlı dış yıkama hattı aç', cost: 600, out: { t: 'Kuyruk eridi: {g}.', cash: 2200, tone: 'good' } },
       { l: 'Normal devam', out: { t: 'Sıra uzadı, bazıları gitti: {g}.', cash: 700, tone: 'neutral' } },
     ],
   },
@@ -212,7 +212,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '🐦',
     text: ['Bir müşteri: "Kuş pisliği bir hafta kaldı, boya matlaştı. Çıkar mı?"', 'Ağaç altında park eden aracın kaputunda kuş pisliğinden kalan izler var.'],
     ch: [
-      { l: 'Lokal pasta ve cila yap', cost: 200, tone: 'good', out: { t: 'İzler büyük ölçüde gitti, müşteri memnun: {g}.', cash: 500, rep: 1, tone: 'good' } },
+      { l: 'Lokal pasta ve cila yap', cost: 200, tone: 'good', out: { t: 'İzler büyük ölçüde gitti, müşteri memnun: {g}.', cash: 800, rep: 1, tone: 'good' } },
       { l: 'Seramik kaplama öner', out: [{ t: 'Müşteri kaplama yaptırdı: {g}.', cash: 1500, tone: 'good' }, { p: 0.5, t: 'Müşteri pahalı buldu, sadece yıkatıp gitti.', cash: 200, tone: 'neutral' }] },
       { l: '"Çıkmaz, boyacıya gidin"', out: { t: 'Müşteri gitti.', tone: 'neutral' } },
     ],
@@ -225,7 +225,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     when: W.yagmur,
     text: ['Afrika’dan gelen toz bulutu yağmurla indi, bütün arabalar çamurlu benekli.', 'Haberlerde "çamur yağmuru" var. Sabahtan beri yıkatmaya gelen kuyruk oluştu.'],
     ch: [
-      { l: 'Ek eleman al, geç saate kadar çalış', cost: 800, tone: 'good', out: { t: 'Çamur yağmuru günü rekor kazanç: {g}.', cash: 2100, stress: 3, tone: 'good' } },
+      { l: 'Ek eleman al, geç saate kadar çalış', cost: 800, tone: 'good', out: { t: 'Çamur yağmuru günü rekor kazanç: {g}.', cash: 3500, stress: 3, tone: 'good' } },
       { l: 'Normal kapasiteyle devam', out: { t: 'Kuyruk uzun, bazıları vazgeçti: {g}.', cash: 1200, tone: 'neutral' } },
     ],
   },
@@ -261,7 +261,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '💨',
     text: ['İkinci el araç alan bir müşteri: "Araç sigara kokuyor, ne yaptıysam çıkmadı."', 'Galerici: "Sattığım arabaların kokusunu çıkaracak biri lazım. Ozon makineniz var mı?"'],
     ch: [
-      { l: 'Ozon makinesi al', cost: 2500, tone: 'good', out: { t: 'Koku giderme hizmeti tuttu: {g}.', cash: 1800, equip: 3, tone: 'good' } },
+      { l: 'Ozon makinesi al', cost: 2500, tone: 'good', out: { t: 'Koku giderme hizmeti tuttu: {g}.', cash: 3000, equip: 3, tone: 'good' } },
       { l: 'Koku bombası ve iç yıkama yap', out: { t: 'Kısmen işe yaradı: {g}.', cash: 500, tone: 'neutral' } },
     ],
   },
@@ -272,7 +272,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '⚙️',
     text: ['{adM}: "Motoru da yıkayın, satacağım, temiz görünsün."', 'Müşteri motoru yağlı kirli bir aracı getirdi: "Basınçlı suyla motorun içini tertemiz yapın."'],
     ch: [
-      { l: 'Kuru buhar ve fırçayla güvenli temizle', cost: 300, tone: 'good', out: { t: 'Motor tertemiz, elektronik zarar görmedi: {g}.', cash: 600, rep: 1, tone: 'good' } },
+      { l: 'Kuru buhar ve fırçayla güvenli temizle', cost: 300, tone: 'good', out: { t: 'Motor tertemiz, elektronik zarar görmedi: {g}.', cash: 1000, rep: 1, tone: 'good' } },
       { l: 'Basınçlı suyla yıka', tone: 'risky', out: [{ t: 'Motor temizlendi: {g}.', cash: 500, tone: 'neutral' }, { p: 0.5, t: 'Araç çalışmadı, sensörler su almış. Tamir parası senden.', cash: -3500, rep: -3, tone: 'bad' }] },
       { l: 'Motor yıkamam', out: { t: 'Müşteri gitti.', tone: 'neutral' } },
     ],
@@ -409,7 +409,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '🍽️',
     text: ['Yakındaki restoran günlük masa örtüsü ve peçete yıkatmak istiyor. Yağ ve şarap lekeleri çok.', 'Bir otel restoranı: "Her gün iki yüz peçete, elli örtü. Kolalı ve ütülü."'],
     ch: [
-      { l: 'Endüstriyel makine kirala, işi al', cost: 2500, tone: 'good', out: { t: 'Günlük düzenli iş: {g}.', cash: 2700, stress: 3, tone: 'good' } },
+      { l: 'Endüstriyel makine kirala, işi al', cost: 2500, tone: 'good', out: { t: 'Günlük düzenli iş: {g}.', cash: 4500, stress: 3, tone: 'good' } },
       { l: 'Sadece örtüleri al', out: { t: 'Yönetilebilir iş: {g}.', cash: 1100, tone: 'good' } },
       { l: 'Benim işim değil', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -421,7 +421,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '🧵',
     text: ['Bir müşteri: "Kumaşını ben getireyim, bana ölçüyle takım dikebilir misiniz?"', 'Damat adayı: "Hazır takımlar üstüme olmuyor, ısmarlama diktirmek istiyorum."'],
     ch: [
-      { l: 'Ustayla birlikte dik', cost: 1500, tone: 'good', out: [{ t: 'Takım üstüne kalıp gibi oldu. Müşteri arkadaşlarını gönderdi: {g}.', cash: 2400, rep: 3, tone: 'good' }, { p: 0.3, t: 'Prova uzadı, teslim gecikti ama sonuç güzel: {g}.', cash: 1500, stress: 4, tone: 'neutral' }] },
+      { l: 'Ustayla birlikte dik', cost: 1500, tone: 'good', out: [{ t: 'Takım üstüne kalıp gibi oldu. Müşteri arkadaşlarını gönderdi: {g}.', cash: 4000, rep: 3, tone: 'good' }, { p: 0.3, t: 'Prova uzadı, teslim gecikti ama sonuç güzel: {g}.', cash: 2500, stress: 4, tone: 'neutral' }] },
       { l: 'Usta terziye yönlendir, komisyon al', out: { t: 'Küçük komisyon: {g}.', cash: 400, tone: 'neutral' } },
     ],
   },
@@ -432,7 +432,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '👰',
     text: ['Gelinler soruyor: "Gelinliğimi temizletip saklamak istiyorum, sararmasın."', '{adF}: "Gelinliğimi kızıma saklamak istiyorum. Özel kutusu var mı?"'],
     ch: [
-      { l: 'Asitsiz kağıtlı koruma kutusu hizmeti başlat', cost: 800, tone: 'good', out: { t: 'Gelinlik temizleme ve saklama yeni bir gelir kalemi oldu: {g}.', cash: 1500, aw: 2, tone: 'good' } },
+      { l: 'Asitsiz kağıtlı koruma kutusu hizmeti başlat', cost: 800, tone: 'good', out: { t: 'Gelinlik temizleme ve saklama yeni bir gelir kalemi oldu: {g}.', cash: 2500, aw: 2, tone: 'good' } },
       { l: 'Sadece temizle', out: { t: 'Düz iş: {g}.', cash: 500, tone: 'neutral' } },
     ],
   },
@@ -443,7 +443,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '🚬',
     text: ['Müşteri montunu getirdi: "Ağır sigara kokusu sinmiş, iki kere yıkadım çıkmadı."', 'Kebapçıda çalışan bir adam: "Ceketlerime is ve yağ kokusu sindi, kuru temizleme çıkarır mı?"'],
     ch: [
-      { l: 'Ozon kabini kur', cost: 2000, tone: 'good', out: { t: 'Koku giderme hizmeti tuttu: {g}.', cash: 1500, equip: 3, tone: 'good' } },
+      { l: 'Ozon kabini kur', cost: 2000, tone: 'good', out: { t: 'Koku giderme hizmeti tuttu: {g}.', cash: 2500, equip: 3, tone: 'good' } },
       { l: 'Normal temizle', out: [{ t: 'Koku büyük ölçüde gitti.', cash: 200, tone: 'neutral' }, { p: 0.5, t: 'Koku tam çıkmadı, müşteri memnun değil.', rep: -1, tone: 'neutral' }] },
     ],
   },
@@ -478,7 +478,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     when: or(W.zengin, W.kis),
     text: ['{yasli} kırk yıllık kürk mantosunu getirdi: "Annemden kaldı, temizleyebilir misiniz?"', 'Kürk temizliği özel iş. Yanlış yaparsan tüyler dökülür.'],
     ch: [
-      { l: 'Kürk uzmanına gönder, aracılık et', cost: 500, tone: 'good', out: { t: 'Manto pırıl pırıl döndü, teyze çok sevindi: {g}.', cash: 900, rep: 2, tone: 'good' } },
+      { l: 'Kürk uzmanına gönder, aracılık et', cost: 500, tone: 'good', out: { t: 'Manto pırıl pırıl döndü, teyze çok sevindi: {g}.', cash: 1500, rep: 2, tone: 'good' } },
       { l: 'Kendin temizle', tone: 'risky', out: [{ t: 'Başardın: {g}.', cash: 1200, tone: 'good' }, { p: 0.6, t: 'Tüyler yer yer döküldü. Tazminat ödedin.', cash: -4000, rep: -3, tone: 'bad' }] },
       { l: 'Reddet', out: { t: 'Teyze başka yere gitti.', tone: 'neutral' } },
     ],
@@ -501,7 +501,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '⚡',
     text: ['Elektrik faturası geldi: ütü presi, kurutma makinesi ve buhar kazanı tüm kârı yiyor.', 'Ticari elektriğe yüzde otuz zam geldi. Makineler yaşlı ve çok yakıyor.'],
     ch: [
-      { l: 'Enerji verimli makineye geç', cost: 7000, tone: 'good', out: { t: 'Fatura üçte bir düştü, makineler de daha hızlı.', equip: 12, cash: 1500, tone: 'good' } },
+      { l: 'Enerji verimli makineye geç', cost: 7000, tone: 'good', out: { t: 'Fatura üçte bir düştü, makineler de daha hızlı.', equip: 12, cash: 2500, tone: 'good' } },
       { l: 'Makineleri gece tarifesinde çalıştır', out: { t: 'Fatura biraz düştü, düzen değişti.', cash: 500, stress: 2, tone: 'neutral' } },
       { l: 'Fiyatlara yansıt', out: { t: 'Kâr korundu, müşteriler söylendi.', reg: -1, tone: 'neutral' } },
     ],
@@ -514,7 +514,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     when: or(W.yagmur, W.sonbahar),
     text: ['Yağmurlar başladı. Müşteriler montlarına su itici kaplama soruyor.', 'Bir tedarikçi kumaşlara uygulanan su itici sprey sistemi tanıttı.'],
     ch: [
-      { l: 'Su itici kaplama hizmeti ekle', cost: 800, tone: 'good', out: { t: 'Yağmur sezonunda kaplama siparişleri geldi: {g}.', cash: 1200, tone: 'good' } },
+      { l: 'Su itici kaplama hizmeti ekle', cost: 800, tone: 'good', out: { t: 'Yağmur sezonunda kaplama siparişleri geldi: {g}.', cash: 2000, tone: 'good' } },
       { l: 'Gerek yok', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -525,7 +525,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     icon: '🖤',
     text: ['Müşteriler solmuş siyah pantolon ve ceketleri getirip "boyayabilir misiniz?" diye soruyor.', '{adM}: "Bu takım çok sevdiğim ama rengi grileşti. Tekrar siyah olur mu?"'],
     ch: [
-      { l: 'Kumaş boyama hizmeti başlat', cost: 1200, tone: 'good', out: [{ t: 'Solmuş kıyafetler yeni gibi oldu. Ağızdan ağıza yayıldı: {g}.', cash: 1300, rep: 1, tone: 'good' }, { p: 0.3, t: 'Bir parça alacalı boyandı, müşteriye ödeme yaptın: {g}.', cash: 500, tone: 'neutral' }] },
+      { l: 'Kumaş boyama hizmeti başlat', cost: 1200, tone: 'good', out: [{ t: 'Solmuş kıyafetler yeni gibi oldu. Ağızdan ağıza yayıldı: {g}.', cash: 2200, rep: 1, tone: 'good' }, { p: 0.3, t: 'Bir parça alacalı boyandı, müşteriye ödeme yaptın: {g}.', cash: 800, tone: 'neutral' }] },
       { l: 'Boyahaneye gönder', out: { t: 'Küçük aracılık geliri: {g}.', cash: 300, tone: 'neutral' } },
     ],
   },
@@ -548,7 +548,7 @@ export const SERVICE_EVENTS_3: LEv[] = [
     when: W.ogrenci,
     text: ['Gençler eski kot ceketlerine işlemeli yama diktirmek istiyor.', 'Bir öğrenci: "Ceketime şu armayı işleyebilir misiniz? Kulüpteki herkes istiyor."'],
     ch: [
-      { l: 'İşleme ve yama hizmeti başlat', cost: 1000, tone: 'good', out: { t: 'Gençler arasında dükkan popüler oldu: {g}.', cash: 1200, aw: 3, tone: 'good' } },
+      { l: 'İşleme ve yama hizmeti başlat', cost: 1000, tone: 'good', out: { t: 'Gençler arasında dükkan popüler oldu: {g}.', cash: 2000, aw: 3, tone: 'good' } },
       { l: 'Sadece dikiş yap', out: { t: 'Küçük iş: {g}.', cash: 400, tone: 'neutral' } },
     ],
   },

@@ -439,6 +439,9 @@ html.theme-light .idea:hover {
 html.theme-light .wiz-foot {
     background: linear-gradient(180deg, transparent, var(--bg) 30%)
 }
+html.theme-light .wiz-why {
+    color: var(--muted)
+}
 html.theme-light .summary-line {
     border-bottom: 1px dashed #fafbfc
 }

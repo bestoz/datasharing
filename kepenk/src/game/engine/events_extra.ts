@@ -102,7 +102,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c) => ({
       title: 'Metro istasyonu açıldı!',
       icon: '🚇',
-      text: `${c.nb}'a yeni metro istasyonu açıldı. Yaya trafiği kalıcı olarak arttı… ev sahipleri de bunu fark etti.`,
+      text: `${ek(c.nb, 'e')} yeni metro istasyonu açıldı. Yaya trafiği kalıcı olarak arttı… ev sahipleri de bunu fark etti.`,
       choices: [C(`🎉 Açılışa özel kampanya (${fmtTL(P(s, 6000))})`, 'Yeni gelenleri yakala.', 'good', s.cash < P(s, 6000)), C('Harika!')],
     }),
     resolve: (s, c, i, sh) => {
@@ -126,7 +126,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Yakına dev AVM açıldı',
       icon: '🏬',
-      text: `${c.nb}'ın hemen yanında dev bir AVM açıldı. Zincir mağazalar, yemek katı, otopark… Müşterilerin bir kısmı hafta sonlarını orada geçiriyor.`,
+      text: `${ek(c.nb, 'in')} hemen yanında dev bir AVM açıldı. Zincir mağazalar, yemek katı, otopark… Müşterilerin bir kısmı hafta sonlarını orada geçiriyor.`,
       choices: [C('🤝 Mahalle esnafıyla ortak “Çarşıya Gel” kampanyası', 'Komşularla dayanışma.', 'good'), C(`🏬 AVM’de stant kiralayarak tanıtım yap (${fmtTL(P(s, 20000))})`, 'Rakibin sahasında oyna.', 'neutral', s.cash < P(s, 20000)), C('Kaderine razı ol')],
     }),
     resolve: (s, c, i, sh) => {
@@ -153,7 +153,7 @@ export const EXTRA_EVENTS: EventDef[] = [
       s.flags[`nbMod-${sh!.nbId}`] = { mult: 1.1 };
       return { nb: getNb(sh!.nbId).name };
     },
-    build: (s, c) => ({ title: 'Yeni siteler teslim edildi', icon: '🏘️', text: `${c.nb}'da yüzlerce dairelik yeni siteler teslim edildi. Mahalleye yeni aileler taşınıyor!`, choices: [C(`📄 Yeni gelenlere hoş geldin broşürü (${fmtTL(P(s, 4000))})`, '', 'good', s.cash < P(s, 4000)), C('Güzel haber')] }),
+    build: (s, c) => ({ title: 'Yeni siteler teslim edildi', icon: '🏘️', text: `${ek(c.nb, 'de')} yüzlerce dairelik yeni siteler teslim edildi. Mahalleye yeni aileler taşınıyor!`, choices: [C(`📄 Yeni gelenlere hoş geldin broşürü (${fmtTL(P(s, 4000))})`, '', 'good', s.cash < P(s, 4000)), C('Güzel haber')] }),
     resolve: (s, c, i, sh) => {
       if (i === 0) {
         spend(s, P(s, 4000), 'marketing');
@@ -490,7 +490,7 @@ export const EXTRA_EVENTS: EventDef[] = [
     }),
     resolve: (s, c, i, sh) => {
       const comp = addCompetitor(s, sh!.lineId, sh!.nbId);
-      comp.name = `${c.name.split(' ')[0]}'in Yeri`;
+      comp.name = `${ek(c.name.split(' ')[0], 'in')} Yeri`;
       comp.reputation = 60;
       sh!.neighbors = sh!.neighbors.filter((n) => n.id !== c.nId);
       if (i === 0) return ['Komşuluk devam ediyor. Rekabet de.', 'neutral'];

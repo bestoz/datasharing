@@ -71,6 +71,17 @@ export default function NewGame() {
   const companyName = companyTouched ? company : autoCompany;
   const can = [owner.trim(), !!lineId && affordableNbs(lineId, totalCash) > 0, !!cityId && affordableNbs(lineId, totalCash, cityId) > 0, !!nbId && cost && totalCash >= cost.total, name.trim() && companyName.trim() && cost && totalCash >= cost.total][step];
 
+  // ileri düğmesi kapalıyken nedenini söyle: yeni oyuncu neyi eksik bıraktığını aramasın
+  const why = can
+    ? ''
+    : [
+        'Devam etmek için adını yaz.',
+        lineId ? 'Bu iş kolunu açmaya sermaye yetmiyor. Başka bir iş kolu seç.' : 'Bir iş kolu seç.',
+        cityId ? 'Bu şehirde bütçene uyan semt yok. Başka bir şehir seç.' : 'Bir şehir seç.',
+        nbId ? 'Bu semte sermaye yetmiyor. Daha uygun bir semt seç.' : 'Haritadan ya da listeden bir semt seç.',
+        !name.trim() ? 'Dükkanına bir ad ver: yaz ya da önerilerden birine dokun.' : !companyName.trim() ? 'Resmi işletme adını yaz.' : 'Açılış maliyetine sermaye yetmiyor. Daha ucuz bir dekor seç.',
+      ][step];
+
   const go = () => {
     if (step < 4) {
       if (step === 1 || step === 2) setNb('');
@@ -252,6 +263,7 @@ export default function NewGame() {
       )}
 
       <div className="wiz-foot">
+        {why && <div className="wiz-why">{why}</div>}
         <Btn disabled={step === 0} onClick={() => setStep(step - 1)}>
           ← Geri
         </Btn>

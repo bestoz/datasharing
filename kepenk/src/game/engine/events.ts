@@ -755,7 +755,7 @@ export const EVENTS: EventDef[] = [
     build: (s, c) => ({
       title: 'Çıraklık isteği',
       icon: '🧒',
-      text: `${c.neighbor}'in oğlu yaz tatilinde/okul sonrası çalışmak istiyor. "Elinin altında yetişsin, meslek öğrensin" diyor.`,
+      text: `${ek(c.neighbor, 'in')} oğlu yaz tatilinde/okul sonrası çalışmak istiyor. "Elinin altında yetişsin, meslek öğrensin" diyor.`,
       choices: [C('📝 Sigortalı çırak olarak al', 'Yasal ve güvenli.', 'good'), C('🤫 Sigortasız harçlıkla al', 'Ucuz. Denetimde ceza.', 'risky'), C('🙅 Şu an ihtiyacım yok', 'Komşu biraz bozulur.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {
@@ -3038,7 +3038,7 @@ export const EVENTS: EventDef[] = [
     build: (s, c) => ({
       title: 'İhracat siparişi',
       icon: '🌐',
-      text: `${c.country}'dan bir distribütör, kendi markalı ürünlerinden ${fmtTL(c.value)}'lik sipariş vermek istiyor. Ödeme vadeli.`,
+      text: `${ek(c.country, 'den')} bir distribütör, kendi markalı ürünlerinden ${fmtTL(c.value)}'lik sipariş vermek istiyor. Ödeme vadeli.`,
       choices: [C('🚢 Kabul et', '%35 kâr. Ödeme riski var.', 'good'), C('Reddet')],
     }),
     resolve: (s, c, i) => {

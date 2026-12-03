@@ -106,9 +106,12 @@ export function explainMonth(s: GameState, cur: MonthReport, prev: MonthReport, 
     .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
     .slice(0, 3);
   if (!top.length) return null;
+  // gelir kalemleri işaretle, gider kalemleri "arttı/azaldı" ile: yanındaki çubuklar kâra etkiyi gösterdiği için
+  // "reklam −66 bin" yazıp çubukta +66 bin göstermek çelişkili okunuyordu
   const part = (x: WhyItem) => {
-    const verb = x.label === 'Satış' || x.label === 'Diğer gelir' ? (x.amount > 0 ? '+' : '−') : x.amount < 0 ? '+' : '−';
-    return `${x.label.toLowerCase()} ${verb}${k(x.amount)}${x.note ? ` (${x.note})` : ''}`;
+    const note = x.note ? ` (${x.note})` : '';
+    if (x.label === 'Satış' || x.label === 'Diğer gelir') return `${x.label.toLowerCase()} ${x.amount > 0 ? '+' : '−'}${k(x.amount)}${note}`;
+    return `${x.label.toLowerCase()} ${k(x.amount)} ${x.amount > 0 ? 'azaldı' : 'arttı'}${note}`;
   };
   const sentence = `${dp < 0 ? 'Kâr' : 'Kâr'} geçen aya göre ${k(dp)} ${dp < 0 ? 'düştü' : 'arttı'}. ${dp < 0 ? 'Neden' : 'Sebep'}: ${top.map(part).join(', ')}.`;
   // öneri: kâr düştüyse en büyük nedene göre

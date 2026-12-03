@@ -8,13 +8,14 @@ import { canUpgradeTier, campaignCost, expressOrder, fire, giveRaise, hire, main
 import type { EventDef } from './events';
 import { hoursPhysical } from './hours';
 import { ROLE_INFO, severance } from './staff';
-import { clamp, ek, fmtTL, P, spend } from './util';
+import { clamp, ek, fmtTL, numEk, P, spend } from './util';
 import { lt } from './lineText';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const SERVICE = ['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'];
 const CAP_ROLE: Record<string, number> = { cirak: 0.5, personel: 1, usta: 1.15 };
-const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
+/** ipucu satırı gri yazıldığı için dolu ve boş yıldız ayırt edilmiyor: sadece dolu yıldızları yaz */
+const stars = (n: number) => `yetenek ${'★'.repeat(Math.max(1, Math.round(n)))}`;
 const week = (sh: Shop) => {
   const st = sh.stats.slice(-7);
   const n = Math.max(1, st.length);
@@ -63,7 +64,7 @@ export const ADVICE_EVENTS: EventDef[] = [
     build: (s, c) => ({
       title: 'Yoruldun',
       icon: '😮‍💨',
-      text: `Stresin ${c.stress}'e çıktı. Böyle devam edersen hastalanabilirsin. Biraz dinlenmeye ne dersin?`,
+      text: `Stresin ${numEk(c.stress, 'e')} çıktı. Böyle devam edersen hastalanabilirsin. Biraz dinlenmeye ne dersin?`,
       choices: [
         C('3 gün mola ver', `${fmtTL(c.c3 as number)} · stres biraz düşer`, 'good', s.cash < (c.c3 as number)),
         C('1 hafta tatile çık', `${fmtTL(c.c7 as number)} · stres çok düşer`, 'good', s.cash < (c.c7 as number)),

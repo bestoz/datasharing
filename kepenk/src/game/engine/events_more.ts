@@ -517,7 +517,7 @@ export const MORE_EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Rakibin ustası kapıda',
       icon: '🧑‍🔧',
-      text: `${c.rival}'in en iyi ustası gizlice uğradı. "Orada değerim bilinmiyor. ${fmtTL(c.wage)} verirsen yarın sende başlarım, müşterilerimin bir kısmı da benimle gelir."`,
+      text: `${ek(c.rival, 'in')} en iyi ustası gizlice uğradı. "Orada değerim bilinmiyor. ${fmtTL(c.wage)} verirsen yarın sende başlarım, müşterilerimin bir kısmı da benimle gelir."`,
       choices: [C(`İşe al (${fmtTL(c.wage)}/ay)`, 'Usta ve müşteri gelir, rakip kızar.', 'good', !can(s, c.wage)), C('Rakibin elemanına göz dikmem', 'Esnaf ahlakı.', 'neutral')],
     }),
     resolve: (s, c, i, sh) => {

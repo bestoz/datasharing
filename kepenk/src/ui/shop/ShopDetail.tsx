@@ -267,9 +267,13 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
               <Bar value={shop.regulars ?? 0} tone="good" label={<><span>Müdavimler <Hint text="Seni tercih eden sadık müşteriler. İyi hizmetle yavaş yavaş birikir, sıra ve boş raf onları kaçırır. Müdavimi çok olan dükkan, yanına rakip açılınca daha az müşteri kaybeder." /></span><span>{Math.round(shop.regulars ?? 0)}/100</span></>} />
               <div className="row between regs-f">
                 <span className="small muted">{M.regularsWord(shop.regulars ?? 0)}</span>
-                <Btn small onClick={() => act((s) => M.regularsNight(s, shop.id))}>
-                  Müdavim akşamı ({fmtTL(M.regularsNightCost(g, shop))})
-                </Btn>
+                {(shop.regulars ?? 0) < 95 ? (
+                  <Btn small onClick={() => act((s) => M.regularsNight(s, shop.id))}>
+                    Müdavim akşamı ({fmtTL(M.regularsNightCost(g, shop))})
+                  </Btn>
+                ) : (
+                  <span className="small good">Müdavim kadron dolu</span>
+                )}
               </div>
             </div>
           )}
@@ -712,6 +716,9 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
   const roles = rolesAvailable(g, shop);
   const cand = shop.candidates.find((c) => c.id === hire);
   const wageTotal = shop.staff.reduce((a, s) => a + staffCost(s), 0);
+  // kalabalık ekipte telefonda her çalışan kocaman kart oluyordu: özet satır, dokununca ayrıntı
+  const [openSt, setOpenSt] = useState<string | null>(null);
+  const compact = shop.staff.length > 3;
   return (
     <div className="col" style={{ gap: 14 }}>
       <StaffingNote g={g} shop={shop} />
@@ -733,11 +740,21 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
             {shop.staff.map((st) => {
               const exp = expectedWage(g, st.role, st.skill, shop.cityId);
               return (
-                <tr key={st.id}>
+                <tr key={st.id} className={compact && openSt !== st.id ? 'mini' : undefined}>
                   <td>
-                    <b>{st.name}</b>
+                    <div className="row between">
+                      <b>{st.name}</b>
+                      {compact && (
+                        <button type="button" className="link st-more" onClick={() => setOpenSt(openSt === st.id ? null : st.id)}>
+                          {openSt === st.id ? 'Kapat' : 'Yönet'}
+                        </button>
+                      )}
+                    </div>
                     <div className="small muted">
                       {st.age} yaş · {st.trait} · {Math.floor((g.day - st.hiredDay) / 30)} aydır burada
+                      {compact && openSt !== st.id && st.sickUntil > g.day && <Tag tone="bad">Hasta</Tag>}
+                      {compact && openSt !== st.id && st.trainingUntil > g.day && <Tag tone="info">Kursta</Tag>}
+                      {compact && openSt !== st.id && !st.insured && <Tag tone="bad">Sigortasız</Tag>}
                     </div>
                   </td>
                   <td>

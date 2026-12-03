@@ -2,7 +2,7 @@ import { getCity, getNb } from '../data/cities';
 import { getLine } from '../data/lines';
 import type { EndingResult, GameState } from '../types';
 import { netWorth, overdraftLimit, realValue } from './finance';
-import { fmtTL, P, yearsPlayed } from './util';
+import { ek, fmtTL, P, yearsPlayed } from './util';
 import { abroadCountries, ABROAD_MAP } from './abroad';
 
 interface EndingDef {
@@ -16,7 +16,7 @@ interface EndingDef {
 const firstLine = (s: GameState) => {
   const f = s.flags.first as { name: string; nb: string; city: string; line: string } | undefined;
   if (!f) return `${s.owner.name} bir zamanlar küçük bir dükkanla yola çıkmıştı.`;
-  return `${s.owner.name}, ${f.city}'ın ${f.nb} semtinde “${f.name}” adlı küçük bir ${getLine(f.line).tiers[0].name.toLowerCase()} ile yola çıkmıştı.`;
+  return `${s.owner.name}, ${ek(f.city, 'in')} ${f.nb} semtinde “${f.name}” adlı küçük bir ${getLine(f.line).tiers[0].name.toLowerCase()} ile yola çıkmıştı.`;
 };
 
 const yearsText = (s: GameState) => {

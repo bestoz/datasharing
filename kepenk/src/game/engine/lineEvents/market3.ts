@@ -60,7 +60,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     text: ['İSKİ duyurdu: mahallede 36 saat su yok. Herkes pet şişe ve damacana için dükkana koştu.', 'Ana boru patladı, mahalle iki gün susuz. Su raflarının önü kalabalık.'],
     ch: [
       { l: 'Normal fiyattan sat, yaşlılara evine götür', tone: 'good', out: { t: 'Mahalle bunu unutmadı: {g}.', cash: 900, rep: 3, reg: 2, tone: 'good' } },
-      { l: 'Acil su siparişi ver', cost: 800, out: { t: 'Su bitmedi, satış yüksek: {g}.', cash: 1300, tone: 'good' } },
+      { l: 'Acil su siparişi ver', cost: 800, out: { t: 'Su bitmedi, satış yüksek: {g}.', cash: 2200, tone: 'good' } },
       { l: 'Fiyatı biraz artır', out: { t: 'Kâr ettin ama "fırsatçı" diyenler oldu: {g}.', cash: 1200, rep: -3, tone: 'neutral' } },
     ],
   },
@@ -72,7 +72,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.tehlikeli,
     text: ['Ay sonu sayımında birçok çikolata ve deodorant eksik çıktı. Kör noktada çalınıyor olabilir.', 'Bir genç cebine iki enerji içeceği koyup koşarak kaçtı. Haftada ikinci kez.'],
     ch: [
-      { l: 'Kamera sistemi kur', cost: 2500, tone: 'good', out: { t: 'Kameralar takıldı, "kameraya alınıyorsunuz" yazısı da işe yaradı.', cash: 500, tone: 'good' } },
+      { l: 'Kamera sistemi kur', cost: 2500, tone: 'good', out: { t: 'Kameralar takıldı, "kameraya alınıyorsunuz" yazısı da işe yaradı.', cash: 800, tone: 'good' } },
       { l: 'Pahalı ürünleri tezgahın arkasına al', out: { t: 'Kayıp azaldı ama müşteri her şeyi sormak zorunda.', tone: 'neutral' } },
       { l: 'Polise bildir', out: [{ t: 'Genç yakalandı, ailesi zararı ödedi.', cash: 300, tone: 'good' }, { p: 1.5, t: 'Tutanak tutuldu, sonuç çıkmadı.', stress: 2, tone: 'neutral' }] },
     ],
@@ -84,8 +84,8 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '🏷️',
     text: ['Toptancı haber verdi: "Bu hafta deterjan ve yağda yüzde yirmi beş indirim. Koliyle al, ay sonu öde."', 'Bayi satıcısı: "Yüz koli alırsan fiyat düşer, ödemeyi iki ay sonra yaparsın."'],
     ch: [
-      { l: 'Depoyu doldur', cost: 4000, tone: 'risky', out: [{ t: 'Kampanyayı müşteriye yansıttın, satış patladı: {g}.', cash: 3600, tone: 'good' }, { p: 0.4, t: 'Mallar depoda bekliyor, kasa sıkıştı: {g}.', cash: 2100, stress: 3, tone: 'neutral' }] },
-      { l: 'Sadece çok satanlardan al', cost: 1500, out: { t: 'Garanti kâr: {g}.', cash: 1300, tone: 'good' } },
+      { l: 'Depoyu doldur', cost: 4000, tone: 'risky', out: [{ t: 'Kampanyayı müşteriye yansıttın, satış patladı: {g}.', cash: 6000, tone: 'good' }, { p: 0.4, t: 'Mallar depoda bekliyor, kasa sıkıştı: {g}.', cash: 3500, stress: 3, tone: 'neutral' }] },
+      { l: 'Sadece çok satanlardan al', cost: 1500, out: { t: 'Garanti kâr: {g}.', cash: 2200, tone: 'good' } },
       { l: 'Gerek yok', out: { t: 'Kampanyayı köşedeki market kaptı.', tone: 'neutral' } },
     ],
   },
@@ -157,7 +157,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '💧',
     text: ['Bir firma kapına su arıtma sebili koymak istiyor: "Halk bidonla gelir, litresi kuruşla. Kazancı paylaşırız."', 'Mahalleli damacanadan bıktı: "Arıtılmış su makinesi olsa, şişemizi getirip doldursak."'],
     ch: [
-      { l: 'Sebili koy', cost: 1500, tone: 'good', out: { t: 'Su almaya gelen içeri de giriyor.', reg: 2, cash: 500, tone: 'good' } },
+      { l: 'Sebili koy', cost: 1500, tone: 'good', out: { t: 'Su almaya gelen içeri de giriyor.', reg: 2, cash: 800, tone: 'good' } },
       { l: 'Damacanayla devam', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -170,7 +170,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     w: 2,
     text: ['Bayram sabahı. Harçlıklarını alan mahalle çocukları kapıda sıra oldu: sakız, kart, oyuncak.', 'Bayram çocukları ellerinde harçlıklarla geldi. Biri sordu: "En büyük çikolata ne kadar?"'],
     ch: [
-      { l: 'Kapıya bayram şekeri ve oyuncak tezgahı kur', cost: 600, tone: 'good', out: { t: 'Harçlıklar bakkala aktı: {g}.', cash: 1200, aw: 1, tone: 'good' } },
+      { l: 'Kapıya bayram şekeri ve oyuncak tezgahı kur', cost: 600, tone: 'good', out: { t: 'Harçlıklar bakkala aktı: {g}.', cash: 2000, aw: 1, tone: 'good' } },
       { l: 'Her çocuğa bir şeker ikram et', cost: 200, out: { t: 'Çocuklar bayram boyu "bakkal amca" diye uğradı.', reg: 2, tone: 'good' } },
     ],
   },
@@ -197,7 +197,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     text: ['Bursa ovasına dolu yağmış. Şeftali ve kirazın yarısı yara bere içinde geldi.', 'Halci: "Dolu yediği için çürük var. Ucuz veriyorum, ayıklarsan iş görür."'],
     ch: [
       { l: 'Ayıkla, yaralıları reçel ve kompostoluk sat', tone: 'good', out: { t: '"Reçellik" köşesi tuttu: {g}.', cash: 900, stress: 2, tone: 'good' } },
-      { l: 'Sağlam olanı pahalıya al', cost: 1200, out: { t: 'Tezgah şık ama fiyat yüksek: {g}.', cash: 1000, tone: 'neutral' } },
+      { l: 'Sağlam olanı pahalıya al', cost: 1200, out: { t: 'Tezgah şık ama fiyat yüksek: {g}.', cash: 1600, tone: 'neutral' } },
       { l: 'Bu hafta şeftali yok', out: { t: 'Şeftali isteyenler başka yere gitti.', tone: 'neutral' } },
     ],
   },
@@ -246,7 +246,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: or(W.zengin, W.buyuk),
     text: ['Çalışan anneler soruyor: "Her hafta mevsim sebzesi sepeti hazırlasanız, kapımıza gelse."', '{adF} Hanım: "Ofisteki on kişi haftalık sepet istiyor. Organik olmasa da taze olsun."'],
     ch: [
-      { l: 'Abonelik sepeti başlat', cost: 800, tone: 'good', out: { t: 'Her hafta düzenli sepet siparişi geliyor: {g}.', cash: 1500, reg: 3, stress: 2, tone: 'good' } },
+      { l: 'Abonelik sepeti başlat', cost: 800, tone: 'good', out: { t: 'Her hafta düzenli sepet siparişi geliyor: {g}.', cash: 2500, reg: 3, stress: 2, tone: 'good' } },
       { l: 'Sadece isteyene hazırla', out: { t: 'Birkaç sepet çıktı: {g}.', cash: 500, tone: 'neutral' } },
       { l: 'Servis yapamam', out: { t: 'Anneler uygulamadan sipariş veriyor.', tone: 'neutral' } },
     ],
@@ -259,7 +259,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.sonbahar,
     text: ['Ev hanımları kışlık için kasa kasa biber, patlıcan, domates soruyor: "Kurutmalık, közlemelik..."', '{adF} Hanım: "Kışlık yapacağız. On kasa domates, beş kasa biber. Eve getirir misin?"'],
     ch: [
-      { l: 'Halden kasa kasa al, kapıya teslim et', cost: 2000, tone: 'good', out: { t: 'Kışlık sezonu kasayı doldurdu: {g}.', cash: 2700, stress: 3, tone: 'good' } },
+      { l: 'Halden kasa kasa al, kapıya teslim et', cost: 2000, tone: 'good', out: { t: 'Kışlık sezonu kasayı doldurdu: {g}.', cash: 4500, stress: 3, tone: 'good' } },
       { l: 'Sadece sipariş üzerine', out: { t: 'Garantili satış: {g}.', cash: 1100, tone: 'good' } },
       { l: 'Kasa satışı yapmam', out: { t: 'Kışlıkçılar pazara gitti.', tone: 'neutral' } },
     ],
@@ -285,8 +285,8 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.buyuk,
     text: ['Halin yanındaki soğuk hava deposu yer kiralıyor. Sebzeyi ucuzken alıp depolarsan pahalanınca satarsın.', 'Patates ve soğan şimdi ucuz. Depocu: "Üç aylık yer kirala, kışın fiyatlar ikiye katlanır."'],
     ch: [
-      { l: 'Depo kirala, stok yap', cost: 4000, tone: 'risky', out: [{ t: 'Kışın fiyatlar uçtu, depon altın oldu: {g}.', cash: 4800, tone: 'good' }, { p: 0.5, t: 'İthalat açıldı, fiyatlar düşük kaldı. Depo kirası kârı yedi: {g}.', cash: 2100, tone: 'neutral' }] },
-      { l: 'Az miktarda dene', cost: 1500, out: { t: 'Küçük bir kâr: {g}.', cash: 1300, tone: 'neutral' } },
+      { l: 'Depo kirala, stok yap', cost: 4000, tone: 'risky', out: [{ t: 'Kışın fiyatlar uçtu, depon altın oldu: {g}.', cash: 8000, tone: 'good' }, { p: 0.5, t: 'İthalat açıldı, fiyatlar düşük kaldı. Depo kirası kârı yedi: {g}.', cash: 3500, tone: 'neutral' }] },
+      { l: 'Az miktarda dene', cost: 1500, out: { t: 'Küçük bir kâr: {g}.', cash: 2200, tone: 'neutral' } },
       { l: 'Riske girme', out: { t: 'Günlük almaya devam.', tone: 'neutral' } },
     ],
   },
@@ -299,7 +299,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     text: ['Köylü bir adam sepet dolusu yabani mantar getirdi: "Ormandan topladım, kuzu göbeği, çıntar. Pahalı satılır."', 'Yağmurlardan sonra mantar toplayıcıları geldi. Mantarlar güzel görünüyor ama hangisi ne, sen bilmiyorsun.'],
     ch: [
       { l: 'Sadece tanınan kültür mantarı sat, bunu alma', tone: 'good', out: { t: 'Risk almadın. Sonra duydun: başka yerde mantar zehirlenmesi olmuş.', rep: 1, tone: 'good' } },
-      { l: 'Kuzu göbeğini al, diğerlerini alma', cost: 800, out: { t: 'Kuzu göbeği aşçılara pahalıya gitti: {g}.', cash: 1200, tone: 'good' } },
+      { l: 'Kuzu göbeğini al, diğerlerini alma', cost: 800, out: { t: 'Kuzu göbeği aşçılara pahalıya gitti: {g}.', cash: 2000, tone: 'good' } },
       { l: 'Hepsini al', tone: 'risky', out: [{ t: 'Mantarlar kapışıldı: {g}.', cash: 1500, tone: 'neutral' }, { p: 0.4, t: 'Bir müşteri zehirlenme şüphesiyle hastaneye kaldırıldı. Dükkan haberlerde.', cash: -4000, rep: -8, tone: 'bad' }] },
     ],
   },
@@ -310,7 +310,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '🍑',
     text: ['Satılmayan olgun meyveler her hafta çöpe gidiyor. Bir müşteri öneriyor: "Kurutsan, kuru meyve olarak satsan?"', '{eleman}: "Olmuş meyveleri dükkanın arkasında kurutsak {hitap}, kış için kayısı, elma cipsi..."'],
     ch: [
-      { l: 'Kurutma makinesi al', cost: 2500, tone: 'good', out: { t: 'Fire azaldı, kuru meyve yeni bir ürün oldu: {g}.', cash: 1200, risk: -3, tone: 'good' } },
+      { l: 'Kurutma makinesi al', cost: 2500, tone: 'good', out: { t: 'Fire azaldı, kuru meyve yeni bir ürün oldu: {g}.', cash: 2000, risk: -3, tone: 'good' } },
       { l: 'Komşu kafeye smoothie için ver', out: { t: 'Fire azaldı, komşuyla aran iyi.', nbr: 2, cash: 200, tone: 'good' } },
       { l: 'Çöpe gitsin', out: { t: 'Fire devam ediyor.', cash: -400, tone: 'neutral' } },
     ],
@@ -322,7 +322,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '🍇',
     text: ['{adF} Hanım kızının söz törenine meyve tabakları istiyor: "Üzüm, çilek, kivi, şık olsun."', 'Bir organizasyoncu aradı: "Nişanlara meyve sunumu yapıyor musunuz? Ayda dört beş iş çıkar."'],
     ch: [
-      { l: 'Şık meyve tabakları hazırla', cost: 1000, tone: 'good', out: { t: 'Tabaklar fotoğraflandı, yeni siparişler geldi: {g}.', cash: 1700, aw: 2, tone: 'good' } },
+      { l: 'Şık meyve tabakları hazırla', cost: 1000, tone: 'good', out: { t: 'Tabaklar fotoğraflandı, yeni siparişler geldi: {g}.', cash: 2800, aw: 2, tone: 'good' } },
       { l: 'Sadece meyveyi ver, tabak yapma', out: { t: 'Düz satış: {g}.', cash: 500, tone: 'neutral' } },
     ],
   },
@@ -347,8 +347,8 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: or(W.kis, W.bahar),
     text: ['Antalya seralarından ilk turfanda domatesler geldi. Kilosu çok pahalı ama müşteriler merak ediyor.', 'Halci: "İlk domates, ilk çilek! Az aldım, kimseye vermedim, sana ayırdım."'],
     ch: [
-      { l: 'Az al, öne koy', cost: 800, tone: 'good', out: { t: 'Meraklılar hemen aldı: {g}.', cash: 900, aw: 1, tone: 'good' } },
-      { l: 'Bol al', cost: 2000, tone: 'risky', out: [{ t: 'Hepsi gitti: {g}.', cash: 2100, tone: 'good' }, { p: 0.6, t: 'Pahalı geldi, yarısı yumuşadı: {g}.', cash: 700, tone: 'neutral' }] },
+      { l: 'Az al, öne koy', cost: 800, tone: 'good', out: { t: 'Meraklılar hemen aldı: {g}.', cash: 1500, aw: 1, tone: 'good' } },
+      { l: 'Bol al', cost: 2000, tone: 'risky', out: [{ t: 'Hepsi gitti: {g}.', cash: 3500, tone: 'good' }, { p: 0.6, t: 'Pahalı geldi, yarısı yumuşadı: {g}.', cash: 1200, tone: 'neutral' }] },
       { l: 'Fiyatlar düşünce alırım', out: { t: 'Turfandayı karşı manav kaptı.', tone: 'neutral' } },
     ],
   },
@@ -371,7 +371,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.yaz,
     text: ['Kiraz sezonunun son haftası. Fiyatlar düştü, kalitesi biraz azaldı.', 'Halci: "Son kirazlar bunlar, kasası çok ucuz. Reçellik alan çok olur."'],
     ch: [
-      { l: 'Reçellik kiraz kampanyası yap', cost: 800, tone: 'good', out: { t: 'Ev hanımları kasa kasa aldı: {g}.', cash: 1200, tone: 'good' } },
+      { l: 'Reçellik kiraz kampanyası yap', cost: 800, tone: 'good', out: { t: 'Ev hanımları kasa kasa aldı: {g}.', cash: 2000, tone: 'good' } },
       { l: 'Normal satışa devam', out: { t: 'Sezon sakin kapandı.', tone: 'neutral' } },
     ],
   },
@@ -397,7 +397,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.bahar,
     text: ['Bahar geldi, süt kuzusu çıktı. Müşteriler "kuzu pirzola, kuzu incik" soruyor.', 'Besici: "Bu hafta süt kuzuları hazır. Erken alan kazanır."'],
     ch: [
-      { l: 'Kuzu ağırlıklı vitrin kur', cost: 2500, tone: 'good', out: { t: 'Kuzu kokusu müşteriyi çekti: {g}.', cash: 2700, aw: 2, tone: 'good' } },
+      { l: 'Kuzu ağırlıklı vitrin kur', cost: 2500, tone: 'good', out: { t: 'Kuzu kokusu müşteriyi çekti: {g}.', cash: 4500, aw: 2, tone: 'good' } },
       { l: 'Sipariş üzerine kuzu getir', out: { t: 'Garanti satış: {g}.', cash: 900, tone: 'good' } },
       { l: 'Dana yeter', out: { t: 'Kuzu isteyenler başka kasaba gitti.', tone: 'neutral' } },
     ],
@@ -433,7 +433,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: or(W.yaz, W.haftasonu),
     text: ['Cumartesi sabahı gençler soruyor: "Dört kişilik mangal paketi var mı? Köfte, pirzola, kanat, hazır marine."', 'Sahile mangala gidenler hızlı alışveriş istiyor: "Ne kadar alalım bilmiyoruz, siz ayarlayın."'],
     ch: [
-      { l: 'Kişi sayısına göre marine paketler hazırla', cost: 1000, tone: 'good', out: { t: 'Hafta sonu paketleri kapışıldı: {g}.', cash: 1800, aw: 2, tone: 'good' } },
+      { l: 'Kişi sayısına göre marine paketler hazırla', cost: 1000, tone: 'good', out: { t: 'Hafta sonu paketleri kapışıldı: {g}.', cash: 3000, aw: 2, tone: 'good' } },
       { l: 'Sadece marine et sat', out: { t: 'Fena değil: {g}.', cash: 700, tone: 'neutral' } },
       { l: 'Herkes istediğini alsın', out: { t: 'Satış her zamanki gibi.', tone: 'neutral' } },
     ],
@@ -483,7 +483,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: or(W.zengin, W.kis),
     text: ['Sağlıklı yaşam hesapları kemik suyunu övdü. Müşteriler "ilik kemiği, paça var mı?" diye soruyor.', '{adF} Hanım: "Kemik suyunu kaynatıp şişede satsanız, ben her hafta alırım."'],
     ch: [
-      { l: 'Kaynatıp şişede kemik suyu sat', cost: 700, tone: 'good', out: { t: 'Kemik suyu şişeleri haftalık düzenli satıyor: {g}.', cash: 1100, reg: 2, tone: 'good' } },
+      { l: 'Kaynatıp şişede kemik suyu sat', cost: 700, tone: 'good', out: { t: 'Kemik suyu şişeleri haftalık düzenli satıyor: {g}.', cash: 1800, reg: 2, tone: 'good' } },
       { l: 'İlik kemiğini paketle', out: { t: 'Atılan kemik para etti: {g}.', cash: 500, tone: 'good' } },
       { l: 'Geçici heves', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -496,7 +496,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: soon('kurban', 25),
     text: ['Kurbana bir ay var. Müşteriler "hisseli kurban kaydı alıyor musun?" diye soruyor.', 'Besici teklif etti: "Hisse kayıtlarını sen al, kesimi benim çiftlikte yaparız, kazancı bölüşürüz."'],
     ch: [
-      { l: 'Hisse kaydı al, kesimi organize et', cost: 3000, tone: 'risky', out: [{ t: 'Yedi hisseli on dana doldu, kurban sabahı her şey yolunda: {g}.', cash: 4200, stress: 6, rep: 2, tone: 'good' }, { p: 0.4, t: 'Kesim günü dana kaçtı, kesim gecikti. Para kazandın ama sinir harbi oldu: {g}.', cash: 2400, stress: 8, rep: -1, tone: 'neutral' }] },
+      { l: 'Hisse kaydı al, kesimi organize et', cost: 3000, tone: 'risky', out: [{ t: 'Yedi hisseli on dana doldu, kurban sabahı her şey yolunda: {g}.', cash: 7000, stress: 6, rep: 2, tone: 'good' }, { p: 0.4, t: 'Kesim günü dana kaçtı, kesim gecikti. Para kazandın ama sinir harbi oldu: {g}.', cash: 4000, stress: 8, rep: -1, tone: 'neutral' }] },
       { l: 'Sadece parçalama hizmeti ver', out: { t: 'Kurban sonrası parçalama işi garanti: {g}.', cash: 1200, stress: 3, tone: 'good' } },
       { l: 'Kurbanla uğraşmam', out: { t: 'Bayramda dükkan sakin.', tone: 'neutral' } },
     ],
@@ -509,7 +509,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     text: ['Yem fiyatları uçtu, besiciler karkas fiyatına yüzde yirmi zam yaptı.', 'Mezbaha bildirdi: "Hayvan bulamıyoruz, fiyatlar haftaya yine artıyor."'],
     ch: [
       { l: 'Fiyatlara yansıt, kaliteyi koru', out: { t: 'Kâr korundu, birkaç müşteri azaldı.', cash: 400, reg: -1, tone: 'neutral' } },
-      { l: 'Bir haftalık eti şimdiden al', cost: 3000, out: { t: 'Zamdan önce aldın, birkaç gün daha eski fiyattan sattın: {g}.', cash: 2400, tone: 'good' } },
+      { l: 'Bir haftalık eti şimdiden al', cost: 3000, out: { t: 'Zamdan önce aldın, birkaç gün daha eski fiyattan sattın: {g}.', cash: 4000, tone: 'good' } },
       { l: 'Kendi kârından kıs', tone: 'good', out: { t: 'Müşteriler "fiyatını oynatmayan kasap" dedi.', cash: -1200, reg: 2, tone: 'good' } },
     ],
   },
@@ -521,7 +521,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.zengin,
     text: ['Yeni açılan steakhouse’un şefi geldi: "Bana ribeye, T-bone, tomahawk keser misin? Amerikan kesimi."', 'Şef numune istiyor: "Dana bonfile, antrikot ve kaburga. Kesimin iyi olursa haftalık 50 kilo alırım."'],
     ch: [
-      { l: 'Kesim eğitimi videoları izle, dene', cost: 1000, tone: 'risky', out: [{ t: 'Şef kesimleri beğendi, haftalık sipariş başladı: {g}.', cash: 3000, rep: 2, tone: 'good' }, { p: 0.5, t: 'Şef "kemik açısı yanlış" dedi, sipariş vermedi.', stress: 2, tone: 'neutral' }] },
+      { l: 'Kesim eğitimi videoları izle, dene', cost: 1000, tone: 'risky', out: [{ t: 'Şef kesimleri beğendi, haftalık sipariş başladı: {g}.', cash: 5000, rep: 2, tone: 'good' }, { p: 0.5, t: 'Şef "kemik açısı yanlış" dedi, sipariş vermedi.', stress: 2, tone: 'neutral' }] },
       { l: 'Bildiğin kesimi öner', out: { t: 'Şef iki kalem aldı, gerisine başka tedarikçi buldu: {g}.', cash: 900, tone: 'neutral' } },
     ],
   },
@@ -545,7 +545,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.ramazan,
     text: ['Ramazanda iftar sofraları için kıyma ve kuşbaşı talebi patladı. Akşamüstü kuyruk sokağa taştı.', 'İftara bir saat var, herkes "yarım kilo kıyma, çabuk" diyor.'],
     ch: [
-      { l: 'Kıymayı öğleden önce paketle, hazırda tut', cost: 400, tone: 'good', out: { t: 'Kuyruk çabuk eridi: {g}.', cash: 1500, stress: 2, tone: 'good' } },
+      { l: 'Kıymayı öğleden önce paketle, hazırda tut', cost: 400, tone: 'good', out: { t: 'Kuyruk çabuk eridi: {g}.', cash: 2500, stress: 2, tone: 'good' } },
       { l: 'Her müşteriye önünde çek', out: { t: 'Herkes memnun ama kuyruk uzadı: {g}.', cash: 1100, stress: 5, tone: 'neutral' } },
     ],
   },
@@ -583,7 +583,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     text: ['Müşteriler bayram ve misafir için lokum, akide, pişmaniye soruyor.', 'Bir lokumcu teklif etti: "Rafına benim lokumlarımı koy, satarsan öde."'],
     ch: [
       { l: 'Konsinye lokum köşesi aç', tone: 'good', out: { t: 'Riski yok, satış ek gelir: {g}.', cash: 700, tone: 'good' } },
-      { l: 'Kendin toptan al', cost: 1200, out: { t: 'Kâr payı daha yüksek: {g}.', cash: 1300, tone: 'good' } },
+      { l: 'Kendin toptan al', cost: 1200, out: { t: 'Kâr payı daha yüksek: {g}.', cash: 2200, tone: 'good' } },
       { l: 'Kuruyemiş yeter', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -594,7 +594,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '⚽',
     text: ['Bu akşam milli maç var. Saat yediden itibaren herkes çekirdek ve çerez kapışacak.', '{eleman}: "Milli maç var {hitap}, çekirdek yeter mi? Geçen sefer saat sekizde bitmişti."'],
     ch: [
-      { l: 'Maç paketleri hazırla, geç saate kadar açık kal', cost: 800, tone: 'good', out: { t: 'Maç öncesi paketler kapışıldı: {g}.', cash: 1500, stress: 2, tone: 'good' } },
+      { l: 'Maç paketleri hazırla, geç saate kadar açık kal', cost: 800, tone: 'good', out: { t: 'Maç öncesi paketler kapışıldı: {g}.', cash: 2500, stress: 2, tone: 'good' } },
       { l: 'Normal hazırlık', out: { t: 'Çekirdek erkenden bitti: {g}.', cash: 700, tone: 'neutral' } },
     ],
   },
@@ -605,7 +605,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '🍯',
     text: ['Köylü bir arıcı süzme çam balı getirdi: "Sertifikalı değil ama hakiki."', 'Müşteriler bal soruyor. Toptancının ucuz balı var ama "glikoz şurubu katılmış" söylentisi yaygın.'],
     ch: [
-      { l: 'Analizli bal satan üreticiden al', cost: 1500, tone: 'good', out: { t: 'Analiz raporunu rafa astın. Güven veren bal satışı başladı: {g}.', cash: 1300, rep: 2, tone: 'good' } },
+      { l: 'Analizli bal satan üreticiden al', cost: 1500, tone: 'good', out: { t: 'Analiz raporunu rafa astın. Güven veren bal satışı başladı: {g}.', cash: 2200, rep: 2, tone: 'good' } },
       { l: 'Köylünün balını al', tone: 'risky', out: [{ t: 'Bal hakiki çıktı, müşteriler bayıldı: {g}.', cash: 1100, reg: 1, tone: 'good' }, { p: 0.5, t: 'Bir müşteri laboratuvara yolladı: şeker katkılı. Rezil oldun.', rep: -4, tone: 'bad' }] },
       { l: 'Bal satmam', out: { t: 'Risk almadın.', tone: 'neutral' } },
     ],
@@ -630,7 +630,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '💐',
     text: ['{adF} Hanım kız isteme için "tuzlu gelin kahvesi" malzemesi ve süslü çikolata tepsisi istiyor.', 'Söz ve nişan sezonu. Aileler süslü kutular ve tepsiler soruyor.'],
     ch: [
-      { l: 'Söz-nişan tepsileri hazırla', cost: 800, tone: 'good', out: { t: 'Tepsiler beğenildi, sipariş zinciri başladı: {g}.', cash: 1500, aw: 2, tone: 'good' } },
+      { l: 'Söz-nişan tepsileri hazırla', cost: 800, tone: 'good', out: { t: 'Tepsiler beğenildi, sipariş zinciri başladı: {g}.', cash: 2500, aw: 2, tone: 'good' } },
       { l: 'Ürünü ver, süsleme yapma', out: { t: 'Düz satış: {g}.', cash: 500, tone: 'neutral' } },
     ],
   },
@@ -668,7 +668,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     text: ['Yakındaki yazılım şirketi her hafta ofis mutfağı için çerez istiyor: "Kuru meyve, badem, fındık."', 'Ofis müdürü: "Çalışanlarımız sağlıklı atıştırmalık istiyor, haftalık sözleşme yapalım."'],
     ch: [
       { l: 'Haftalık sözleşme yap', tone: 'good', out: { t: 'Düzenli bir gelir kapısı açıldı: {g}.', cash: 1800, tone: 'good' } },
-      { l: 'Sağlıklı karışım paketleri tasarla', cost: 500, out: { t: 'Ofisler arası duyuldu, iki şirket daha geldi: {g}.', cash: 2100, aw: 2, tone: 'good' } },
+      { l: 'Sağlıklı karışım paketleri tasarla', cost: 500, out: { t: 'Ofisler arası duyuldu, iki şirket daha geldi: {g}.', cash: 3500, aw: 2, tone: 'good' } },
     ],
   },
   {
@@ -678,7 +678,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '🫐',
     text: ['Malatyalı bir üretici kuru dut, iğde, kuru incir getirdi: "Bunlar artık çok aranıyor, şifa diye."', 'Yaşlı müşteriler unutulmuş kuru meyveleri soruyor: "Eskiden iğde olurdu, şimdi kimsede yok."'],
     ch: [
-      { l: 'Geleneksel kuru meyve köşesi aç', cost: 900, tone: 'good', out: { t: 'Nostalji köşesi beğenildi: {g}.', cash: 1100, reg: 1, tone: 'good' } },
+      { l: 'Geleneksel kuru meyve köşesi aç', cost: 900, tone: 'good', out: { t: 'Nostalji köşesi beğenildi: {g}.', cash: 1800, reg: 1, tone: 'good' } },
       { l: 'Az miktar dene', cost: 300, out: { t: 'Yavaş ama satıyor.', tone: 'neutral' } },
       { l: 'Talep az', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -704,7 +704,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: soon('ramazan', 5),
     text: ['Ramazan yaklaşıyor. İftar sofrası için hurma, kuru kayısı, ceviz talebi artacak.', 'Toptancı: "Ramazan öncesi fiyatlar artar, şimdi stok yap."'],
     ch: [
-      { l: 'Şimdi stok yap', cost: 2500, tone: 'good', out: { t: 'Ramazan boyunca bol stokla kazandın: {g}.', cash: 2700, tone: 'good' } },
+      { l: 'Şimdi stok yap', cost: 2500, tone: 'good', out: { t: 'Ramazan boyunca bol stokla kazandın: {g}.', cash: 4500, tone: 'good' } },
       { l: 'Haftalık al', out: { t: 'Fiyatlar artınca kâr marjı düştü: {g}.', cash: 900, tone: 'neutral' } },
     ],
   },
@@ -727,7 +727,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: or(soon('yilbasi', 10), soon('ogretmenler', 7), soon('anneler', 7)),
     text: ['Öğretmenler günü ve anneler günü için veliler "hediyelik kavanoz" soruyor.', 'Bir müşteri: "Cam kavanozda karışık kuruyemiş, kurdeleli... Şirkete yirmi tane alırım."'],
     ch: [
-      { l: 'Kurdeleli hediye kavanozları hazırla', cost: 1000, tone: 'good', out: { t: 'Kavanozlar kapışıldı: {g}.', cash: 1700, aw: 2, tone: 'good' } },
+      { l: 'Kurdeleli hediye kavanozları hazırla', cost: 1000, tone: 'good', out: { t: 'Kavanozlar kapışıldı: {g}.', cash: 2800, aw: 2, tone: 'good' } },
       { l: 'Sadece siparişle', out: { t: 'Sınırlı ama garantili: {g}.', cash: 600, tone: 'neutral' } },
     ],
   },
@@ -738,7 +738,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '🚗',
     text: ['Toptancı fiyatları yükseldi. Bir arkadaşın: "Antep’e kendin git, üreticiden al, yarı yarıya ucuz."', 'Antepli bir üretici davet etti: "Gel bahçeyi gör, fıstığı tarladan al."'],
     ch: [
-      { l: 'İki günlük yolculuğa çık', cost: 2500, tone: 'risky', out: [{ t: 'Üreticiyle doğrudan anlaştın, fıstık maliyeti ciddi düştü: {g}.', cash: 3000, rep: 1, tone: 'good' }, { p: 0.4, t: 'Yolculuk yorucu oldu, fiyatlar beklediğin kadar uygun değildi: {g}.', cash: 1200, stress: 4, tone: 'neutral' }] },
+      { l: 'İki günlük yolculuğa çık', cost: 2500, tone: 'risky', out: [{ t: 'Üreticiyle doğrudan anlaştın, fıstık maliyeti ciddi düştü: {g}.', cash: 5000, rep: 1, tone: 'good' }, { p: 0.4, t: 'Yolculuk yorucu oldu, fiyatlar beklediğin kadar uygun değildi: {g}.', cash: 2000, stress: 4, tone: 'neutral' }] },
       { l: 'Telefonla anlaş', out: [{ t: 'Kargo ile geldi, fena değil: {g}.', cash: 900, tone: 'neutral' }, { p: 0.5, t: 'Gelen fıstık numunedeki gibi değildi.', cash: -500, tone: 'bad' }] },
       { l: 'Toptancıyla devam', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -764,7 +764,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     icon: '🎣',
     text: ['Tekneler istavrit doldu. Fiyat dibe vurdu, kasası neredeyse bedava.', 'Halde istavrit kasası çok ucuz. "Kimse balık yemiyor mu?" diye söyleniyor balıkçılar.'],
     ch: [
-      { l: 'Kasa kasa al, ucuz kampanya yap', cost: 800, tone: 'good', out: { t: '"Kilo istavrit şu kadar" tabelası kuyruk yaptı: {g}.', cash: 1200, aw: 2, tone: 'good' } },
+      { l: 'Kasa kasa al, ucuz kampanya yap', cost: 800, tone: 'good', out: { t: '"Kilo istavrit şu kadar" tabelası kuyruk yaptı: {g}.', cash: 2000, aw: 2, tone: 'good' } },
       { l: 'Temizleyip tava hazırı sat', out: { t: 'Temizlenmiş balık daha pahalıya gitti: {g}.', cash: 900, stress: 2, tone: 'good' } },
       { l: 'Normal alım', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -801,7 +801,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: or(W.turist, W.yaz),
     text: ['Yoldan geçenler "balık ekmek yok mu?" diye soruyor. Kapının önüne ızgara koysan dumanı çeker.', '{eleman}: "Kapıya bir mangal koyalım {hitap}, uskumru ekmek satalım. Kokusu herkesi çeker."'],
     ch: [
-      { l: 'Kapıya ızgara kur, balık ekmek sat', cost: 2000, tone: 'risky', out: [{ t: 'Duman sokağı sardı, kuyruk oluştu: {g}.', cash: 2400, aw: 4, tone: 'good' }, { p: 0.5, t: 'Satış iyiydi ama komşular kokudan şikayet etti, zabıta geldi.', cash: 900, nbr: -3, tone: 'neutral' }] },
+      { l: 'Kapıya ızgara kur, balık ekmek sat', cost: 2000, tone: 'risky', out: [{ t: 'Duman sokağı sardı, kuyruk oluştu: {g}.', cash: 4000, aw: 4, tone: 'good' }, { p: 0.5, t: 'Satış iyiydi ama komşular kokudan şikayet etti, zabıta geldi.', cash: 1500, nbr: -3, tone: 'neutral' }] },
       { l: 'Sadece hafta sonu', out: { t: 'Hafta sonları canlandı: {g}.', cash: 900, tone: 'good' } },
       { l: 'Balıkçıyım, lokanta değil', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -814,7 +814,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.zengin,
     text: ['Karadeniz’den iri bir kalkan geldi, dört kilo. Fiyatı çok yüksek.', 'Tekneci: "Kalkan çıktı, sana ayırdım. Restoranlar kapışır ama önce sana sordum."'],
     ch: [
-      { l: 'Al, restoranlara haber ver', cost: 2500, tone: 'risky', out: [{ t: 'Restoran şefi kalkanı kapıştı: {g}.', cash: 2700, aw: 1, tone: 'good' }, { p: 0.4, t: 'Kimse almadı, akşama dilimleyip sattın: {g}.', cash: 1500, tone: 'neutral' }] },
+      { l: 'Al, restoranlara haber ver', cost: 2500, tone: 'risky', out: [{ t: 'Restoran şefi kalkanı kapıştı: {g}.', cash: 4500, aw: 1, tone: 'good' }, { p: 0.4, t: 'Kimse almadı, akşama dilimleyip sattın: {g}.', cash: 2500, tone: 'neutral' }] },
       { l: 'Teşekkür et, pas geç', out: { t: 'Kalkan karşı balıkçıya gitti.', tone: 'neutral' } },
     ],
   },
@@ -826,8 +826,8 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.buyuk,
     text: ['Balık aldığın teknecinin motoru yandı. "Yardım edersen bir sezon balığı ilk sana veririm" diyor.', 'Tekneci {adM} Reis: "Motor gitti, tamire param yok. Bir ortak bulamazsam sezonu kaçıracağım."'],
     ch: [
-      { l: 'Motor masrafına ortak ol', cost: 4000, tone: 'good', out: [{ t: 'Reis sözünü tuttu, taze balık ilk sana geldi.', cash: 1800, reg: 3, rep: 1, tone: 'good' }, { p: 0.3, t: 'Reis kötü bir sezon geçirdi, balık az geldi.', cash: 600, reg: 1, tone: 'neutral' }] },
-      { l: 'Borç ver, taksitle geri al', cost: 2000, out: { t: 'Reis borcunu balıkla ödedi.', cash: 1300, tone: 'neutral' } },
+      { l: 'Motor masrafına ortak ol', cost: 4000, tone: 'good', out: [{ t: 'Reis sözünü tuttu, taze balık ilk sana geldi.', cash: 3000, reg: 3, rep: 1, tone: 'good' }, { p: 0.3, t: 'Reis kötü bir sezon geçirdi, balık az geldi.', cash: 1000, reg: 1, tone: 'neutral' }] },
+      { l: 'Borç ver, taksitle geri al', cost: 2000, out: { t: 'Reis borcunu balıkla ödedi.', cash: 2200, tone: 'neutral' } },
       { l: 'Yardım edemem', out: { t: 'Reis başka balıkçıya döndü.', tone: 'neutral' } },
     ],
   },
@@ -864,8 +864,8 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.kis,
     text: ['Bir haftadır poyraz var, tekneler çıkmıyor. Tezgahta sadece çiftlik balığı kaldı.', 'Halde balık yok, olan da çok pahalı. Müşteriler "bugün ne var?" diye soruyor.'],
     ch: [
-      { l: 'Balık çorbası ve hazır mezeyle tamamla', cost: 600, tone: 'good', out: { t: 'Tezgah boş kalmadı, mezeler sevildi: {g}.', cash: 900, tone: 'good' } },
-      { l: 'Pahalıya al, pahalıya sat', cost: 1500, out: { t: 'Kâr az ama müşteri kaybetmedin: {g}.', cash: 1100, tone: 'neutral' } },
+      { l: 'Balık çorbası ve hazır mezeyle tamamla', cost: 600, tone: 'good', out: { t: 'Tezgah boş kalmadı, mezeler sevildi: {g}.', cash: 1500, tone: 'good' } },
+      { l: 'Pahalıya al, pahalıya sat', cost: 1500, out: { t: 'Kâr az ama müşteri kaybetmedin: {g}.', cash: 1800, tone: 'neutral' } },
       { l: 'Birkaç gün kapat', out: { t: 'Dinlendin ama müşterilerin bir kısmı başka yere gitti.', close: 2, stress: -3, reg: -1, tone: 'neutral' } },
     ],
   },
@@ -877,7 +877,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: or(W.zengin, W.turist),
     text: ['Meyhaneler ve evde meze yapanlar ahtapot, kalamar, karides soruyor.', '{adF} Hanım: "Ahtapotu temizleyip haşlanmış satsanız, uğraşmaktan kurtulurduk."'],
     ch: [
-      { l: 'Deniz ürünleri köşesi aç', cost: 2000, tone: 'good', out: { t: 'Meze meraklıları akın etti: {g}.', cash: 2100, aw: 2, tone: 'good' } },
+      { l: 'Deniz ürünleri köşesi aç', cost: 2000, tone: 'good', out: { t: 'Meze meraklıları akın etti: {g}.', cash: 3500, aw: 2, tone: 'good' } },
       { l: 'Sadece siparişle getir', out: { t: 'Garanti satış: {g}.', cash: 700, tone: 'neutral' } },
       { l: 'Balık yeter', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -890,7 +890,7 @@ export const MARKET_EVENTS_3: LEv[] = [
     when: W.sonbahar,
     text: ['Palamut bolluğu var. Eski bir balıkçı: "Lakerdayı kendin bas, kışın altın gibi satarsın."', '{yasli}: "Eskiden balıkçılar kendi lakerdasını yapardı, şimdi hepsi fabrika."'],
     ch: [
-      { l: 'Lakerda bas, kışa sakla', cost: 1500, tone: 'good', out: { t: 'Kışın ev yapımı lakerda kapışıldı: {g}.', cash: 2100, rep: 1, tone: 'good' } },
+      { l: 'Lakerda bas, kışa sakla', cost: 1500, tone: 'good', out: { t: 'Kışın ev yapımı lakerda kapışıldı: {g}.', cash: 3500, rep: 1, tone: 'good' } },
       { l: 'Küçük bir kavanoz dene', cost: 400, out: { t: 'Beğenildi, gelecek yıl daha çok yaparsın.', reg: 1, tone: 'neutral' } },
       { l: 'Uğraşmam', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],

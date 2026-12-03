@@ -163,23 +163,25 @@ const tune = (k: string, def: number) => {
 };
 /** Bir iş kolu olayının ortalama günlük ihtimali (havuzdaki ağırlık 1 için).
  *  İş kolu olayları genel olayların yerini almaz, boş günleri doldurur (events.ts rollSide).
- *  Ölçüm (scripts/line_balance.ts 24 8, 715 olay): oyun-yılında ~13 iş kolu olayı, tekrar oranı ~%7,
- *  servet farkı ölçüm gürültüsü içinde (~%1), iyi oyuncunun iflası biraz azalır, dikkatsiz oyuncununki artar. */
-export const BASE_CHANCE = tune('LINE_BASE', 0.009);
-/** Olumlu itibar/bilinirlik/müdavim/talep etkilerinin çarpanı. 1'de iyi seçim yapan oyuncu ~%6 zenginleşip
- *  iflaslar üçte bir azalıyordu; olayların asıl etkisi paradan değil bu birikimden geliyor. */
+ *  Ölçüm (scripts/line_balance.ts 24 8 ve line_variety.ts, 715 olay): oyun-yılında ~11 iş kolu olayı, tekrar ~%11;
+ *  bir oyun havuzun ~%55'ini görür, iki oyunun olaylarının ~%43'ü ortak. Servet farkı olayları boş sonuçla
+ *  oynatan kontrolle (+%8,6, tohum gürültüsü) aynı bantta (+%10-11): asıl etki ~%2. İyi oyuncu biraz daha az batar. */
+export const BASE_CHANCE = tune('LINE_BASE', 0.011);
+/** Olumlu itibar/bilinirlik/müdavim/talep etkilerinin çarpanı: olayların asıl etkisi paradan değil bu birikimden geliyor. */
 const SOFT = tune('LINE_SOFT', 0.5);
 /** daha önce gelmiş olayın her tekrarında ihtimal çarpanı */
 const NOVELTY = tune('LINE_NOV', 0.1);
+/** havuzun bu oyunda uykuda kalan payı */
+const DORMANT = tune('LINE_DORMANT', 0.4);
 
-/** Her oyunun kendi iş kolu karışımı: havuzun kabaca dörtte biri o oyunda nadir, dörtte biri sık gelir.
- *  eventMix ile birlikte aynı iş kolunu yeniden oynayan oyuncu başka olaylarla karşılaşır. */
+/** Her oyunun kendi iş kolu karışımı: havuzun bir kısmı o oyunda neredeyse hiç gelmez (LINE_DORMANT),
+ *  bir kısmı sık gelir. Her oyun havuzdan rastgele bir dilim görür; aynı iş kolunu yeniden oynayan başka olaylarla karşılaşır. */
 export function lineMix(s: GameState, id: string) {
   let h = (((s.flags.mixSeed as number) ?? 0) ^ 0x9e3779b9) >>> 0;
   if (!s.flags.mixSeed) return 1;
   for (let i = 0; i < id.length; i++) h = (Math.imul(h, 0x01000193) ^ id.charCodeAt(i)) >>> 0;
   const x = (h % 1000) / 1000;
-  return x < 0.25 ? 0.45 : x > 0.75 ? 1.6 : 1;
+  return x < DORMANT ? 0.06 : x > 1 - (1 - DORMANT) / 2 ? 1.7 : 1;
 }
 
 export function buildLineEvent(e: LEv): EventDef {

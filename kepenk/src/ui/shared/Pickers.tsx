@@ -231,7 +231,7 @@ export function NbPicker({ cityId, lineId, value, onChange, g, cash, decor = 'kl
             <div className="panel-b col">
               <div className="row between">
                 <b>
-                  {sel.n.name} <span className="muted">· {sel.n.district}</span>
+                  {sel.n.name} {sel.n.district !== sel.n.name && <span className="muted">· {sel.n.district}</span>}
                 </b>
                 <span className="muted small">{sel.n.note}</span>
               </div>

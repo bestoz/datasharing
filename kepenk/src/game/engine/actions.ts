@@ -8,7 +8,7 @@ import { shopValue } from './finance';
 import { createShop, openingCost, initProducts, ensureCompetitors } from './init';
 import { postJobAd, severance, ROLE_INFO } from './staff';
 import { HOURS_UNLOCK_DAY, hoursUnlocked } from './hours';
-import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap, ek } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap, ek, numEk } from './util';
 
 export type Result = { ok: boolean; msg: string };
 const ok = (msg: string): Result => ({ ok: true, msg });
@@ -198,7 +198,7 @@ export function negotiate(s: GameState, session: NegoSession, tactic: string): N
       ses.patience -= 1;
       if (rel.relation >= 25 && chance(0.85)) {
         ses.discount += randRange(0.02, 0.035);
-        say('o', `"Peşin dediğin için %${(ses.discount * 100).toFixed(1)}'e kadar inerim."`);
+        say('o', `"Peşin dediğin için %${numEk((ses.discount * 100).toFixed(1), 'e')} kadar inerim."`);
       } else say('o', '"Herkes peşin diyor, sonra çek yazıyor. Olmaz."');
       break;
     case 'hacim': {

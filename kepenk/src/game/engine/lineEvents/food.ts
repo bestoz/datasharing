@@ -767,7 +767,7 @@ export const FOOD_EVENTS: LEv[] = [
       'Prizlerin hepsi dolu, masalarda kitaplar. Yeni gelen müşteri oturacak yer bulamıyor.',
     ],
     ch: [
-      { l: 'Çalışma köşesi yap, saatlik paket sat', cost: 2500, tone: 'good', out: { t: '"Kahve + çalışma" paketi tuttu, sınav dönemi kasa doldu.', reg: 4, cash: 2000, tone: 'good' } },
+      { l: 'Çalışma köşesi yap, saatlik paket sat', cost: 2500, tone: 'good', out: { t: '"Kahve + çalışma" paketi tuttu, sınav dönemi kasa doldu.', reg: 4, cash: 3200, tone: 'good' } },
       { l: 'Wi-fi\'yi iki saatle sınırla', out: { t: 'Sirkülasyon arttı, birkaç öğrenci söylendi.', cash: 1200, reg: -1, tone: 'neutral' } },
       { l: 'Bırak, öğrenci sevsin', out: { t: 'Öğrenciler buraya bağlandı ama ciro yerinde sayıyor.', reg: 2, tone: 'neutral' } },
     ],

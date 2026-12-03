@@ -22,7 +22,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     icon: '💃',
     text: ['{adF} Hanım aradı: "Kızımın kınası cumartesi. 300 dürüm, yanına marul limon, saat sekizde salonda olsun."', 'Mahallede düğün var. Damadın babası gelip "Kına gecesinde çiğ köfte ikram edeceğiz, sen yaparsın" dedi.'],
     ch: [
-      { l: 'Kabul et, gece boyu yoğur', cost: 1500, tone: 'good', out: [{ t: 'Dürümler bitti, düğün sahibi bahşiş bile verdi: {g}.', cash: 3000, aw: 3, stress: 5, tone: 'good' }, { p: 0.3, t: 'Yetiştirdin ama salon geç açılınca dürümler bekledi. Para alındı, tebrik az: {g}.', cash: 2100, stress: 6, tone: 'neutral' }] },
+      { l: 'Kabul et, gece boyu yoğur', cost: 1500, tone: 'good', out: [{ t: 'Dürümler bitti, düğün sahibi bahşiş bile verdi: {g}.', cash: 5000, aw: 3, stress: 5, tone: 'good' }, { p: 0.3, t: 'Yetiştirdin ama salon geç açılınca dürümler bekledi. Para alındı, tebrik az: {g}.', cash: 3500, stress: 6, tone: 'neutral' }] },
       { l: 'Yarısını al, gerisini başkasına yönlendir', out: { t: 'Rahat bir iş oldu: {g}.', cash: 1200, stress: 2, tone: 'neutral' } },
       { l: 'Dükkanı bırakamam, reddet', out: { t: 'Aile başka yere gitti.', tone: 'neutral' } },
     ],
@@ -72,8 +72,8 @@ export const FOOD_EVENTS_3: LEv[] = [
     icon: '🥤',
     text: ['Adanalı bir şalgamcı geldi: "Bidonla taze şalgam, acılı acısız. Şişe markadan ucuz, tadı ondan iyi."', 'Müşteriler şalgam soruyor, sende sadece ayran var. {adM} Bey: "Şalgamsız olur mu {hitap}?"'],
     ch: [
-      { l: 'Bidon şalgam al, bardakla sat', cost: 800, tone: 'good', out: { t: 'Şalgam yanında içecek satışı arttı: {g}.', cash: 1300, reg: 1, tone: 'good' } },
-      { l: 'Şişe markalı şalgam koy', cost: 500, out: { t: 'Satıyor ama kâr payı düşük: {g}.', cash: 500, tone: 'neutral' } },
+      { l: 'Bidon şalgam al, bardakla sat', cost: 800, tone: 'good', out: { t: 'Şalgam yanında içecek satışı arttı: {g}.', cash: 2200, reg: 1, tone: 'good' } },
+      { l: 'Şişe markalı şalgam koy', cost: 500, out: { t: 'Satıyor ama kâr payı düşük: {g}.', cash: 900, tone: 'neutral' } },
       { l: 'Ayran yeter', out: { t: 'Şalgamcı başka dükkana gitti.', tone: 'neutral' } },
     ],
   },
@@ -85,7 +85,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     when: and(W.ogrenci, W.bahar),
     text: ['Üniversitenin bahar şenliği komitesi aradı: "Üç gün stant açar mısınız? Stant ücreti var ama on bin öğrenci gelecek."', 'Kampüs şenliği için yemek standı aranıyor. Rakip zincir de başvurmuş.'],
     ch: [
-      { l: 'Stant aç, iki eleman gönder', cost: 3000, tone: 'risky', out: [{ t: 'Üç gün kuyruk bitmedi. Hem kazanç hem tanınırlık: {g}.', cash: 3900, aw: 6, stress: 4, tone: 'good' }, { p: 0.4, t: 'Yağmur yağdı, ilk iki gün kimse çıkmadı: {g}.', cash: 1200, aw: 2, stress: 4, tone: 'neutral' }] },
+      { l: 'Stant aç, iki eleman gönder', cost: 3000, tone: 'risky', out: [{ t: 'Üç gün kuyruk bitmedi. Hem kazanç hem tanınırlık: {g}.', cash: 6500, aw: 6, stress: 4, tone: 'good' }, { p: 0.4, t: 'Yağmur yağdı, ilk iki gün kimse çıkmadı: {g}.', cash: 2000, aw: 2, stress: 4, tone: 'neutral' }] },
       { l: 'İndirim kuponu dağıttır', cost: 400, out: { t: 'Kuponla gelen öğrenciler oldu.', aw: 2, boost: 0.02, days: 20, tone: 'neutral' } },
       { l: 'Katılma', out: { t: 'Rakip zincirin standı şenlikte öne çıktı.', tone: 'neutral' } },
     ],
@@ -173,7 +173,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     text: ['Bayram kapıda. {eleman}: "Ailemin yanına gitmek istiyorum {hitap}, üç gün izin alabilir miyim?"', 'Bayramda mahalle boşalıyor ama açık kalan az dükkan iyi iş yapıyor. Kapatsan mı, açık mı kalsan?'],
     ch: [
       { l: 'Kendin aç, elemanları izne gönder', tone: 'good', out: { t: 'Bayramda açık tek dükkan sendin, satış fena olmadı. Elemanlar da mutlu döndü.', cash: 1100, morale: 4, stress: 5, tone: 'good' } },
-      { l: 'Herkes çalışsın, bayram mesaisi öde', cost: 1200, out: { t: 'Kalabalık geldi ama elemanlar biraz küs: {g}.', cash: 1700, morale: -3, tone: 'neutral' } },
+      { l: 'Herkes çalışsın, bayram mesaisi öde', cost: 1200, out: { t: 'Kalabalık geldi ama elemanlar biraz küs: {g}.', cash: 2800, morale: -3, tone: 'neutral' } },
       { l: 'İki gün kapat, dinlen', out: { t: 'Dinlendin, ailenle vakit geçirdin.', stress: -6, close: 2, tone: 'good' } },
     ],
   },
@@ -184,7 +184,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     icon: '🍅',
     text: ['Müdavimlerden {adM}: "Yanına acılı ezme koysanız, kavanozla eve de alırız."', 'Müşteriler dürüme ezme sürülmesini istiyor. Domatesin fiyatı da şu an uygun.'],
     ch: [
-      { l: 'Ezme ve kavanoz satışı başlat', cost: 700, tone: 'good', out: { t: 'Kavanoz ezme eve dönerken alınan bir ürün oldu: {g}.', cash: 1100, reg: 1, tone: 'good' } },
+      { l: 'Ezme ve kavanoz satışı başlat', cost: 700, tone: 'good', out: { t: 'Kavanoz ezme eve dönerken alınan bir ürün oldu: {g}.', cash: 1800, reg: 1, tone: 'good' } },
       { l: 'Sadece dürüme ekle', out: { t: 'Dürümün tadı zenginleşti, maliyet biraz arttı.', reg: 1, cash: -300, tone: 'neutral' } },
       { l: 'Ürün sayısını artırma', out: { t: 'Müşteri bir sonraki sefere sormadı.', tone: 'neutral' } },
     ],
@@ -297,7 +297,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     icon: '🫖',
     text: ['Çarşıdaki esnaf soruyor: "Dükkana çay getirecek biri yok mu? Gün boyu yirmi bardak içiyoruz."', 'Karşıdaki kuyumcu: "Senin çayın güzel. Bir çırak versen tepsiyle getirse, ay sonu hesap kapatırız."'],
     ch: [
-      { l: 'Tepsi servisine çırak al', cost: 1500, tone: 'good', out: [{ t: 'Çarşının yarısı senin çayını içiyor. Ay sonu hesaplar düzenli geliyor.', cash: 2100, nbr: 4, tone: 'good' }, { p: 0.3, t: 'Servis tuttu ama iki esnaf ay sonu borcunu ödemedi.', cash: 700, nbr: 2, tone: 'neutral' }] },
+      { l: 'Tepsi servisine çırak al', cost: 1500, tone: 'good', out: [{ t: 'Çarşının yarısı senin çayını içiyor. Ay sonu hesaplar düzenli geliyor.', cash: 3500, nbr: 4, tone: 'good' }, { p: 0.3, t: 'Servis tuttu ama iki esnaf ay sonu borcunu ödemedi.', cash: 1200, nbr: 2, tone: 'neutral' }] },
       { l: 'Kendin yoğun olmayan saatlerde götür', out: { t: 'Esnafla aran ısındı ama dükkan zaman zaman boş kaldı.', nbr: 3, stress: 3, cash: 500, tone: 'neutral' } },
       { l: '"Gelen içsin"', out: { t: 'Çaycılığı başka biri kaptı.', tone: 'neutral' } },
     ],
@@ -322,8 +322,8 @@ export const FOOD_EVENTS_3: LEv[] = [
     when: W.kis,
     text: ['Ayaz başladı. Müşteriler kapıdan girerken "Salep var mı?" diye soruyor.', '{yasli}: "Eskiden kahvelerde kışın salep olurdu, tarçınlı. Şimdi kimse yapmıyor."'],
     ch: [
-      { l: 'Gerçek salep ve boza koy', cost: 900, tone: 'good', out: { t: 'Soğuk akşamlarda salep kokusu sokağa taştı: {g}.', cash: 1300, reg: 1, tone: 'good' } },
-      { l: 'Hazır toz salep yap', cost: 300, out: { t: 'Satıyor ama "toz salep" diye dudak bükenler var: {g}.', cash: 500, tone: 'neutral' } },
+      { l: 'Gerçek salep ve boza koy', cost: 900, tone: 'good', out: { t: 'Soğuk akşamlarda salep kokusu sokağa taştı: {g}.', cash: 2200, reg: 1, tone: 'good' } },
+      { l: 'Hazır toz salep yap', cost: 300, out: { t: 'Satıyor ama "toz salep" diye dudak bükenler var: {g}.', cash: 900, tone: 'neutral' } },
       { l: 'Çay yeter', out: { t: 'Kış akşamları sessiz geçti.', tone: 'neutral' } },
     ],
   },
@@ -447,7 +447,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     when: or(W.turist, W.buyuk),
     text: ['Yakındaki iki otel kahvaltı için her sabah taze ekmek ve simit istiyor: "Saat altıda kapımızda olacak."', 'Otel müdürü: "Kahvaltı büfemiz için günlük teslimat. Ödeme ay sonunda, faturalı."'],
     ch: [
-      { l: 'Kabul et, sabah dağıtımı kur', cost: 2000, tone: 'good', out: [{ t: 'Her sabah düzenli bir iş. Ay sonu ödemeler geldi: {g}.', cash: 3300, stress: 4, tone: 'good' }, { p: 0.3, t: 'Teslimat bir gün gecikti, otellerden biri anlaşmayı bitirdi: {g}.', cash: 1500, stress: 5, tone: 'neutral' }] },
+      { l: 'Kabul et, sabah dağıtımı kur', cost: 2000, tone: 'good', out: [{ t: 'Her sabah düzenli bir iş. Ay sonu ödemeler geldi: {g}.', cash: 5500, stress: 4, tone: 'good' }, { p: 0.3, t: 'Teslimat bir gün gecikti, otellerden biri anlaşmayı bitirdi: {g}.', cash: 2500, stress: 5, tone: 'neutral' }] },
       { l: 'Sadece birine çalış', out: { t: 'Küçük ama sağlam bir ek gelir: {g}.', cash: 1300, stress: 2, tone: 'good' } },
       { l: 'Sabah altı bana fazla', out: { t: 'Oteller başka fırınla anlaştı.', tone: 'neutral' } },
     ],
@@ -484,7 +484,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     harsh: true,
     text: ['Belediye hava kirliliği yüzünden odun yakan fırınlara süre verdi: "Altı ay içinde doğalgaza ya da filtreye geçin."', 'Çevre denetimi geldi: odun fırınına ya filtre takacaksın ya da doğalgazlı fırına geçeceksin.'],
     ch: [
-      { l: 'Doğalgazlı fırına geç', cost: 9000, tone: 'good', out: { t: 'Masraf büyük ama yakıt faturası düştü, çalışmak kolaylaştı.', equip: 12, cash: 1800, tone: 'good' } },
+      { l: 'Doğalgazlı fırına geç', cost: 9000, tone: 'good', out: { t: 'Masraf büyük ama yakıt faturası düştü, çalışmak kolaylaştı.', equip: 12, cash: 3000, tone: 'good' } },
       { l: 'Filtre taktır, odunla devam', cost: 4500, out: { t: '"Odun ateşinde" lezzet korundu, müşteriler bunu seviyor.', rep: 2, tone: 'good' } },
       { l: 'Son güne kadar bekle', tone: 'risky', out: [{ t: 'Süre uzatıldı, şimdilik dert yok.', tone: 'neutral' }, { p: 1.2, t: 'Fırın iki gün mühürlendi, sonunda filtreyi taktırdın.', cash: -5000, close: 2, tone: 'bad' }] },
     ],
@@ -497,7 +497,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     when: soon('bayram', 6),
     text: ['Bayram yaklaşıyor. Kadınlar "Un kurabiyesi, kandil simidi, tuzlu kurabiye var mı?" diye sormaya başladı.', '{adF} Hanım: "Misafire koyacak kurabiye yapacak vaktim yok, kiloyla alırım."'],
     ch: [
-      { l: 'Kiloyla bayram kurabiyesi yap', cost: 1200, tone: 'good', out: { t: 'Bayram arifesine kadar kurabiye tepsileri boşaldı: {g}.', cash: 2300, stress: 3, tone: 'good' } },
+      { l: 'Kiloyla bayram kurabiyesi yap', cost: 1200, tone: 'good', out: { t: 'Bayram arifesine kadar kurabiye tepsileri boşaldı: {g}.', cash: 3800, stress: 3, tone: 'good' } },
       { l: 'Sipariş üzerine yap', out: { t: 'Az ama garanti satış: {g}.', cash: 900, tone: 'neutral' } },
       { l: 'Ekmek yetişmiyor zaten', out: { t: 'Kurabiye isteyenler pastaneye gitti.', tone: 'neutral' } },
     ],
@@ -547,7 +547,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     icon: '🏗️',
     text: ['Sokağın başında büyük bir şantiye açıldı. Formen geldi: "Her sabah 60 işçiye simit ve peynir, sabah altıda."', 'İnşaat işçileri sabah beşte ekmek arası arıyor. Formen anlaşma teklif etti.'],
     ch: [
-      { l: 'Anlaş, sabah kahvaltı paketi hazırla', cost: 1500, tone: 'good', out: [{ t: 'Şantiye bitene kadar her sabah garantili satış: {g}.', cash: 3000, stress: 3, tone: 'good' }, { p: 0.3, t: 'Müteahhit iki ay sonra ödemeleri geciktirdi: {g}.', cash: 1100, stress: 4, tone: 'neutral' }] },
+      { l: 'Anlaş, sabah kahvaltı paketi hazırla', cost: 1500, tone: 'good', out: [{ t: 'Şantiye bitene kadar her sabah garantili satış: {g}.', cash: 5000, stress: 3, tone: 'good' }, { p: 0.3, t: 'Müteahhit iki ay sonra ödemeleri geciktirdi: {g}.', cash: 1800, stress: 4, tone: 'neutral' }] },
       { l: 'Peşin ödeme şartıyla kabul et', out: { t: 'Formen biraz söylendi ama kabul etti: {g}.', cash: 1500, tone: 'good' } },
       { l: 'Sabah beşte açamam', out: { t: 'İşçiler seyyar simitçiden alıyor.', tone: 'neutral' } },
     ],
@@ -621,7 +621,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     icon: '🥛',
     text: ['Köyden bir üretici yayık ayranı getirdi: köpüklü, ekşimsi, bidonla.', '{adM}: "Kutu ayranla döner olmaz {hitap}. Bakır tasta yayık ayranı koysan..."'],
     ch: [
-      { l: 'Yayık ayranı koy, bakır tasla ver', cost: 900, tone: 'good', out: { t: 'Bakır tasla ayran fotoğrafları paylaşıldı.', aw: 3, reg: 1, cash: 400, tone: 'good' } },
+      { l: 'Yayık ayranı koy, bakır tasla ver', cost: 900, tone: 'good', out: { t: 'Bakır tasla ayran fotoğrafları paylaşıldı.', aw: 3, reg: 1, cash: 600, tone: 'good' } },
       { l: 'Sadece hafta sonu dene', cost: 300, out: { t: 'Hafta sonları hızla bitiyor.', reg: 1, tone: 'neutral' } },
       { l: 'Kutu ayran yeter', out: { t: 'Satış aynı.', tone: 'neutral' } },
     ],
@@ -706,7 +706,7 @@ export const FOOD_EVENTS_3: LEv[] = [
     text: ['Öğle kuyruğu sokağa taştı. Ofis çalışanları saatine bakıp sıradan çıkıyor.', '{adF}: "Her gün yirmi dakika bekliyorum, öğle arasım bitiyor. Önceden sipariş verebilsek?"'],
     ch: [
       { l: 'Telefonla ön sipariş al, hazır paket köşesi kur', cost: 700, tone: 'good', out: { t: 'Ön siparişle gelenler sıraya girmeden alıyor. Kuyruk eridi.', boost: 0.04, days: 60, reg: 2, tone: 'good' } },
-      { l: 'Öğle saatine bir eleman daha al', cost: 1800, out: { t: 'Servis hızlandı, satış arttı: {g}.', cash: 1500, tone: 'good' } },
+      { l: 'Öğle saatine bir eleman daha al', cost: 1800, out: { t: 'Servis hızlandı, satış arttı: {g}.', cash: 2500, tone: 'good' } },
       { l: 'Sıra bu, bekleyen bekler', out: { t: 'Bekleyemeyenler gitti.', reg: -1, tone: 'neutral' } },
     ],
   },

@@ -3,7 +3,7 @@ import type { Competitor, GameState } from '../types';
 import { addCompetitor, openingCost } from './init';
 import { makeStaff } from './staff';
 import { rivalsOf } from './demand';
-import { addLog, fmtTL } from './util';
+import { addLog, fmtTL, numEk } from './util';
 
 export interface ScenarioStatus {
   state: 'active' | 'done' | 'failed';
@@ -105,7 +105,7 @@ export const SCENARIOS: Scenario[] = [
       const last6 = s.monthly.slice(-6);
       const good = last6.filter((m) => m.profit > 0).length;
       if (!s.shops.length) return { state: 'failed', progress: 'Dükkan kapandı.' };
-      if (s.day >= 365) return good >= 5 ? { state: 'done', progress: `Krizi atlattın: son 6 ayın ${good}'i kârlı.`, pct: 1 } : { state: 'failed', progress: `Son 6 ayın sadece ${good}'i kârlı.` };
+      if (s.day >= 365) return good >= 5 ? { state: 'done', progress: `Krizi atlattın: son 6 ayın ${numEk(good, 'i')} kârlı.`, pct: 1 } : { state: 'failed', progress: `Son 6 ayın sadece ${numEk(good, 'i')} kârlı.` };
       return { state: 'active', progress: `${s.monthly.length}. ay · son 6 ayda ${good} kârlı ay · ${365 - s.day} gün`, pct: s.day / 365 };
     },
   },

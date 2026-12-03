@@ -22,7 +22,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '🔋',
     text: ['Bir müşteri telefonu uzattı: arka kapak kalkmış, batarya şişmiş. "Sadece biraz ısınıyordu..."', '{adM}: "Telefonun kasası açıldı, içinden bir şey kabarıyor." Batarya her an tutuşabilir.'],
     ch: [
-      { l: 'Güvenli şekilde çıkar, kaliteli batarya tak', cost: 400, tone: 'good', out: { t: 'Müşteri tehlikeyi anlayınca çok teşekkür etti: {g}.', cash: 700, rep: 2, tone: 'good' } },
+      { l: 'Güvenli şekilde çıkar, kaliteli batarya tak', cost: 400, tone: 'good', out: { t: 'Müşteri tehlikeyi anlayınca çok teşekkür etti: {g}.', cash: 1200, rep: 2, tone: 'good' } },
       { l: 'Ucuz batarya tak', out: [{ t: 'İş bitti: {g}.', cash: 600, tone: 'neutral' }, { p: 0.4, t: 'Ucuz batarya iki ayda yine şişti, müşteri öfkeyle geldi.', rep: -3, tone: 'bad' }] },
       { l: '"Yetkili servise götürün"', out: { t: 'Müşteri gitti.', tone: 'neutral' } },
     ],
@@ -48,7 +48,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: or(W.yaz, W.turist),
     text: ['Tatilci bir müşteri sırılsıklam telefonu getirdi: "Denize düştü, pirince koydum, açılmıyor!"', 'Bir kadın ağlamaklı: "İçinde çocuğumun bütün fotoğrafları var. Tuzlu suya düştü."'],
     ch: [
-      { l: 'Telefonu söküp ultrasonik temizle, veriyi kurtarmaya çalış', cost: 300, tone: 'good', out: [{ t: 'Telefon açıldı, fotoğraflar kurtuldu! Müşteri sarıldı: {g}.', cash: 1100, rep: 3, aw: 2, tone: 'good' }, { p: 0.5, t: 'Telefon kurtarılamadı ama fotoğrafları yedekten çektin: {g}.', cash: 500, rep: 1, tone: 'neutral' }] },
+      { l: 'Telefonu söküp ultrasonik temizle, veriyi kurtarmaya çalış', cost: 300, tone: 'good', out: [{ t: 'Telefon açıldı, fotoğraflar kurtuldu! Müşteri sarıldı: {g}.', cash: 1800, rep: 3, aw: 2, tone: 'good' }, { p: 0.5, t: 'Telefon kurtarılamadı ama fotoğrafları yedekten çektin: {g}.', cash: 800, rep: 1, tone: 'neutral' }] },
       { l: 'Yeni telefon öner', out: { t: 'Müşteri yeni telefon aldı ama fotoğraflar gitti: {g}.', cash: 900, tone: 'neutral' } },
     ],
   },
@@ -59,7 +59,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '👴',
     text: ['{yasli} geldi: "Bu dokunmatik bana göre değil. Büyük tuşlu, sesi yüksek, düz bir telefon istiyorum."', 'Bir kadın annesi için soruyor: "Acil durum tuşu olan, kolay kullanılan bir telefon var mı?"'],
     ch: [
-      { l: 'Yaşlı dostu telefon köşesi aç', cost: 900, tone: 'good', out: { t: 'Torunlar dedelerine buradan almaya başladı: {g}.', cash: 900, reg: 2, tone: 'good' } },
+      { l: 'Yaşlı dostu telefon köşesi aç', cost: 900, tone: 'good', out: { t: 'Torunlar dedelerine buradan almaya başladı: {g}.', cash: 1500, reg: 2, tone: 'good' } },
       { l: 'Siparişle getir', out: { t: 'Dede iki gün sonra telefonu aldı, memnun.', cash: 200, tone: 'neutral' } },
       { l: 'Akıllı telefona ikna et, büyük yazı ayarla', out: { t: 'Dede ilk günler zorlandı ama torunlarıyla görüntülü konuşunca çok sevindi: {g}.', cash: 700, tone: 'good' } },
     ],
@@ -71,8 +71,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '⌚',
     text: ['Gençler telefon değil, akıllı saat ve kablosuz kulaklık soruyor.', 'Toptancı: "Kulaklık ve saatte kâr payı telefondan yüksek. Bir vitrin ayır."'],
     ch: [
-      { l: 'Vitrinin yarısını giyilebilir teknolojiye ayır', cost: 3000, tone: 'good', out: { t: 'Yüksek kâr marjlı ürünler kasayı doldurdu: {g}.', cash: 3000, tone: 'good' } },
-      { l: 'Birkaç model dene', cost: 1000, out: { t: 'Satıyor: {g}.', cash: 1000, tone: 'neutral' } },
+      { l: 'Vitrinin yarısını giyilebilir teknolojiye ayır', cost: 3000, tone: 'good', out: { t: 'Yüksek kâr marjlı ürünler kasayı doldurdu: {g}.', cash: 5000, tone: 'good' } },
+      { l: 'Birkaç model dene', cost: 1000, out: { t: 'Satıyor: {g}.', cash: 1600, tone: 'neutral' } },
       { l: 'Telefon yeter', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -83,7 +83,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '⚽',
     text: ['Derbi haftası. Gençler takım armalı kılıf ve şarj kablosu soruyor.', 'Toptancı lisanslı takım kılıfları getirdi, bir de lisanssız ucuzunu.'],
     ch: [
-      { l: 'Lisanslı kılıf al', cost: 1200, tone: 'good', out: { t: 'Derbi haftası kılıflar kapışıldı: {g}.', cash: 1500, tone: 'good' } },
+      { l: 'Lisanslı kılıf al', cost: 1200, tone: 'good', out: { t: 'Derbi haftası kılıflar kapışıldı: {g}.', cash: 2500, tone: 'good' } },
       { l: 'Lisanssız ucuz kılıf al', tone: 'risky', out: [{ t: 'Ucuz kılıflar çabuk gitti: {g}.', cash: 1200, tone: 'neutral' }, { p: 0.4, t: 'Kulübün avukatı taklit ürün tespit etti, el konuldu.', cash: -2500, tone: 'bad' }] },
       { l: 'Taraf tutma', out: { t: 'Satış her zamanki gibi.', tone: 'neutral' } },
     ],
@@ -132,7 +132,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     text: ['Gece üçte alarm şirketi aradı: "Dükkanınızın camı kırıldı, vitrin boşaltılmış."', 'Sabah geldiğinde kepenk zorlanmış, vitrindeki telefonlar yok.'],
     ch: [
       { l: 'Polise bildir, sigortayı devreye sok', out: [{ t: 'Sigorta zararın çoğunu karşıladı.', cash: -2000, stress: 5, tone: 'neutral' }, { p: 0.5, t: 'Sigorta poliçesi vitrin ürünlerini kapsamıyormuş.', cash: -8000, stress: 8, tone: 'bad' }] },
-      { l: 'Kamera kayıtlarını polise ver, kepengi güçlendir', cost: 3000, tone: 'good', out: [{ t: 'Hırsızlar yakalandı, telefonların bir kısmı geri geldi.', cash: 1800, stress: 4, tone: 'good' }, { t: 'Hırsızlar bulunamadı ama kepenk artık sağlam.', stress: 5, cash: -2000, tone: 'neutral' }] },
+      { l: 'Kamera kayıtlarını polise ver, kepengi güçlendir', cost: 3000, tone: 'good', out: [{ t: 'Hırsızlar yakalandı, telefonların bir kısmı geri geldi.', cash: 3000, stress: 4, tone: 'good' }, { t: 'Hırsızlar bulunamadı ama kepenk artık sağlam.', stress: 5, cash: -2000, tone: 'neutral' }] },
     ],
   },
   {
@@ -166,8 +166,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: W.ogrenci,
     text: ['Gençler telefona takılan tetik, soğutucu fan ve oyuncu kulaklığı soruyor. Turnuva varmış.', 'Okul çıkışı gençler: "Abi o soğutucu fanlardan var mı? Oyun oynarken telefon yanıyor."'],
     ch: [
-      { l: 'Oyuncu aksesuar köşesi aç', cost: 1500, tone: 'good', out: { t: 'Gençler kapışıyor, dükkan buluşma yeri oldu: {g}.', cash: 1700, aw: 2, tone: 'good' } },
-      { l: 'Mahalle turnuvası düzenle', cost: 800, out: { t: 'Turnuva dükkanı doldurdu, aksesuarlar satıldı.', aw: 4, cash: 700, tone: 'good' } },
+      { l: 'Oyuncu aksesuar köşesi aç', cost: 1500, tone: 'good', out: { t: 'Gençler kapışıyor, dükkan buluşma yeri oldu: {g}.', cash: 2800, aw: 2, tone: 'good' } },
+      { l: 'Mahalle turnuvası düzenle', cost: 800, out: { t: 'Turnuva dükkanı doldurdu, aksesuarlar satıldı.', aw: 4, cash: 1200, tone: 'good' } },
       { l: 'Gerek yok', out: { t: 'Gençler internetten alıyor.', tone: 'neutral' } },
     ],
   },
@@ -193,7 +193,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: W.bahar,
     text: ['Şakayık mevsimi geldi. Gelinler ve sosyal medyada herkes şakayık istiyor ama ömrü kısa.', 'Seracı: "Şakayık geldi, iki hafta sürer. Kasası pahalı ama kapışılır."'],
     ch: [
-      { l: 'Şakayık ağırlıklı vitrin', cost: 1800, tone: 'risky', out: [{ t: 'Şakayık buketleri kapışıldı: {g}.', cash: 2400, aw: 3, tone: 'good' }, { p: 0.4, t: 'Satış iyiydi ama yarısı açılıp döküldü: {g}.', cash: 900, tone: 'neutral' }] },
+      { l: 'Şakayık ağırlıklı vitrin', cost: 1800, tone: 'risky', out: [{ t: 'Şakayık buketleri kapışıldı: {g}.', cash: 4000, aw: 3, tone: 'good' }, { p: 0.4, t: 'Satış iyiydi ama yarısı açılıp döküldü: {g}.', cash: 1500, tone: 'neutral' }] },
       { l: 'Sadece siparişle getir', out: { t: 'Fire yok: {g}.', cash: 700, tone: 'good' } },
       { l: 'Pahalı, gerek yok', out: { t: 'Şakayık arayanlar başka yere gitti.', tone: 'neutral' } },
     ],
@@ -205,8 +205,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '🎁',
     text: ['Gençler "bir yıl solmayan gül" kutusu soruyor. Şoklanmış güller pahalı ama kâr payı yüksek.', 'Toptancı: "Şoklanmış gül kutuları çok satıyor, kadife kutuda, isim yazılı."'],
     ch: [
-      { l: 'Şoklanmış gül kutuları al', cost: 2000, tone: 'good', out: { t: 'Hediye kutuları hızla satıldı: {g}.', cash: 2100, tone: 'good' } },
-      { l: 'Birkaç tane dene', cost: 600, out: { t: 'Fena değil: {g}.', cash: 600, tone: 'neutral' } },
+      { l: 'Şoklanmış gül kutuları al', cost: 2000, tone: 'good', out: { t: 'Hediye kutuları hızla satıldı: {g}.', cash: 3500, tone: 'good' } },
+      { l: 'Birkaç tane dene', cost: 600, out: { t: 'Fena değil: {g}.', cash: 1000, tone: 'neutral' } },
       { l: 'Gerçek çiçek satarım', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -218,8 +218,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: and(W.yaz, W.ogrenci),
     text: ['Üniversitede mezuniyet haftası. Aileler kapıda buket, ayçiçeği, mezuniyet balonu soruyor.', 'Mezuniyet töreni sabah onda. Kapıda yüzlerce aile, herkes çiçek istiyor.'],
     ch: [
-      { l: 'Tören alanına stant kur', cost: 1500, tone: 'good', out: { t: 'Stantta tek bir buket kalmadı: {g}.', cash: 2700, stress: 3, tone: 'good' } },
-      { l: 'Dükkanda hazır buket yığ', cost: 800, out: { t: 'İyi satış: {g}.', cash: 1300, tone: 'good' } },
+      { l: 'Tören alanına stant kur', cost: 1500, tone: 'good', out: { t: 'Stantta tek bir buket kalmadı: {g}.', cash: 4500, stress: 3, tone: 'good' } },
+      { l: 'Dükkanda hazır buket yığ', cost: 800, out: { t: 'İyi satış: {g}.', cash: 2200, tone: 'good' } },
     ],
   },
   {
@@ -229,7 +229,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '🍼',
     text: ['Doğum hastanesinden sürekli sipariş: "Hoş geldin bebek" süslemesi, mavi pembe balonlu çiçek.', 'Bir baba heyecanla geldi: "Kızım doğdu! Hastaneye en güzel çiçeği gönderin."'],
     ch: [
-      { l: 'Doğum hastanesiyle anlaş, özel paketler hazırla', cost: 800, tone: 'good', out: { t: 'Doğum odalarına düzenli sipariş akmaya başladı: {g}.', cash: 1500, aw: 2, tone: 'good' } },
+      { l: 'Doğum hastanesiyle anlaş, özel paketler hazırla', cost: 800, tone: 'good', out: { t: 'Doğum odalarına düzenli sipariş akmaya başladı: {g}.', cash: 2500, aw: 2, tone: 'good' } },
       { l: 'Babaya özel bir buket hazırla', out: { t: 'Baba çok mutlu oldu: {g}.', cash: 400, reg: 1, tone: 'good' } },
     ],
   },
@@ -241,8 +241,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: soon('sevgililer', 10),
     text: ['Sevgililer Günü’ne on gün var. Toptancı: "Gülü şimdi bağla, son hafta fiyat üçe katlanır."', 'Seracı: "Sevgililer için kırmızı gül rezervasyonu şimdi. Sonra bulamazsın."'],
     ch: [
-      { l: 'Büyük rezervasyon yap', cost: 3500, tone: 'risky', out: [{ t: 'Fiyatlar uçtu, sen ucuza almıştın: {g}.', cash: 4800, tone: 'good' }, { p: 0.4, t: 'Satış iyi ama güllerin bir kısmı kaldı: {g}.', cash: 2700, tone: 'neutral' }] },
-      { l: 'Orta miktar bağla', cost: 1500, out: { t: 'Dengeli bir sezon: {g}.', cash: 2100, tone: 'good' } },
+      { l: 'Büyük rezervasyon yap', cost: 3500, tone: 'risky', out: [{ t: 'Fiyatlar uçtu, sen ucuza almıştın: {g}.', cash: 8000, tone: 'good' }, { p: 0.4, t: 'Satış iyi ama güllerin bir kısmı kaldı: {g}.', cash: 4500, tone: 'neutral' }] },
+      { l: 'Orta miktar bağla', cost: 1500, out: { t: 'Dengeli bir sezon: {g}.', cash: 3500, tone: 'good' } },
       { l: 'Son hafta alırım', out: { t: 'Pahalıya aldın, kâr azaldı: {g}.', cash: 600, tone: 'neutral' } },
     ],
   },
@@ -254,7 +254,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: W.bahar,
     text: ['Bahar geldi, herkes balkonunu süslüyor: sardunya, petunya, fesleğen, toprak, saksı.', '{adF} Hanım: "Balkonuma on saksı lazım, toprağı ve gübresiyle. Eve getirir misiniz?"'],
     ch: [
-      { l: 'Kapıya fide ve saksı tezgahı kur', cost: 1500, tone: 'good', out: { t: 'Bahar boyunca fide kapışıldı: {g}.', cash: 2100, tone: 'good' } },
+      { l: 'Kapıya fide ve saksı tezgahı kur', cost: 1500, tone: 'good', out: { t: 'Bahar boyunca fide kapışıldı: {g}.', cash: 3500, tone: 'good' } },
       { l: 'Balkon düzenleme hizmeti ver', out: { t: 'Evlere gidip balkon düzenledin: {g}.', cash: 1500, stress: 3, aw: 2, tone: 'good' } },
       { l: 'Kesme çiçek yeter', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -302,7 +302,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: or(W.zengin, W.buyuk),
     text: ['Bir müşteri soruyor: "Her pazartesi evime mevsim çiçeği getirseniz, aylık ödesem?"', 'Butik otel ve restoranlar haftalık masa çiçeği istiyor.'],
     ch: [
-      { l: 'Abonelik sistemi kur', cost: 600, tone: 'good', out: { t: 'Düzenli gelir başladı, ayda yirmi abone: {g}.', cash: 1800, reg: 3, tone: 'good' } },
+      { l: 'Abonelik sistemi kur', cost: 600, tone: 'good', out: { t: 'Düzenli gelir başladı, ayda yirmi abone: {g}.', cash: 3000, reg: 3, tone: 'good' } },
       { l: 'Sadece kurumsal müşterilere', out: { t: 'Restoranlar düzenli alıyor: {g}.', cash: 1100, tone: 'good' } },
       { l: 'Kapıdan satış yeter', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -315,8 +315,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: soon('yilbasi', 15),
     text: ['Yılbaşı yaklaşıyor. Kırmızı yapraklı Atatürk çiçekleri ve çam süsleri soruluyor.', 'Seracı: "Atatürk çiçeği getirdim, saksılı. Yılbaşına kadar hepsini satarsın."'],
     ch: [
-      { l: 'Vitrini yılbaşı süsle, saksıları öne koy', cost: 1500, tone: 'good', out: { t: 'Yılbaşı saksıları kapışıldı: {g}.', cash: 2100, aw: 2, tone: 'good' } },
-      { l: 'Az al', cost: 500, out: { t: 'Hepsi satıldı, keşke çok alsaydın: {g}.', cash: 700, tone: 'neutral' } },
+      { l: 'Vitrini yılbaşı süsle, saksıları öne koy', cost: 1500, tone: 'good', out: { t: 'Yılbaşı saksıları kapışıldı: {g}.', cash: 3500, aw: 2, tone: 'good' } },
+      { l: 'Az al', cost: 500, out: { t: 'Hepsi satıldı, keşke çok alsaydın: {g}.', cash: 1200, tone: 'neutral' } },
     ],
   },
   {
@@ -326,8 +326,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '🫙',
     text: ['Bir müşteri önerdi: "Hafta sonu teraryum atölyesi yapsanız, arkadaşlarımla gelirim."', 'Sosyal medyada teraryum yapımı moda. Kafeler atölye düzenliyor, sen neden yapmayasın?'],
     ch: [
-      { l: 'Hafta sonu atölyeleri başlat', cost: 1200, tone: 'good', out: { t: 'Atölyeler doldu, katılımcılar dükkanı paylaştı: {g}.', cash: 1500, aw: 4, tone: 'good' } },
-      { l: 'Hazır teraryum sat', cost: 600, out: { t: 'Satıyor: {g}.', cash: 700, tone: 'neutral' } },
+      { l: 'Hafta sonu atölyeleri başlat', cost: 1200, tone: 'good', out: { t: 'Atölyeler doldu, katılımcılar dükkanı paylaştı: {g}.', cash: 2500, aw: 4, tone: 'good' } },
+      { l: 'Hazır teraryum sat', cost: 600, out: { t: 'Satıyor: {g}.', cash: 1200, tone: 'neutral' } },
       { l: 'Vaktim yok', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
@@ -376,8 +376,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '🫧',
     text: ['Okulda slime modası başladı. Çocuklar şeffaf yapıştırıcı, boya ve simli malzeme için kuyruk oluyor.', 'Veliler şikayetçi: "Slime yapmak için her gün yapıştırıcı istiyor. Zararlı mı bu?"'],
     ch: [
-      { l: 'Güvenli slime kitleri getir', cost: 1000, tone: 'good', out: { t: 'Veliler güvenli kitleri tercih etti: {g}.', cash: 1500, rep: 1, tone: 'good' } },
-      { l: 'Yapıştırıcı stoğunu artır', cost: 500, out: { t: 'Kapışıldı: {g}.', cash: 900, tone: 'neutral' } },
+      { l: 'Güvenli slime kitleri getir', cost: 1000, tone: 'good', out: { t: 'Veliler güvenli kitleri tercih etti: {g}.', cash: 2500, rep: 1, tone: 'good' } },
+      { l: 'Yapıştırıcı stoğunu artır', cost: 500, out: { t: 'Kapışıldı: {g}.', cash: 1500, tone: 'neutral' } },
       { l: 'Moda geçer', out: { t: 'Çocuklar başka kırtasiyeye gitti.', tone: 'neutral' } },
     ],
   },
@@ -388,7 +388,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '🖨️',
     text: ['Öğrenciler ve ofisler "kartuş dolduruyor musunuz?" diye soruyor. Yeni kartuş çok pahalı.', 'Bir usta dolum makinesini satıyor: "Mürekkep ve makine, eğitimiyle beraber."'],
     ch: [
-      { l: 'Dolum makinesi al', cost: 3000, tone: 'good', out: [{ t: 'Dolum hizmeti tuttu, düzenli müşteri geldi.', cash: 1500, reg: 2, tone: 'good' }, { p: 0.3, t: 'Bazı kartuşlar dolumdan sonra çalışmadı, iade ettin.', cash: 300, rep: -1, tone: 'neutral' }] },
+      { l: 'Dolum makinesi al', cost: 3000, tone: 'good', out: [{ t: 'Dolum hizmeti tuttu, düzenli müşteri geldi.', cash: 2500, reg: 2, tone: 'good' }, { p: 0.3, t: 'Bazı kartuşlar dolumdan sonra çalışmadı, iade ettin.', cash: 500, rep: -1, tone: 'neutral' }] },
       { l: 'Dolum yapanla anlaş, aracılık yap', out: { t: 'Küçük komisyon: {g}.', cash: 400, tone: 'neutral' } },
       { l: 'Sadece orijinal kartuş sat', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
@@ -400,7 +400,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '📷',
     text: ['Okul kayıtları ve pasaport başvuruları için herkes vesikalık soruyor. En yakın fotoğrafçı uzakta.', '{adF}: "Biyometrik fotoğraf çekiyor musunuz? Pasaport randevum yarın."'],
     ch: [
-      { l: 'Fotoğraf köşesi kur: fon, ışık, yazıcı', cost: 3500, tone: 'good', out: { t: 'Fotoğraf çektirmeye gelen fotokopi de çektiriyor: {g}.', cash: 1800, reg: 2, tone: 'good' } },
+      { l: 'Fotoğraf köşesi kur: fon, ışık, yazıcı', cost: 3500, tone: 'good', out: { t: 'Fotoğraf çektirmeye gelen fotokopi de çektiriyor: {g}.', cash: 3000, reg: 2, tone: 'good' } },
       { l: 'Telefonla çek, fotoğrafçıya yönlendir', out: { t: 'Yarım çözüm.', tone: 'neutral' } },
     ],
   },
@@ -411,7 +411,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '📓',
     text: ['Toptancı ucuz çizgi film karakterli defterler getirdi. Lisans hologramı yok.', 'Çocuklar sevdiği karakterin defterini istiyor. Lisanslı olanı iki katı fiyat.'],
     ch: [
-      { l: 'Lisanslı ürün sat', cost: 1200, tone: 'good', out: { t: 'Kâr payı az ama içi rahat: {g}.', cash: 1100, tone: 'neutral' } },
+      { l: 'Lisanslı ürün sat', cost: 1200, tone: 'good', out: { t: 'Kâr payı az ama içi rahat: {g}.', cash: 1800, tone: 'neutral' } },
       { l: 'Ucuz taklidi al', tone: 'risky', out: [{ t: 'Kapışıldı: {g}.', cash: 1500, tone: 'neutral' }, { p: 0.5, t: 'Lisans sahibi firmanın denetiminde el konuldu, ceza geldi.', cash: -4000, tone: 'bad' }] },
       { l: 'Karaktersiz, kaliteli defterlere yönlendir', out: { t: 'Bazı veliler sevdi.', tone: 'neutral' } },
     ],
@@ -426,7 +426,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     ch: [
       { l: 'Okul yönetimiyle konuş', out: [{ t: 'Okul seyyarı kapıdan uzaklaştırdı.', tone: 'good' }, { p: 0.5, t: 'Okul ilgilenmedi.', tone: 'neutral' }] },
       { l: 'Okul önüne indirim kartı dağıt', cost: 400, out: { t: 'Öğrenciler kartla gelmeye başladı.', boost: 0.02, days: 60, tone: 'good' } },
-      { l: 'Kendi okul önü standını kur', cost: 800, tone: 'good', out: { t: 'Öğrenciler senin standına geçti: {g}.', cash: 1100, tone: 'good' } },
+      { l: 'Kendi okul önü standını kur', cost: 800, tone: 'good', out: { t: 'Öğrenciler senin standına geçti: {g}.', cash: 1800, tone: 'good' } },
     ],
   },
   {
@@ -450,7 +450,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: soon('karne', 30),
     text: ['Lisenin son sınıfları yıllık bastırmak istiyor: "200 adet, renkli, kuşe kağıt. Fiyat alalım."', 'Okul aile birliği aradı: "Mezuniyet yıllığını kim basacak, teklif istiyoruz."'],
     ch: [
-      { l: 'Matbaayla anlaş, teklif ver', cost: 2000, tone: 'good', out: [{ t: 'Yıllıklar zamanında teslim edildi: {g}.', cash: 3000, aw: 2, tone: 'good' }, { p: 0.3, t: 'Matbaa bir hafta geciktirdi, öğrenciler sinirlendi: {g}.', cash: 1800, rep: -1, stress: 4, tone: 'neutral' }] },
+      { l: 'Matbaayla anlaş, teklif ver', cost: 2000, tone: 'good', out: [{ t: 'Yıllıklar zamanında teslim edildi: {g}.', cash: 5000, aw: 2, tone: 'good' }, { p: 0.3, t: 'Matbaa bir hafta geciktirdi, öğrenciler sinirlendi: {g}.', cash: 3000, rep: -1, stress: 4, tone: 'neutral' }] },
       { l: 'Sadece tasarım işini al', out: { t: 'Küçük iş: {g}.', cash: 700, tone: 'neutral' } },
       { l: 'Kapasite yok', out: { t: 'İş başkasına gitti.', tone: 'neutral' } },
     ],
@@ -473,7 +473,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     icon: '📄',
     text: ['Kağıt fiyatları bir ayda yüzde otuz arttı. A4 topu, defter, fotokopi... her şey pahalandı.', 'Toptancı: "Selüloz ithal, kur arttı. Kağıda bir zam daha geliyor."'],
     ch: [
-      { l: 'Şimdi stok yap', cost: 2500, tone: 'good', out: { t: 'Zam geldiğinde eski fiyattan stokun vardı: {g}.', cash: 2400, tone: 'good' } },
+      { l: 'Şimdi stok yap', cost: 2500, tone: 'good', out: { t: 'Zam geldiğinde eski fiyattan stokun vardı: {g}.', cash: 4000, tone: 'good' } },
       { l: 'Fotokopi fiyatını artır', out: { t: 'Kâr korundu, öğrenciler söylendi.', cash: 400, reg: -1, tone: 'neutral' } },
       { l: 'Kendi kârından kıs', out: { t: 'Öğrenciler sana bağlandı.', reg: 2, cash: -800, tone: 'good' } },
     ],
@@ -486,8 +486,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: W.ogrenci,
     text: ['Mimarlık fakültesinin jüri haftası. Öğrenciler A0 boyutunda pafta çıktısı arıyor, gece yarısına kadar.', 'Öğrenciler: "Plotter’ınız var mı? Jüri sabah dokuzda, saat bir oldu."'],
     ch: [
-      { l: 'Plotter al, jüri haftası gece açık kal', cost: 6000, tone: 'good', out: { t: 'Jüri haftaları dükkan dolup taşıyor. Fakültede adın biliniyor.', cash: 2400, aw: 4, stress: 3, equip: 5, tone: 'good' } },
-      { l: 'Kiralık plotter, sadece jüri haftası', cost: 1500, out: { t: 'Bu dönem iyi kazandın: {g}.', cash: 1500, tone: 'good' } },
+      { l: 'Plotter al, jüri haftası gece açık kal', cost: 6000, tone: 'good', out: { t: 'Jüri haftaları dükkan dolup taşıyor. Fakültede adın biliniyor.', cash: 4000, aw: 4, stress: 3, equip: 5, tone: 'good' } },
+      { l: 'Kiralık plotter, sadece jüri haftası', cost: 1500, out: { t: 'Bu dönem iyi kazandın: {g}.', cash: 2500, tone: 'good' } },
       { l: 'A3’e kadar basarım', out: { t: 'Öğrenciler başka yere gitti.', tone: 'neutral' } },
     ],
   },
@@ -510,7 +510,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: or(W.yaz, W.bahar),
     text: ['Bir çift düğün davetiyesi için geldi: "300 tane, isimlerimiz yazılı, zarflı."', 'Düğün sezonu açıldı. Davetiye, nikah şekeri kartı, masa isimliği siparişleri geliyor.'],
     ch: [
-      { l: 'Davetiye kataloğu getir, siparişleri al', cost: 800, tone: 'good', out: { t: 'Düğün sezonu boyunca davetiye siparişi geldi: {g}.', cash: 2100, tone: 'good' } },
+      { l: 'Davetiye kataloğu getir, siparişleri al', cost: 800, tone: 'good', out: { t: 'Düğün sezonu boyunca davetiye siparişi geldi: {g}.', cash: 3500, tone: 'good' } },
       { l: 'Sadece bu çiftin işini al', out: { t: 'Tek iş: {g}.', cash: 700, tone: 'neutral' } },
     ],
   },
@@ -523,7 +523,7 @@ export const RETAIL_EVENTS_3: LEv[] = [
     w: 2,
     text: ['Okulların açılmasına bir hafta var. Veliler kucak dolusu kitapla geliyor: "Kaplar mısınız?"', '{adF}: "Üç çocuğun kitapları, hepsi şeffaf kaplanacak, isim etiketiyle."'],
     ch: [
-      { l: 'Kaplama hizmeti başlat, eleman ayır', cost: 600, tone: 'good', out: { t: 'Kaplatanlar kırtasiyeyi de buradan aldı: {g}.', cash: 1500, stress: 3, tone: 'good' } },
+      { l: 'Kaplama hizmeti başlat, eleman ayır', cost: 600, tone: 'good', out: { t: 'Kaplatanlar kırtasiyeyi de buradan aldı: {g}.', cash: 2500, stress: 3, tone: 'good' } },
       { l: 'Sadece malzemeyi sat', out: { t: 'Kaplama kağıdı kapışıldı: {g}.', cash: 700, tone: 'neutral' } },
     ],
   },
@@ -549,8 +549,8 @@ export const RETAIL_EVENTS_3: LEv[] = [
     when: or(soon('yilbasi', 15), soon('bayram', 10), soon('karne', 10)),
     text: ['Karne ve bayram öncesi veliler küçük hediyelik oyuncak soruyor.', 'Toptancı: "Lego, yapboz, zeka oyunu... Kırtasiyede oyuncak çok satar."'],
     ch: [
-      { l: 'Zeka oyunları ve yapboz köşesi aç', cost: 1500, tone: 'good', out: { t: 'Veliler eğitici oyuncakları sevdi: {g}.', cash: 1700, tone: 'good' } },
-      { l: 'Ucuz oyuncak al', cost: 600, out: { t: 'Satıyor ama kalite şikayeti var: {g}.', cash: 700, rep: -1, tone: 'neutral' } },
+      { l: 'Zeka oyunları ve yapboz köşesi aç', cost: 1500, tone: 'good', out: { t: 'Veliler eğitici oyuncakları sevdi: {g}.', cash: 2800, tone: 'good' } },
+      { l: 'Ucuz oyuncak al', cost: 600, out: { t: 'Satıyor ama kalite şikayeti var: {g}.', cash: 1200, rep: -1, tone: 'neutral' } },
       { l: 'Kırtasiye kırtasiye satar', out: { t: 'Değişiklik yok.', tone: 'neutral' } },
     ],
   },
