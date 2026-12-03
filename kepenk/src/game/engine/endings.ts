@@ -2,7 +2,7 @@ import { getCity, getNb } from '../data/cities';
 import { getLine } from '../data/lines';
 import type { EndingResult, GameState } from '../types';
 import { netWorth, overdraftLimit, realValue } from './finance';
-import { ek, fmtTL, P, yearsPlayed } from './util';
+import { ek, fmtSpan, fmtTL, P } from './util';
 import { abroadCountries, ABROAD_MAP } from './abroad';
 
 interface EndingDef {
@@ -21,11 +21,7 @@ const firstLine = (s: GameState) => {
   return `${s.owner.name}, ${ek(f.city, 'in')} ${f.nb} semtinde “${f.name}” adlı küçük bir ${getLine(f.line).tiers[0].name.toLowerCase()} ile yola çıkmıştı.`;
 };
 
-const yearsText = (s: GameState) => {
-  const y = yearsPlayed(s.day);
-  if (y < 1) return `${Math.max(1, Math.round(s.day / 30))} ay`;
-  return `${Math.floor(y)} yıl ${Math.round((y % 1) * 12)} ay`;
-};
+const yearsText = (s: GameState) => fmtSpan(s.day);
 
 function careerLines(s: GameState): string[] {
   const out: string[] = [];

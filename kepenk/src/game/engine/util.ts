@@ -193,3 +193,12 @@ export function ek(word: string, kind: 'de' | 'den' | 'e' | 'in' | 'i'): string 
   if (kind === 'i') return `${w}'${endsVowel ? 'y' : ''}${h}`;
   return `${w}'${endsVowel ? 'n' : ''}${h}n`;
 }
+
+/** Oyun süresi: "3 yıl 2 ay", "20 yıl", "5 ay" (ay yuvarlanır, 12 ay bir yıla döner) */
+export function fmtSpan(days: number): string {
+  const m = Math.max(1, Math.round(days / (365 / 12)));
+  const y = Math.floor(m / 12);
+  const mo = m % 12;
+  if (!y) return `${mo} ay`;
+  return mo ? `${y} yıl ${mo} ay` : `${y} yıl`;
+}

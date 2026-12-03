@@ -8,7 +8,7 @@ import { loadHistory, records } from '../../game/engine/wrapped';
 import { SCENARIOS } from '../../game/engine/scenarios';
 import { getLine } from '../../game/data/lines';
 import { getNb, getCity } from '../../game/data/cities';
-import { fmtTL } from '../../game/engine/util';
+import { fmtSpan, fmtTL } from '../../game/engine/util';
 
 export function HowTo() {
   return (
@@ -145,7 +145,7 @@ export default function MainMenu() {
 function PastGames() {
   const list = loadHistory();
   const r = records(list);
-  const years = (d: number) => (d >= 365 ? `${Math.floor(d / 365)} yıl ${Math.floor((d % 365) / 30)} ay` : `${Math.floor(d / 30)} ay`);
+  const years = (d: number) => fmtSpan(d);
   return (
     <div className="col" style={{ gap: 12 }}>
       <div className="past-recs">

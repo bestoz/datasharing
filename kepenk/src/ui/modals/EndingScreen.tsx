@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '../../store';
-import { fmtDate, fmtTL } from '../../game/engine/util';
+import { fmtDate, fmtSpan, fmtTL } from '../../game/engine/util';
 import { canHandOver, defaultHeirShop, heirPreview, surnameOf } from '../../game/engine/legacy';
 import { getLine } from '../../game/data/lines';
 import { getNb } from '../../game/data/cities';
@@ -55,7 +55,7 @@ export default function EndingScreen() {
           </div>
           <div className="grid g4" style={{ margin: '16px 0' }}>
             <Stat label="Net servet" value={fmtTL(e.netWorth)} sub={`Bugünün parasıyla ${fmtTL(e.realNetWorth)}`} />
-            <Stat label="Süre" value={`${Math.floor(e.day / 365)} yıl ${Math.floor((e.day % 365) / 30)} ay`} />
+            <Stat label="Süre" value={fmtSpan(e.day)} />
             <Stat label="En çok dükkan" value={g.peakShops} />
             <Stat label="Skor" value={e.score} tone={e.good ? 'good' : 'bad'} />
           </div>
