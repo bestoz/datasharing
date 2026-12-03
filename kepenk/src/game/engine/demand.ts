@@ -221,6 +221,18 @@ export function familyHelp(s: GameState, shop: Shop) {
   return 0.9 * (age < FAMILY_FULL ? 1 : (FAMILY_END - age) / (FAMILY_END - FAMILY_FULL));
 }
 
+/** Mahalle yeni açılan ilk dükkanı haftalar içinde keşfeder: ilk iki buçuk hafta kapıya gelen, tezgahın
+ *  kaldırabileceğini pek aşmaz; sonra her hafta biraz daha kalabalıklaşır (yoğun iş kollarında eleman ihtiyacı ~4. hafta). Talep zaten kapasitenin altındaysa etkisi yok,
+ *  yalnızca ilk günlerdeki dev kuyruğu ve "hemen eleman al" baskısını önler. Devralınan dükkanı mahalle zaten tanır.
+ *  Değer: günlük talebin kapasiteye oranının üst sınırı. */
+export const DISCOVER_DAYS = 49;
+export function discoverCap(s: GameState, shop: Shop) {
+  if (shop.id !== s.shops[0]?.id || shop.openedDay > 5 || s.flags.legacy) return Infinity;
+  const age = s.day - shop.openedDay;
+  if (age >= DISCOVER_DAYS) return Infinity;
+  return 1.03 + Math.max(0, age - 18) / 24;
+}
+
 export function capacity(s: GameState, shop: Shop) {
   const line = getLine(shop.lineId);
   const tier = line.tiers[shop.tier];

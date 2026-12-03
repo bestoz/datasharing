@@ -1,5 +1,6 @@
 // Yeni olay paketi: mesai, gece, mahalle, iş koluna özel anlar
 import { getNb } from '../data/cities';
+import { FEMALE_NAMES, MALE_NAMES, SURNAMES } from '../data/names';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { neighborAvg, ownerPresent, rivalsOf } from './demand';
 import type { EventDef } from './events';
@@ -33,6 +34,218 @@ const OK: EventChoiceView[] = [C('Tamam')];
 const rep = (sh: Shop, d: number) => (sh.reputation = clamp(sh.reputation + d, 0, 100));
 const aw = (sh: Shop, d: number) => (sh.awareness = clamp(sh.awareness + d, 0, 100));
 const relAll = (sh: Shop, d: number) => sh.neighbors.forEach((n) => (n.relation = clamp(n.relation + d, 0, 100)));
+
+// ---------- siftah: ilk müşteri her oyunda başka ----------
+type SCtx = Record<string, unknown>;
+interface SiftahV {
+  id: string;
+  ok?: (s: GameState, sh: Shop) => boolean;
+  text: (s: GameState, sh: Shop, c: SCtx) => string;
+  choices: (s: GameState, sh: Shop, c: SCtx) => EventChoiceView[];
+  resolve: (s: GameState, sh: Shop, c: SCtx, i: number) => [string, 'good' | 'bad' | 'neutral'];
+}
+const first = (c: SCtx) => String(c.name).split(' ')[0];
+// "çocuk" geçmemesi gereken iş kolları (metin denetimi kuralı)
+const NO_KIDS = new Set(['oto', 'emlak', 'kuru', 'ayakkabi', 'nalbur']);
+const SIFTAH: SiftahV[] = [
+  {
+    id: 'teyze',
+    text: (s, sh, c) => `Kapıda seni bekleyen yaşlı bir ${String(c.who).toLocaleLowerCase('tr-TR')} ${lt(sh.lineId).did}, parayı uzatırken gülümsedi: "Siftah benden olsun evladım. Allah bereket versin, hayırlı işler."`,
+    choices: (s, sh) => [
+      C('Parayı alnına sür, "bereketli olsun" de', 'Eski esnaf geleneği.', 'good'),
+      C(lt(sh.lineId).carry, 'Güler yüz unutulmaz.', 'good'),
+      C(lt(sh.lineId).svc ? 'İlk müşteriye bir ikram yap' : 'İlk müşteriye hediye olarak bir şey ekle', 'Küçük bir ikram.', 'good'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        rep(sh, 2);
+        relAll(sh, 2);
+        return [`${c.who} kahkahayı bastı: "Eski usul esnafsın sen!" Komşu esnaf da gülümseyerek el salladı. Bereketli bir başlangıç.`, 'good'];
+      }
+      if (i === 1) {
+        rep(sh, 3);
+        return [`${c.who} kapıda durup arkasından dua etti. Akşam ${c.who === 'Amca' ? 'oğlu da' : 'gelini de'} ${lt(sh.lineId).came} geldi.`, 'good'];
+      }
+      spend(s, P(s, 150), 'marketing');
+      aw(sh, 3);
+      return [`${c.who} ${lt(sh.lineId).svc ? 'ikramı' : 'hediyeyi'} görünce çok sevindi, mahalledeki herkese anlatacağını söyledi.`, 'good'];
+    },
+  },
+  {
+    id: 'komsu',
+    ok: (s, sh) => sh.neighbors.length > 0 && sh.lineId !== 'emlak',
+    text: (s, sh, c) => `${c.nbr} (${String(c.trade).toLocaleLowerCase('tr-TR')}) elinde bir saksı çiçekle geldi. "Adettir, siftah komşudan olur" deyip ${lt(sh.lineId).did}, çiçeği de tezgahın köşesine bıraktı.`,
+    choices: (s, sh, c) => [
+      C('Çay koy, oturup sohbet edin', 'Komşuluk böyle başlar.', 'good'),
+      C(`Öğleden sonra sen de ${ek(String(c.nbr).split(' ')[0], 'in')} dükkanına uğra`, 'Siftahı karşılıklı yapın.', 'good'),
+      C(lt(sh.lineId).svc ? 'Çiçeği kapının önüne, herkesin göreceği yere koy' : 'Çiçeği vitrine koy', 'Dükkan şenlensin.', 'neutral'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        relAll(sh, 4);
+        return [`${String(c.nbr).split(' ')[0]} iki çay içti, mahallenin kimin nesi olduğunu tek tek anlattı. Komşularla aran şimdiden iyi.`, 'good'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 300), 'other');
+        relAll(sh, 6);
+        rep(sh, 1);
+        return [`Öğleden sonra sen de onun dükkanında siftah yaptın. Esnaf arasında "bu yeni gelen adet bilir" diye konuşuldu.`, 'good'];
+      }
+      aw(sh, 2);
+      return ['Çiçek kapıdan girenlerin gözüne çarpıyor. "Hayırlı olsun" diyen çok oldu.', 'good'];
+    },
+  },
+  {
+    id: 'veresiye',
+    ok: (s, sh) => sh.lineId !== 'emlak',
+    text: (s, sh, c) => `İlk müşterin ${c.name} ${lt(sh.lineId).did}, sonra ceplerini yokladı: "Eyvah, cüzdanı evde unutmuşum. Yarın getirsem olur mu?" Eski esnaf "siftah veresiye olmaz" der.`,
+    choices: () => [
+      C('"Siftah peşin olur" de, gönlünü al', 'Gelenek.', 'neutral'),
+      C('Yaz, yarın getirir', 'Güven.', 'good'),
+      C('"Hayırlı olsun, benden olsun" de', 'İlk müşteriye ikram.', 'good'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        rep(sh, 1);
+        return [`${first(c)} güldü: "Haklısın, adettir." Köşedeki bankamatikten çekip geldi. Siftah peşin yapıldı.`, 'good'];
+      }
+      if (i === 1) {
+        if (chance(0.85)) {
+          rep(sh, 3);
+          return [`${first(c)} ertesi sabah ilk iş gelip borcunu ödedi, yanında bir kutu lokum getirdi: "Güvendin, unutmam."`, 'good'];
+        }
+        return [`${first(c)} bir daha görünmedi. Siftahın parası gitti ama küçük bir para; eskilerin sözü aklına geldi.`, 'neutral'];
+      }
+      spend(s, P(s, 150), 'marketing');
+      aw(sh, 3);
+      return [`${first(c)} mahcup oldu, sonra herkese "yeni açılan yerde ikram ettiler" diye anlattı.`, 'good'];
+    },
+  },
+  {
+    id: 'bozuk',
+    ok: (s, sh) => sh.lineId !== 'emlak',
+    text: (s, sh, c) => `İlk müşterin ${c.name} ${lt(sh.lineId).did}, cüzdanından büyük bir banknot çıkardı. Kasa daha bomboş, üstünü verecek bozuk paran yok.`,
+    choices: (s, sh, c) => [
+      C('Yan dükkana koşup bozdur', 'Komşudan yardım.', 'good'),
+      C('"Üstü sonra kalsın, yine gelirsin" de', 'Müşteri bağlar.', 'good'),
+      C('Tutarı yuvarla, indirim yap', 'Küçük bir kayıp.', 'neutral'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        relAll(sh, 3);
+        return [`Yan dükkan bozuk parayı verirken güldü: "Herkesin ilk günü böyle olur." ${first(c)} de bu telaşı sevdi.`, 'good'];
+      }
+      if (i === 1) {
+        if (sh.regulars !== undefined) sh.regulars = clamp(sh.regulars + 2, 0, 100);
+        rep(sh, 1);
+        return [`${first(c)} ertesi gün yine geldi: "Hesabım vardı burada." İlk müdavimin belli oldu.`, 'good'];
+      }
+      spend(s, P(s, 60), 'other');
+      rep(sh, 1);
+      return [`${first(c)} "bereketli olsun" deyip gitti. Kasaya bir kenara bozukluk ayırmayı not ettin.`, 'neutral'];
+    },
+  },
+  {
+    id: 'muhtar',
+    text: (s, sh, c) => `${getNb(sh.nbId).name} muhtarı ${first(c)} ${c.who === 'Teyze' ? 'Hanım' : 'Bey'} uğradı, ${lt(sh.lineId).visit}: "Mahallemize hoş geldin. Siftah muhtardan olsun ki herkes duysun."`,
+    choices: () => [
+      C('Muhtarlık panosu için ilan bırak', 'Herkes görür.', 'good'),
+      C('Mahalle derneğine bağış sözü ver', 'İtibar ama masraf.', 'neutral'),
+      C('Oturt, çay ikram et', 'Muhtar çok kişi tanır.', 'good'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        aw(sh, 4);
+        return ['İlanın muhtarlık panosunda. İkametgah almaya gelen de, emekli maaşını çekip dönen de görüyor.', 'good'];
+      }
+      if (i === 1) {
+        spend(s, P(s, 1000), 'marketing');
+        rep(sh, 3);
+        relAll(sh, 2);
+        return ['Muhtar derneğin toplantısında adını andı. Mahallede "hayırsever esnaf" diye anılmaya başladın.', 'good'];
+      }
+      rep(sh, 2);
+      aw(sh, 2);
+      return ['Muhtar iki çay içti, mahallenin dertlerini anlattı. Giderken "kim sorarsa seni söylerim" dedi.', 'good'];
+    },
+  },
+  {
+    id: 'cift',
+    text: (s, sh) =>
+      sh.lineId === 'emlak'
+        ? 'Mahalleye taşınmak isteyen genç bir çift ilk kira sözleşmeni imzaladı: "Biz de yeniyiz, ilk gün ilk müşteriniz olalım dedik."'
+        : `Bu hafta mahalleye taşınmış genç bir çift ${lt(sh.lineId).did}: "Biz de yeniyiz, ilk gün ilk müşteriniz olalım dedik."`,
+    choices: () => [
+      C('Hoş geldin indirimi yap', 'Müdavim kazandırır.', 'good'),
+      C('Mahalleyi tanıt, nereden ne alınır anlat', 'Güler yüz.', 'good'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        spend(s, P(s, 100), 'marketing');
+        if (sh.regulars !== undefined) sh.regulars = clamp(sh.regulars + 3, 0, 100);
+        return ['Çift çok sevindi: "Bundan sonra hep buradayız." Yeni taşınan komşularına da seni anlattılar.', 'good'];
+      }
+      rep(sh, 2);
+      relAll(sh, 2);
+      return ['Yarım saat sohbet ettiniz. Giderken komşu esnafın kapısına da uğradılar, "sizi o önerdi" dediler.', 'good'];
+    },
+  },
+  {
+    id: 'taksici',
+    ok: (s, sh) => sh.lineId !== 'emlak',
+    text: (s, sh, c) => `Durakta bekleyen taksici ${first(c)} aceleyle girdi, ${lt(sh.lineId).did}: "Siftahı ben yapayım, bugün benim de şansım açılsın!"`,
+    choices: () => [
+      C('Bol kazançlar dile, el sıkış', 'Esnaf esnafı anlar.', 'good'),
+      C('Durağa kartvizit bırak', 'Taksiciler herkese anlatır.', 'good'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        rep(sh, 2);
+        return [`Akşam ${first(c)} yine geçti, kornaya bastı: "Bugün dokuz sefer yaptım, siftahın uğurlu!"`, 'good'];
+      }
+      spend(s, P(s, 120), 'marketing');
+      aw(sh, 4);
+      return ['Durak çay ocağının duvarına kartvizitin asıldı. Müşteri arayana taksiciler seni tarif ediyor.', 'good'];
+    },
+  },
+  {
+    id: 'usta',
+    text: (s, sh, c) => `Mahallenin en eski esnaflarından ${c.who === 'Teyze' ? 'emekli terzi ' + first(c) + ' Hanım' : 'emekli usta ' + first(c) + ' Bey'} bastonuyla girdi, ${lt(sh.lineId).visit}, dükkanı baştan aşağı süzdü: "Yerin iyi. Ama bu işte ilk sene sabır ister evladım."`,
+    choices: () => [
+      C('Oturt, öğütlerini dinle', 'Tecrübe paha biçilmez.', 'good'),
+      C('Teşekkür et, aklında tutacağını söyle', 'Kısa ve kibar.', 'neutral'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        s.owner.experience += 30;
+        rep(sh, 1);
+        relAll(sh, 2);
+        return [`Bir saat konuştunuz: kimin borcunu geciktirdiği, hangi ${lt(sh.lineId).svc ? 'ustanın' : 'toptancının'} sözünde durduğu, mahallenin hangi gün kalabalık olduğu… Defterine not aldın.`, 'good'];
+      }
+      rep(sh, 1);
+      return ['"Hayırlı olsun" deyip gitti. Kapıda durup tabelana bir kez daha baktı.', 'neutral'];
+    },
+  },
+  {
+    id: 'cocuk',
+    ok: (s, sh) => !NO_KIDS.has(sh.lineId) && !lt(sh.lineId).svc,
+    text: () => 'Okul yolundaki iki küçük, harçlıklarını avuçlarında birleştirip tezgaha uzandı. Siftahın onların bozuk paralarıyla yapıldı.',
+    choices: () => [
+      C('Paranın üstünü büyük adam gibi say', 'Ciddiye alınmak hoşlarına gider.', 'good'),
+      C('Bir şeker ikram et', 'Anneleri de duyar.', 'good'),
+    ],
+    resolve: (s, sh, c, i) => {
+      if (i === 0) {
+        rep(sh, 2);
+        return ['Çocuklar üstü tek tek sayınca kıkırdadı. Akşam biri annesiyle gelip "bizim oğlan sizi çok sevmiş" dedi.', 'good'];
+      }
+      spend(s, P(s, 50), 'marketing');
+      aw(sh, 3);
+      return ['Şekerler okulda konuşuldu. Ertesi gün kapıda veliler de vardı.', 'good'];
+    },
+  },
+];
+const SIFTAH_MAP: Record<string, SiftahV> = Object.fromEntries(SIFTAH.map((v) => [v.id, v]));
 const stress = (s: GameState, d: number) => (s.owner.stress = clamp(s.owner.stress + d, 0, 100));
 const morale = (sh: Shop, d: number) => sh.staff.forEach((st) => (st.morale = clamp(st.morale + d, 0, 100)));
 const SERVICE = ['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'];
@@ -375,31 +588,25 @@ export const MORE_EVENTS: EventDef[] = [
     id: 'siftah',
     scope: 'shop',
     cooldown: 9999,
-    prepare: (s, sh) => ({ who: sh!.lineId === 'oto' || sh!.lineId === 'emlak' ? 'Amca' : 'Teyze' }),
-    build: (s, c, sh) => ({
-      title: 'Siftah!',
-      icon: '🪙',
-      text: `${ek(sh!.name, 'in')} ilk sabahı. Kapıda seni bekleyen yaşlı bir ${c.who.toLocaleLowerCase('tr-TR')} ${lt(sh!.lineId).did}, parayı uzatırken gülümsedi: "Siftah benden olsun evladım. Allah bereket versin, hayırlı işler."`,
-      choices: [
-        C('Parayı alnına sür, "bereketli olsun" de', 'Eski esnaf geleneği.', 'good'),
-        C(lt(sh!.lineId).carry, 'Güler yüz unutulmaz.', 'good'),
-        C(lt(sh!.lineId).svc ? 'İlk müşteriye bir ikram yap' : 'İlk müşteriye hediye olarak bir şey ekle', 'Küçük bir ikram.', 'good'),
-      ],
-    }),
-    resolve: (s, c, i, sh) => {
-      if (i === 0) {
-        rep(sh!, 2);
-        relAll(sh!, 2);
-        return [`${c.who} kahkahayı bastı: "Eski usul esnafsın sen!" Komşu esnaf da gülümseyerek el salladı. Bereketli bir başlangıç.`, 'good'];
-      }
-      if (i === 1) {
-        rep(sh!, 3);
-        return [`${c.who} kapıda durup arkasından dua etti. Akşam ${c.who === 'Amca' ? 'oğlu da' : 'gelini de'} ${lt(sh!.lineId).came} geldi.`, 'good'];
-      }
-      spend(s, P(s, 150), 'marketing');
-      aw(sh!, 3);
-      return [`${c.who} ${lt(sh!.lineId).svc ? 'ikramı' : 'hediyeyi'} görünce çok sevindi, mahalledeki herkese anlatacağını söyledi.`, 'good'];
+    // her oyunda başka bir ilk müşteri
+    prepare: (s, sh) => {
+      const list = SIFTAH.filter((v) => !v.ok || v.ok(s, sh!));
+      const v = pick(list);
+      const who = sh!.lineId === 'oto' || sh!.lineId === 'emlak' ? 'Amca' : chance(0.65) ? 'Teyze' : 'Amca';
+      const nbr = sh!.neighbors.length ? pick(sh!.neighbors) : null;
+      return {
+        v: v.id,
+        who,
+        name: `${pick(who === 'Teyze' ? FEMALE_NAMES : MALE_NAMES)} ${pick(SURNAMES)}`,
+        nbr: nbr?.name ?? 'Yan dükkandaki usta',
+        trade: nbr?.trade ?? 'komşu dükkan',
+      };
     },
+    build: (s, c, sh) => {
+      const v = SIFTAH_MAP[c.v as string] ?? SIFTAH[0];
+      return { title: 'Siftah!', icon: '🪙', text: `${ek(sh!.name, 'in')} ilk sabahı. ${v.text(s, sh!, c)}`, choices: v.choices(s, sh!, c) };
+    },
+    resolve: (s, c, i, sh) => (SIFTAH_MAP[c.v as string] ?? SIFTAH[0]).resolve(s, sh!, c, i),
   },
   // ---------- mesai ve personel ----------
   {

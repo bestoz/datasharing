@@ -24,6 +24,7 @@ import {
   unitCost,
   FAMILY_END,
   FAMILY_FULL,
+  discoverCap,
 } from './demand';
 import { dailyMacro, dayCtx, monthlyEconomy, updateWeather, type DayCtx } from './economy';
 import { checkEndings } from './endings';
@@ -164,7 +165,7 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
     const att = attractiveness(s, shop);
     share = marketShare(s, shop, att.A);
     const cap = capacity(s, shop);
-    const demandCust = Math.max(0, pot * share * gauss(1, 0.07));
+    const demandCust = Math.min(Math.max(0, pot * share * gauss(1, 0.07)), cap * discoverCap(s, shop));
     customers = Math.min(demandCust, cap);
     turned = Math.max(0, demandCust - customers);
     const plat = platformDemand(s, shop, pot * share, cap);
