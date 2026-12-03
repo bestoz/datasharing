@@ -3,7 +3,6 @@ import type { GameState } from '../types';
 import { castOf } from './cast';
 import { neighborAvg } from './demand';
 import { shopHours } from './hours';
-import { uid } from './util';
 
 export interface Badge {
   id: string;
@@ -56,13 +55,11 @@ export function checkAchievements(s: GameState): Badge[] {
     if (got[b.id] !== undefined) continue;
     if (b.check(s)) {
       got[b.id] = s.day;
+      // "Son olaylar"a yazılmaz: rozet zaten bildirim olarak çıkıyor ve patron penceresinde duruyor;
+      // ilk haftada listenin yarısını kaplıyordu
       fresh.push(b);
-      s.log.unshift({ id: uid(s, 'b'), day: s.day, title: `Yeni rozet: ${b.name}`, text: b.desc, type: 'good' });
     }
   }
-  if (fresh.length) {
-    s.flags.ach = got;
-    if (s.log.length > 250) s.log.length = 250;
-  }
+  if (fresh.length) s.flags.ach = got;
   return fresh;
 }

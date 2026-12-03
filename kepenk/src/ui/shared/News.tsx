@@ -9,7 +9,8 @@ export function NewsList({ g, shopId, limit = 3, title = 'Son olaylar' }: { g: G
   const [more, setMore] = useState(false);
   const fresh = useGame((s) => s.freshNews);
   const openShop = useGame((s) => s.openShop);
-  const all = shopId ? g.log.filter((l) => l.shopId === shopId) : g.log;
+  // eski kayıtlarda kalan rozet satırları da görünmesin
+  const all = (shopId ? g.log.filter((l) => l.shopId === shopId) : g.log).filter((l) => !l.title?.startsWith('Yeni rozet'));
   const items = all.slice(0, more ? 15 : limit);
   return (
     <div className="shop-news">

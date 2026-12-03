@@ -77,10 +77,7 @@ export default function MainMenu() {
             <Btn kind={auto ? 'normal' : 'primary'} onClick={() => setScreen('new')}>
               🆕 Yeni oyun
             </Btn>
-            <Btn onClick={() => setShowLoad(true)} disabled={!saves.length}>
-              Kayıt yükle
-            </Btn>
-            <Btn onClick={() => fileRef.current?.click()}>Dosyadan yükle</Btn>
+            <Btn onClick={() => setShowLoad(true)}>Kayıt yükle</Btn>
             <Btn onClick={() => setScen(true)}>Senaryolar</Btn>
             {history.length > 0 && <Btn onClick={() => setPast(true)}>Geçmiş oyunlar ({history.length})</Btn>}
             <Btn onClick={() => setHow(true)}>Nasıl oynanır?</Btn>
@@ -125,6 +122,7 @@ export default function MainMenu() {
       {showLoad && (
         <Modal title="Kayıt yükle" onClose={() => setShowLoad(false)}>
           <div className="col">
+            {!saves.length && <div className="muted small">Bu cihazda kayıtlı oyun yok. Başka bir cihazdan aktardığın kayıt dosyasını yükleyebilirsin.</div>}
             {saves.map((s) => (
               <button key={s.slot} className="choice" onClick={() => load(s.slot)}>
                 <b>
@@ -135,6 +133,7 @@ export default function MainMenu() {
                 </small>
               </button>
             ))}
+            <Btn onClick={() => fileRef.current?.click()}>Dosyadan yükle</Btn>
           </div>
         </Modal>
       )}
