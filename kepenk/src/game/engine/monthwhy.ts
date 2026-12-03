@@ -64,31 +64,36 @@ export function explainMonth(s: GameState, cur: MonthReport, prev: MonthReport, 
     const notes: string[] = [];
     if (before && before.cust > 0) {
       const pct = Math.round(((now.cust - before.cust) / before.cust) * 100);
-      if (Math.abs(pct) >= 3) notes.push(`müşteri ${pct > 0 ? '+' : '−'}%${Math.abs(pct)}`);
+      if (Math.abs(pct) >= 3 && Math.sign(pct) === Math.sign(dg)) notes.push(`müşteri ${pct > 0 ? '+' : '−'}%${Math.abs(pct)}`);
     }
-    if (before && now.rivals > before.rivals) {
+    // her not satışın değiştiği yönü açıklamalı: satış artmışken "kapalı kaldın" yazmak çelişkili okunur
+    if (before && now.rivals > before.rivals && dg < 0) {
       const fresh = s.competitors.filter((c) => c.openedDay > before.day - 1 && s.shops.some((sh) => sh.nbId === c.nbId && sh.lineId === c.lineId));
       notes.push(fresh.length ? `yakınına ${fresh[0].name} açıldı` : 'yeni rakip açıldı');
-    } else if (before && now.rivals < before.rivals) notes.push('bir rakip kapandı');
+    } else if (before && now.rivals < before.rivals && dg > 0) notes.push('bir rakip kapandı');
     // ekonomi notu sadece satışla aynı yönde değiştiyse
     if (before && Math.sign(PHASE_RANK[before.phase] - PHASE_RANK[now.phase]) === Math.sign(dg) && PHASE_RANK[now.phase] !== PHASE_RANK[before.phase]) notes.push(`ekonomi ${PHASE_NAME[now.phase]}`);
-    if (before && now.closed - before.closed >= 3) notes.push(`${now.closed} gün kapalı kaldın`);
-    if (cur.waste - prev.waste > Math.abs(dg) * 0.4 && cur.waste > prev.waste) notes.push('fire arttı');
+    const many = s.shops.length > 1;
+    if (before && now.closed - before.closed >= 3 && dg < 0) notes.push(many ? `dükkanlar toplam ${now.closed} gün kapalı kaldı` : `${now.closed} gün kapalı kaldın`);
+    else if (before && before.closed - now.closed >= 3 && dg > 0) notes.push(many ? `geçen ay dükkanlar toplam ${before.closed} gün kapalıydı` : `geçen ay ${before.closed} gün kapalıydın`);
+    if (cur.waste - prev.waste > Math.abs(dg) * 0.4 && cur.waste > prev.waste && dg < 0) notes.push('fire arttı');
     items.push({ label: 'Satış', amount: dg, note: notes.join(', ') || undefined });
   }
   // giderler
-  const cost = (label: string, key: keyof MonthReport, note?: string) => {
+  // up: not giderin arttığını mı (kâra etkisi eksi) azaldığını mı (artı) anlatıyor; ters yöndeyse yazılmaz
+  const cost = (label: string, key: keyof MonthReport, note?: string, up = true) => {
     const d = -((cur[key] as number) - (prev[key] as number));
-    items.push({ label, amount: d, note });
+    items.push({ label, amount: d, note: note && (up ? d < 0 : d > 0) ? note : undefined });
   };
   let wageNote: string | undefined;
+  let wageUp = true;
   if (before) {
     const dn = now.staff - before.staff;
     if (dn > 0) wageNote = `${dn} yeni eleman`;
-    else if (dn < 0) wageNote = `${-dn} kişi ayrıldı`;
+    else if (dn < 0) (wageNote = `${-dn} kişi ayrıldı`), (wageUp = false);
     else if (now.wageHead > before.wageHead * 1.04) wageNote = 'zamlar';
   }
-  cost('Maaşlar', 'wages', wageNote);
+  cost('Maaşlar', 'wages', wageNote, wageUp);
   cost('Kira', 'rent', before && now.rent > before.rent * 1.02 ? 'kira zammı' : undefined);
   cost('Faturalar', 'utilities');
   cost('Tamir', 'repairs');

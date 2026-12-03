@@ -56,7 +56,9 @@ export const ENDINGS: Record<string, EndingDef> = {
     icon: '🥀',
     story: (s) => [
       firstLine(s),
-      'Ama ticaret acımasızdı. Kira, maaşlar, tedarikçi borçları… Daha ilk yılın dolmadan hesaplar tutmaz oldu.',
+      s.flags.legacy
+        ? 'Ama ticaret acımasızdı. Kira, maaşlar, tedarikçi borçları… Devraldığın ilk yıl dolmadan hesaplar tutmaz oldu; ailenin yıllardır açık tuttuğu kepenk senin elinde indi.'
+        : 'Ama ticaret acımasızdı. Kira, maaşlar, tedarikçi borçları… Daha ilk yılın dolmadan hesaplar tutmaz oldu.',
       'Kepengi son kez indirirken komşu esnaf omzuna dokundu: “Herkes bir kere batar evlat. Asıl mesele yeniden açmak.”',
       'Belki bir gün, daha akıllıca, yeniden…',
     ],

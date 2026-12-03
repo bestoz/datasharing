@@ -6,7 +6,8 @@ import { stripEmoji } from './icons';
 /** Metin çocukların başındaki emojiyi temizle */
 export function clean(children: ReactNode): ReactNode {
   if (typeof children === 'string') return stripEmoji(children);
-  if (Array.isArray(children) && typeof children[0] === 'string') return [stripEmoji(children[0]), ...children.slice(1)];
+  // "kalite {n}" gibi parçalı metinde ilk parçanın sonundaki boşluk korunmalı, yoksa "kalite46" olur
+  if (Array.isArray(children) && typeof children[0] === 'string') return [stripEmoji(children[0]) + (children.length > 1 && /\s$/.test(children[0]) ? ' ' : ''), ...children.slice(1)];
   return children;
 }
 
