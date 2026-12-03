@@ -17,7 +17,7 @@ const BAD_SERVICE = new RegExp(`alışveriş|poşet|${RAF}|${W}koli|${W}stok|${W
 const BAD_FOOD = new RegExp(`alışveriş|${RAF}|etiket|poşetlerini`, 'i');
 const BAD_ESYA = new RegExp(`son kullanma|SKT|tadım|tadına|yiyecek|menü|mutfak|porsiyon|yemeğini`, 'i');
 const KIDS = /çocuk/i;
-const OK_PHRASES = /mal varlığı|mal oldu|iyi çocuk|kitap( ve gazete)? rafı|Üniversiteli bir çocuk|çocukları(na|n)?\b|Çocuklar yurt|Çocuk iş hayatından|bayram çocukları|Bayram çocukları|mahallenin çocukları|küçük bir çocuk|diye bir çocuk|tır mal|ithal mal|Kaybolan çocuk|kaybolan çocuk|Çocukların sevinç|Okul servisindeki çocuklar|Kitap rafı|Rafın ilk kitapları/gi;
+const OK_PHRASES = /mal varlığı|mal oldu|iyi çocuk|kitap( ve gazete)? rafı|Üniversiteli bir çocuk|çocukları(na|n)?\b|Çocuklar yurt|Çocuk iş hayatından|bayram çocukları|Bayram çocukları|mahallenin çocukları|küçük bir çocuk|diye bir çocuk|tır mal|ithal mal|Kaybolan çocuk|kaybolan çocuk|Çocukların sevinç|Okul servisindeki çocuklar|Kitap rafı|Rafın ilk kitapları|boyacı çocuk|Okul çağında bir çocuk|Çocuk montları/gi;
 const BAD_NOGOODS = /tedarik|toptan|kamyon|malın|stok|sevkiyat/i;
 const hits: Record<string, Set<string>> = {};
 /** olayın şansı hangi iş kollarında 0'dan büyük (iş koluna göre kapatılmış olayları ayırmak için) */

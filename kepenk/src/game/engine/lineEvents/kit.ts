@@ -9,7 +9,7 @@ import type { EventDef } from '../events';
 import { dayCtx, type DayCtx } from '../economy';
 import { rivalsOf } from '../demand';
 import { shopHours } from '../hours';
-import { hasTrait } from '../traits';
+import { eventMix, hasTrait } from '../traits';
 import { chance, clamp, earn, ek, fmtTL, P, pick, rand, spend } from '../util';
 
 export type Tone = 'good' | 'bad' | 'neutral' | 'risky';
@@ -155,8 +155,16 @@ function pickOut(out: LOut | LOut[]): LOut {
   return list[list.length - 1];
 }
 
-/** Bir iş kolu olayının ortalama günlük ihtimali (havuzdaki ağırlık 1 için) */
-export const BASE_CHANCE = 0.0042;
+/** denge betikleri için ortam değişkeniyle ayar (tarayıcıda process yok) */
+const tune = (k: string, def: number) => {
+  const v = typeof process !== 'undefined' ? process.env?.[k] : undefined;
+  return v ? Number(v) : def;
+};
+/** Bir iş kolu olayının ortalama günlük ihtimali (havuzdaki ağırlık 1 için).
+ *  Ölçüm (scripts/line_balance.ts): yılda ~10 iş kolu olayı, toplamın ~%17'si, servet ve iflas değişmiyor. */
+export const BASE_CHANCE = tune('LINE_BASE', 0.006);
+/** daha önce gelmiş olayın her tekrarında ihtimal çarpanı */
+const NOVELTY = tune('LINE_NOV', 0.1);
 
 /** Her oyunun kendi iş kolu karışımı: havuzun kabaca dörtte biri o oyunda nadir, dörtte biri sık gelir.
  *  eventMix ile birlikte aynı iş kolunu yeniden oynayan oyuncu başka olaylarla karşılaşır. */
@@ -165,7 +173,7 @@ export function lineMix(s: GameState, id: string) {
   if (!s.flags.mixSeed) return 1;
   for (let i = 0; i < id.length; i++) h = (Math.imul(h, 0x01000193) ^ id.charCodeAt(i)) >>> 0;
   const x = (h % 1000) / 1000;
-  return x < 0.25 ? 0.2 : x > 0.75 ? 1.7 : 1;
+  return x < 0.25 ? 0.45 : x > 0.75 ? 1.6 : 1;
 }
 
 export function buildLineEvent(e: LEv): EventDef {
@@ -173,19 +181,23 @@ export function buildLineEvent(e: LEv): EventDef {
   return {
     id: e.id,
     scope: 'shop',
-    cooldown: e.cd ?? 160,
+    cooldown: e.cd ?? tune('LINE_CD', 300),
     chance: (s, sh, d) => {
       if (!sh || !lines.has(sh.lineId)) return 0;
       if (e.harsh && s.day < 30) return 0;
       if (s.day < 10) return 0;
       if (e.when && !e.when(s, sh, d)) return 0;
-      return BASE_CHANCE * (e.w ?? 1) * lineMix(s, e.id);
+      // bu oyunda daha önce geldiyse her gelişte çok seyrekleşir: önce görülmemiş olaylar gelir
+      const seen = (s.flags.lvSeen as Record<string, number> | undefined)?.[e.id] ?? 0;
+      return (BASE_CHANCE * (e.w ?? 1) * lineMix(s, e.id) * Math.pow(NOVELTY, seen)) / eventMix(s, e.id);
     },
     prepare: (s, sh) => {
       if (!sh) return null;
       const texts = Array.isArray(e.text) ? e.text : [e.text];
       const choices = e.ch.map((c, i) => ({ c, i })).filter(({ c }) => !c.if || c.if(s, sh));
       if (!choices.length) return null;
+      const seen = (s.flags.lvSeen ??= {}) as Record<string, number>;
+      seen[e.id] = (seen[e.id] ?? 0) + 1;
       return { sl: slots(s, sh), ti: Math.floor(rand() * texts.length), idx: choices.map((x) => x.i) };
     },
     build: (s, ctx, sh) => {
