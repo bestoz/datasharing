@@ -232,7 +232,9 @@ export function checkEndings(s: GameState) {
   if (s.cash < -limit * 2.2 || s.overdraftStrikes >= 3) return finishGame(s, 'iflas');
   if (s.loans.some((l) => l.kind === 'tefeci' && l.missed >= 3)) return finishGame(s, 'tefeci');
   if (s.owner.criminalRecord >= 5) return finishGame(s, 'hapis');
-  if (!s.shops.length && s.cash < cheapestOpening(s) && !s.pendingEvents.length) return finishGame(s, s.cash < 0 ? 'iflas' : 'sifir');
+  // dükkansız ve parasız: ama büyük bir yatırımın sonucu bekleniyorsa onu görmeden bitirme
+  const awaiting = s.scheduled.some((x) => x.defId === 'mega_sonuc');
+  if (!s.shops.length && s.cash < cheapestOpening(s) && !s.pendingEvents.length && !awaiting) return finishGame(s, s.cash < 0 ? 'iflas' : 'sifir');
   if (s.day >= 365 * 20) return finishGame(s, 'zaman');
 }
 

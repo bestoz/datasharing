@@ -539,8 +539,7 @@ export function downgradeTier(s: GameState, shopId: string): Result {
   const from = line.tiers[sh.tier];
   const to = line.tiers[sh.tier - 1];
   const refund = Math.round(P(s, from.cost) * 0.25);
-  s.cash += refund;
-  s.month.income += refund;
+  s.cash += refund; // sermaye geri dönüşü: kazanç değil, vergiye girmez
   sh.rent = Math.round((sh.rent * to.rentMult) / from.rentMult);
   sh.tier -= 1;
   sh.invested = Math.max(0, sh.invested - P(s, from.cost) * 0.6);
@@ -582,7 +581,9 @@ export function closeShop(s: GameState, shopId: string, reason = 'Devredildi'): 
   let sev = 0;
   for (const st of sh.staff) sev += severance(s, st);
   s.cash += value - sev;
-  s.month.income += value;
+  // Devir bedelinin dükkana konan sermayeyi aşan kısmı kazançtır, vergiye o girer;
+  // gerisi sermayenin geri dönüşü (yoksa satışın %40'ı gelir vergisine gidiyordu).
+  s.month.income += Math.max(0, value - sh.invested);
   s.month.wages += sev;
   const dep = Math.round(sh.rent * 2);
   s.flags.deposits = Math.max(0, ((s.flags.deposits as number) ?? 0) - dep);

@@ -199,9 +199,9 @@ export const EXTRA_EVENTS: EventDef[] = [
     chance: (s, sh) => (sh && (s.econ.weather[sh.cityId] === 'yagmur' || s.econ.weather[sh.cityId] === 'saganak' || s.econ.weather[sh.cityId] === 'kar') ? 0.004 : 0.0002),
     prepare: (s) => ({ amount: P(s, randInt(10, 30) * 1000) }),
     build: (s, c, sh) => ({
-      title: 'Müşteri kaydı düştü',
+      title: 'Müşteri kayıp düştü',
       icon: '🩼',
-      text: `Islak zeminde kayan yaşlı bir müşteri bileğini burktu. Oğlu ${fmtTL(c.amount)} tazminat istiyor, yoksa dava açacakmış.`,
+      text: `Islak zeminde kayan yaşlı bir teyze bileğini burktu. Oğlu ${fmtTL(c.amount)} tazminat istiyor, yoksa dava açacakmış.`,
       choices: [
         sh!.addons.includes('sigorta') ? C('🛡️ Sigortaya bildir', 'Mali sorumluluk teminatı karşılar.', 'good') : C(`💵 Tazminatı öde (${fmtTL(c.amount)})`, '', 'neutral'),
         C('💐 Hastane ziyareti yap, gönlünü al', 'Belki vazgeçer.', 'neutral'),

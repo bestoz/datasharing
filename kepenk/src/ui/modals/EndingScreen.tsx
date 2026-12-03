@@ -98,7 +98,16 @@ export default function EndingScreen() {
 function HeirModal({ g, onClose }: { g: GameState; onClose: () => void }) {
   const startHeir = useGame((s) => s.startHeir);
   const [gender, setGender] = useState<'kadin' | 'erkek'>(() => (Math.random() < 0.5 ? 'kadin' : 'erkek'));
-  const [names] = useState(() => ({ kadin: FEMALE_NAMES[Math.floor(Math.random() * FEMALE_NAMES.length)], erkek: MALE_NAMES[Math.floor(Math.random() * MALE_NAMES.length)] }));
+  const [names] = useState(() => {
+    // çocuğa annesinin/babasının (ya da dedesinin) adı önerilmesin
+    const taken = new Set([g.owner.name, (g.flags.legacy as { parent?: string } | undefined)?.parent ?? ''].map((n) => n.trim().split(/\s+/)[0]));
+    const one = (list: readonly string[]) => {
+      const ok = list.filter((n) => !taken.has(n));
+      const pool = ok.length ? ok : list;
+      return pool[Math.floor(Math.random() * pool.length)];
+    };
+    return { kadin: one(FEMALE_NAMES), erkek: one(MALE_NAMES) };
+  });
   const [name, setName] = useState('');
   const [shopId, setShopId] = useState(() => defaultHeirShop(g)?.id ?? g.shops[0].id);
   const pv = heirPreview(g, shopId);
