@@ -1,4 +1,5 @@
 import { getCity, getNb } from '../data/cities';
+import { graffitiFactor } from './graffiti';
 import { DECOR_MAP, SIGN_MAP } from '../data/decor';
 import { getLine } from '../data/lines';
 import { SUPPLIER_MAP } from '../data/suppliers';
@@ -280,6 +281,7 @@ export function attractiveness(s: GameState, shop: Shop): AttractParts {
   const neighF = 0.94 + 0.14 * (neighborAvg(shop) / 100);
   let otherF = 1;
   if (shop.windowsBroken) otherF *= 0.85;
+  otherF *= graffitiFactor(shop);
   if (shop.flooded > 0) otherF *= 0.85;
   if (shop.addons.includes('sadakat')) otherF *= 1.06;
   if (shop.addons.includes('klima') && (s.econ.weather[shop.cityId] === 'sicak')) otherF *= 1.06;

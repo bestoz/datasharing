@@ -404,6 +404,7 @@ export function maintainDecor(s: GameState, shopId: string): Result {
   spend(s, cost, 'repairs');
   sh.decor.condition = 100;
   sh.windowsBroken = false;
+  if (sh.graffiti?.kind === 'tag') sh.graffiti = undefined;
   return ok('Boya badana yapıldı, dükkan yeni gibi.');
 }
 
@@ -420,6 +421,7 @@ export function restyle(s: GameState, shopId: string, styleId: string): Result {
   spend(s, cost, 'investment');
   sh.invested += cost * 0.7;
   sh.decor = { style: styleId, condition: 100 };
+  sh.graffiti = undefined;
   sh.closedUntil = s.day + 5;
   sh.closedReason = 'Dekorasyon yenileniyor';
   sh.windowsBroken = false;

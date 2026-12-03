@@ -58,6 +58,7 @@ export function sceneModel(g: GameState, shop: Shop): SceneModel {
     delivery: shop.orders.some((o) => o.arriveDay === g.day + 1),
     brandColor: shop.usesBrand && g.company.brand.registered ? g.company.brand.color : undefined,
     seed: hash,
+    graffiti: shop.graffiti,
     city: shop.cityId,
     ownerSpot: ownerSpot(g, shop),
     openH: shopHours(shop).open,

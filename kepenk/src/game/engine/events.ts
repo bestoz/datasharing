@@ -20,6 +20,7 @@ import { eventMix } from './traits';
 import { COUNTER_EVENTS } from './events_counter';
 import { COMPLIANCE_EVENTS } from './compliance';
 import { LINE_EVENTS } from './lineEvents';
+import { GRAFFITI_EVENTS } from './graffiti';
 import { PLATFORMS, joinPlatform } from './b2b';
 import { addLog, chance, clamp, fmtTL, P, pick, rand, randInt, randRange, spend, earn, uid, shuffle, hitap, diff, ek } from './util';
 
@@ -3149,7 +3150,7 @@ export const EVENTS: EventDef[] = [
   },
 ];
 
-EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS, ...ADVICE_EVENTS, ...LINE_EVENTS);
+EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS, ...ADVICE_EVENTS, ...LINE_EVENTS, ...GRAFFITI_EVENTS);
 export const EVENT_MAP: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 
 // ======================================================================

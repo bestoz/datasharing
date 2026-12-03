@@ -45,6 +45,8 @@ export interface SceneModel {
   openH?: number;
   closeH?: number;
   night?: boolean; // içeride hesaplanır
+  /** kepenkte sprey boya: karalama kat sayısı ya da sanatsal kepenk resmi */
+  graffiti?: { kind: 'tag' | 'mural'; n: number; seed: number };
 }
 
 export interface Walker {
@@ -732,13 +734,124 @@ function partialShutter(c: CanvasRenderingContext2D, b: Box, k: number) {
   rect(c, b.x, b.y + h - 1, b.w, 1, '#5d646b');
 }
 
-function shutter(c: CanvasRenderingContext2D, b: Box, label: string) {
+function shutter(c: CanvasRenderingContext2D, b: Box, label: string, art?: SceneModel['graffiti'], part = 0) {
   rect(c, b.x, b.y, b.w, b.h, '#8a9199');
   for (let y = b.y; y < b.y + b.h; y += 2) rect(c, b.x, y, b.w, 1, '#a3aab1');
+  if (art?.kind === 'mural') muralArt(c, b, art.seed, part, !!label);
   if (label) {
     const l = fitText(label, b.w - 6);
     rect(c, b.x + 2, b.y + Math.floor(b.h / 2) - 4, b.w - 4, 9, '#f5f0e6');
     drawText(c, l, b.x + Math.floor((b.w - textWidth(l)) / 2), b.y + Math.floor(b.h / 2) - 2, '#c0392b');
+  }
+  if (art?.kind === 'tag') sprayTags(c, b, part ? 1 : art.n, art.seed + part, !!label);
+}
+
+// ---------- grafiti ----------
+/** sahnenin genel rastgelesini bozmadan, dükkana sabit grafiti için yerel rastgele */
+function gRand(seed: number) {
+  let a = seed >>> 0 || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const SPRAY = ['#ff4fa3', '#2ee6a6', '#ffd23f', '#a66cff', '#ff4d4d', '#45b3ff', '#f8f8f8'];
+const TAG_WORDS = ['KAOS', 'REİS', 'NEO', 'ZEY', 'KRAL', 'ASİ', 'GECE', 'TUFAN'];
+
+/** Sprey boya yazılar: koyu kontur, parlak dolgu, akıntı damlaları ve karalama çizgileri */
+function sprayTags(c: CanvasRenderingContext2D, b: Box, n: number, seed: number, label: boolean) {
+  const rr = gRand(seed);
+  const pickc = () => SPRAY[Math.floor(rr() * SPRAY.length)];
+  for (let k = 0; k < n; k++) {
+    const col = pickc();
+    let word = TAG_WORDS[Math.floor(rr() * TAG_WORDS.length)];
+    while (textWidth(word) > b.w - 3 && word.length > 1) word = word.slice(0, -1);
+    const w = textWidth(word);
+    const x = b.x + 1 + Math.floor(rr() * Math.max(1, b.w - w - 2));
+    // ortada kapalı yazısı varsa üst ve alt şeride yaz
+    const y = label ? (k % 2 === 0 ? b.y + 1 : b.y + b.h - 6) : b.y + 1 + Math.floor(rr() * Math.max(1, b.h - 7));
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) drawText(c, word, x + dx, y + dy, '#1d1b26');
+    drawText(c, word, x, y, col);
+    // akıntılar
+    for (let d = 0; d < 3; d++) {
+      const len = 1 + Math.floor(rr() * 4);
+      const dx = x + Math.floor(rr() * w);
+      const top = y + 5;
+      const room = b.y + b.h - top;
+      if (room > 0) rect(c, dx, top, 1, Math.min(len, room), col);
+    }
+    // altını çizen karalama ya da ok
+    const col2 = pickc();
+    const ly = Math.min(b.y + b.h - 1, y + 7);
+    if (ly < b.y + b.h && (!label || k % 2 === 1 || b.h < 14)) {
+      let yy = ly;
+      for (let xx = x; xx < Math.min(b.x + b.w - 1, x + w + 3); xx++) {
+        if (rr() < 0.3) yy = clampY(yy + (rr() < 0.5 ? -1 : 1), b.y, b.y + b.h - 1);
+        px(c, xx, yy, col2);
+      }
+    }
+  }
+  // birkaç sprey zerresi
+  for (let i = 0; i < 6 + n * 4; i++) px(c, b.x + Math.floor(rr() * b.w), b.y + Math.floor(rr() * b.h), pickc());
+}
+const clampY = (v: number, a: number, z: number) => Math.max(a, Math.min(z, v));
+
+/** Sanatçının yaptığı renkli kepenk resmi: gün batımı, çiçekler ya da geometrik desen */
+function muralArt(c: CanvasRenderingContext2D, b: Box, seed: number, part: number, label: boolean) {
+  // pencere ve kapı aynı resmin parçaları: tema ortak, ayrıntı parçaya göre
+  const theme = Math.floor(gRand(seed)() * 3);
+  const rr = gRand(seed + part * 101);
+  if (theme === 0) {
+    const sky = ['#ff6b6b', '#ff8e5e', '#ffb35c', '#ffd56b'];
+    const half = Math.floor(b.h * 0.6);
+    for (let y = 0; y < half; y++) rect(c, b.x, b.y + y, b.w, 1, sky[Math.floor((y / half) * sky.length)]);
+    const sx = b.x + 4 + Math.floor(rr() * Math.max(1, b.w - 14));
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (dx * dx + dy * dy <= 10) px(c, sx + dx + 3, b.y + half - 1 + dy, '#fff3b0');
+    for (let y = half; y < b.h; y++) rect(c, b.x, b.y + y, b.w, 1, y % 3 === 0 ? '#3d8bd9' : '#2a5fa8');
+    for (let x = b.x; x < b.x + b.w; x += 4) px(c, x + ((x >> 2) % 2), b.y + half + 1 + ((x >> 3) % 3), '#cfe8ff');
+  } else if (theme === 1) {
+    rect(c, b.x, b.y, b.w, b.h, '#1fb5a8');
+    for (let y = b.y; y < b.y + b.h; y += 3) rect(c, b.x, y, b.w, 1, '#22c1b3');
+    const petals = ['#ff5d8f', '#ffd23f', '#ffffff', '#a66cff', '#ff8a3d'];
+    const count = Math.max(2, Math.floor(b.w / 9));
+    for (let i = 0; i < count; i++) {
+      const fx = b.x + 3 + Math.floor((i + rr() * 0.6) * (b.w - 6) / count);
+      // ortada KAPALI yazısı varsa çiçekler üst bantta açsın
+      const fy = label ? b.y + 2 + Math.floor(rr() * Math.max(1, b.h / 2 - 8)) : b.y + 4 + Math.floor(rr() * Math.max(1, b.h - 8));
+      const pc = petals[Math.floor(rr() * petals.length)];
+      rect(c, fx, fy + 3, 1, b.y + b.h - fy - 3, '#167a4f');
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) px(c, fx + dx, fy + dy, pc);
+      px(c, fx, fy, '#ffe066');
+    }
+  } else {
+    const cols = ['#ff4fa3', '#ffd23f', '#2ee6a6', '#45b3ff', '#a66cff'];
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) px(c, b.x + x, b.y + y, cols[Math.floor((b.x + x + y * 1.3 + seed) / 6) % cols.length]);
+    for (let y = b.y; y < b.y + b.h; y += 2) rect(c, b.x, y, b.w, 1, 'rgba(0,0,0,0.12)');
+  }
+  // kepenk lamelleri resmin üstünde de belli olsun
+  for (let y = b.y + 1; y < b.y + b.h; y += 2) rect(c, b.x, y, b.w, 1, 'rgba(0,0,0,0.10)');
+}
+
+/** Kepenk açıkken yazılar yan duvarlarda kalır */
+function wallTags(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, g: NonNullable<SceneModel['graffiti']>) {
+  const rr = gRand(g.seed + 7);
+  if (g.kind === 'mural') {
+    const cols = ['#ff4fa3', '#ffd23f', '#2ee6a6', '#45b3ff', '#a66cff'];
+    for (let yy = 0; yy < h; yy++) rect(c, x, y + yy, w, 1, cols[Math.floor((yy + g.seed) / 3) % cols.length]);
+    return;
+  }
+  for (let k = 0; k < Math.min(3, g.n) * 6; k++) {
+    const col = SPRAY[Math.floor(rr() * SPRAY.length)];
+    let xx = x + Math.floor(rr() * w);
+    let yy = y + 2 + Math.floor(rr() * (h - 4));
+    for (let i = 0; i < 3 + Math.floor(rr() * 3); i++) {
+      px(c, xx, yy, col);
+      xx = Math.max(x, Math.min(x + w - 1, xx + (rr() < 0.5 ? -1 : 1)));
+      yy = Math.max(y, Math.min(y + h - 1, yy + (rr() < 0.6 ? 1 : -1)));
+    }
   }
 }
 
@@ -813,9 +926,13 @@ export function drawScene(c: CanvasRenderingContext2D, m: SceneModel, st: SceneS
   rect(c, win.x - 1, win.y - 1, win.w + 2, win.h + 2, pal.trim);
   rect(c, door.x - 1, door.y - 1, door.w + 2, door.h + 1, pal.trim);
   if (m.closed) {
-    shutter(c, win, m.closedReason || 'KAPALI');
-    shutter(c, door, '');
+    shutter(c, win, m.closedReason || 'KAPALI', m.graffiti);
+    shutter(c, door, '', m.graffiti, 1);
   } else {
+    if (m.graffiti) {
+      wallTags(c, x0, 80, 4, 20, m.graffiti);
+      wallTags(c, door.x + door.w + 1, 80, x0 + bw - door.x - door.w - 1, 20, { ...m.graffiti, seed: m.graffiti.seed + 3 });
+    }
     interior(c, m, win, t);
     staffInside(c, m, win, t);
     glass(c, m, win);

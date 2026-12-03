@@ -250,6 +250,8 @@ export interface Shop {
   usesBrand: boolean;
   relocateDeadline: number; // kentsel dönüşüm vb. (0 = yok)
   windowsBroken: boolean;
+  /** kepenkteki sprey boya: karalama (n kat) ya da sanatsal kepenk resmi */
+  graffiti?: { kind: 'tag' | 'mural'; n: number; seed: number };
   flooded: number; // su hasarı günleri
   invested: number; // toplam yatırım (değer hesabı)
   lastTheft: number;

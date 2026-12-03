@@ -18,6 +18,7 @@ import { SOCIAL_MANAGERS, setSocial, type SocialManager } from '../../game/engin
 import { shopValue } from '../../game/engine/finance';
 import { ownerSpot, spotText } from '../../game/engine/ownerSpot';
 import * as M from '../../game/engine/midgame';
+import { cleanGraffiti, cleanGraffitiCost } from '../../game/engine/graffiti';
 import { traitsOf } from '../../game/engine/traits';
 import { PERSONA } from '../../game/engine/rivals';
 import { CAST_INFO, castOf, relWord } from '../../game/engine/cast';
@@ -928,6 +929,17 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
               </Btn>
             </div>
             <Bar value={shop.decor.condition} tone="auto" label={<><span>Bakım durumu</span><span>{Math.round(shop.decor.condition)}%</span></>} />
+            {shop.graffiti?.kind === 'tag' && (
+              <div className="row between" style={{ boxShadow: 'inset 3px 0 0 var(--bad)', paddingLeft: 8 }}>
+                <span className="small">
+                  <b className="bad">Kepenkte sprey boya var.</b> Müşteri bakımsız dükkan sanıyor (talep -%{Math.round(3 * Math.min(3, shop.graffiti.n))}); bırakırsan yenisi gelir.
+                </span>
+                <Btn small kind="primary" disabled={g.cash < cleanGraffitiCost(g, shop)} onClick={() => act((s) => cleanGraffiti(s, shop.id))}>
+                  Temizlet ({fmtTL(cleanGraffitiCost(g, shop))})
+                </Btn>
+              </div>
+            )}
+            {shop.graffiti?.kind === 'mural' && <span className="small good">Kepengin üstünde sanatçının yaptığı renkli bir resim var: yoldan geçenler durup bakıyor, karalayan da çıkmıyor.</span>}
             <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}>
               {DECOR_STYLES.map((d) => {
                 const fit = d.appeal[nb.pp - 1];
