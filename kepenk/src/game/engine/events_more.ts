@@ -732,38 +732,6 @@ export const MORE_EVENTS: EventDef[] = [
     },
   },
   {
-    id: 'grafiti',
-    scope: 'shop',
-    cooldown: 200,
-    chance: (s, sh) => (sh ? 0.0008 * (getNb(sh.nbId).crime + 1) / 3 : 0),
-    build: (s, c, sh) => ({
-      title: 'Kepenge yazı yazılmış',
-      icon: '🎨',
-      text: `Sabah kepengi kaldırırken gördün: biri gece kepengin üstüne sprey boyayla kocaman yazılar yazmış.`,
-      choices: [
-        C(`Boyacı çağır, temizlensin (${fmtTL(P(s, 2500))})`, '', 'neutral'),
-        C(`Mahalledeki gence duvar resmi yaptır (${fmtTL(P(s, 7000))})`, 'Belki ilgi çeker.', 'good'),
-        C('Bırak öyle kalsın', 'Dükkan bakımı düşer.', 'bad'),
-      ],
-    }),
-    resolve: (s, c, i, sh) => {
-      if (i === 0) {
-        spend(s, P(s, 2500), 'repairs');
-        return ['Kepenk pırıl pırıl oldu. Bir dahaki sefere kamera mı taksan diye düşünüyorsun.', 'neutral'];
-      }
-      if (i === 1) {
-        spend(s, P(s, 7000), 'marketing');
-        if (chance(0.65)) {
-          aw(sh!, 6);
-          return ['Genç ressam kepengine mahallenin eski halini çizdi. İnsanlar önünde fotoğraf çekiliyor, sosyal medyada paylaşılıyor.', 'good'];
-        }
-        return ['Resim fena olmadı ama kimse pek dikkat etmedi. En azından yazılar kapandı.', 'neutral'];
-      }
-      sh!.decor.condition = clamp(sh!.decor.condition - 8, 0, 100);
-      return ['Yazılar duruyor. Dükkan bakımsız görünüyor, müşteriler fark ediyor.', 'bad'];
-    },
-  },
-  {
     id: 'unutulan_canta',
     scope: 'shop',
     minor: true,

@@ -127,10 +127,11 @@ function applyOut(s: GameState, sh: Shop, o: LOut): number {
     if (o.cash > 0) earn(s, amt, 'revenue');
     else spend(s, amt, o.equip || o.decor ? 'repairs' : 'other');
   }
-  if (o.rep) sh.reputation = clamp(sh.reputation + o.rep, 0, 100);
-  if (o.aw) sh.awareness = clamp(sh.awareness + o.aw, 0, 100);
-  if (o.reg) sh.regulars = clamp((sh.regulars ?? 0) + o.reg, 0, 100);
-  if (o.boost) sh.campaigns.push({ id: `lev${s.day}-${Math.floor(rand() * 1e6)}`, kind: 'olay', until: s.day + (o.days ?? 30), boost: 1 + o.boost, discount: 0 });
+  const soft = (v: number) => (v > 0 ? v * SOFT : v);
+  if (o.rep) sh.reputation = clamp(sh.reputation + soft(o.rep), 0, 100);
+  if (o.aw) sh.awareness = clamp(sh.awareness + soft(o.aw), 0, 100);
+  if (o.reg) sh.regulars = clamp((sh.regulars ?? 0) + soft(o.reg), 0, 100);
+  if (o.boost) sh.campaigns.push({ id: `lev${s.day}-${Math.floor(rand() * 1e6)}`, kind: 'olay', until: s.day + (o.days ?? 30), boost: 1 + soft(o.boost), discount: 0 });
   if (o.stress) s.owner.stress = clamp(s.owner.stress + o.stress, 0, 100);
   if (o.morale) sh.staff.forEach((x) => (x.morale = clamp(x.morale + o.morale!, 0, 100)));
   if (o.equip) sh.equipment.condition = clamp(sh.equipment.condition + o.equip, 0, 100);
@@ -161,8 +162,13 @@ const tune = (k: string, def: number) => {
   return v ? Number(v) : def;
 };
 /** Bir iş kolu olayının ortalama günlük ihtimali (havuzdaki ağırlık 1 için).
- *  Ölçüm (scripts/line_balance.ts): yılda ~10 iş kolu olayı, toplamın ~%17'si, servet ve iflas değişmiyor. */
-export const BASE_CHANCE = tune('LINE_BASE', 0.006);
+ *  İş kolu olayları genel olayların yerini almaz, boş günleri doldurur (events.ts rollSide).
+ *  Ölçüm (scripts/line_balance.ts 24 8, 715 olay): oyun-yılında ~13 iş kolu olayı, tekrar oranı ~%7,
+ *  servet farkı ölçüm gürültüsü içinde (~%1), iyi oyuncunun iflası biraz azalır, dikkatsiz oyuncununki artar. */
+export const BASE_CHANCE = tune('LINE_BASE', 0.009);
+/** Olumlu itibar/bilinirlik/müdavim/talep etkilerinin çarpanı. 1'de iyi seçim yapan oyuncu ~%6 zenginleşip
+ *  iflaslar üçte bir azalıyordu; olayların asıl etkisi paradan değil bu birikimden geliyor. */
+const SOFT = tune('LINE_SOFT', 0.5);
 /** daha önce gelmiş olayın her tekrarında ihtimal çarpanı */
 const NOVELTY = tune('LINE_NOV', 0.1);
 
@@ -181,6 +187,7 @@ export function buildLineEvent(e: LEv): EventDef {
   return {
     id: e.id,
     scope: 'shop',
+    side: true,
     cooldown: e.cd ?? tune('LINE_CD', 300),
     chance: (s, sh, d) => {
       if (!sh || !lines.has(sh.lineId)) return 0;
@@ -269,3 +276,12 @@ export const or =
   (...cs: Cond[]): Cond =>
   (s, sh, d) =>
     cs.some((c) => c(s, sh, d));
+/** name özel günü bitmiş, en fazla within gün önce sona ermiş (bayram ertesi gibi) */
+export const after =
+  (name: string, within: number): Cond =>
+  (s, sh, d) => {
+    if (!d) return true;
+    if (d.special.includes(name)) return false;
+    for (let i = 1; i <= within; i++) if (dayCtx(d.day - i).special.includes(name)) return true;
+    return false;
+  };

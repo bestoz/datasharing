@@ -15,6 +15,17 @@ const seeds = Number(seedsArg);
 const CASH = 850000;
 const ALL = [...EVENTS];
 const isLine = (id: string) => id.startsWith('lv_');
+// motorun bazı yerleri Math.random kullanıyor: karşılaştırma gürültüsüz olsun diye onu da tohumla
+const seedMath = (seed: number) => {
+  let a = seed >>> 0;
+  Math.random = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
 
 function run(withLine: boolean) {
   EVENTS.length = 0;
@@ -27,6 +38,7 @@ function run(withLine: boolean) {
     for (const nb of pickNb) {
       for (let seed = 1; seed <= seeds; seed++) {
         setSeed(seed * 7919 + nb.id.length * 31);
+        seedMath(seed * 104729 + nb.id.length * 17);
         const s = newGame({ ownerName: 'Test', gender: 'erkek', backstoryId: 'kidem', startCash: CASH, startDebt: 0, cityId: nb.cityId, nbId: nb.id, lineId: line.id, shopName: 'Test', decorStyle: 'klasik', companyName: 'Test', sign: 'boya', difficulty: 'normal' } as never);
         const stats = { events: 0, byTone: {} as Record<string, number> };
         const seen = new Map<string, number>();

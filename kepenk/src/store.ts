@@ -249,7 +249,8 @@ export const useGame = create<Store>()(
         advanceDay(st.game);
         if (st.game.day !== dayBefore && !st.game.ending) badges = checkAchievements(st.game).map((b) => b.name);
         // bir olay varken ya da yeni çözülmüşken bildirim gösterme: önce sonucu görsün
-        const calm = !st.game.pendingEvents.length && st.game.day - ((st.game.flags.lastEventDay as number) ?? -99) >= 2;
+        const lastEv = Math.max((st.game.flags.lastEventDay as number) ?? -99, (st.game.flags.lastSideDay as number) ?? -99);
+        const calm = !st.game.pendingEvents.length && st.game.day - lastEv >= 2;
         if (st.game.day !== dayBefore && calm) {
           const sn = checkScenario(st.game);
           const n = sn ? { ...sn, cta: 'Tamam' } : checkUnlocks(st.game);

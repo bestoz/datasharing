@@ -32,6 +32,8 @@ export interface EventDef {
   id: string;
   scope: 'shop' | 'global';
   minor?: boolean;
+  /** iş kolu olayı: karar penceresini harcamaz, genel olayın gelmediği boş günleri doldurur */
+  side?: boolean;
   auto?: number;
   silent?: boolean;
   cooldown?: number;
@@ -3203,7 +3205,8 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
   const view = def.build(s, full, sh);
   const inst: EventInstance = { uid: uid(s, 'ev'), defId, shopId: sh?.id, ctx: full, ...view, day: s.day };
   s.pendingEvents.push(inst);
-  s.flags.lastEventDay = s.day;
+  if (def.side) s.flags.lastSideDay = s.day;
+  else s.flags.lastEventDay = s.day;
   return true;
 }
 
@@ -3251,30 +3254,41 @@ export function rollEvents(s: GameState, d: DayCtx) {
   const since = s.day - ((s.flags.lastEventDay as number) ?? 3);
   const gap = eventGap(s);
   if (since < gap) return;
-  const cands: { def: EventDef; sh?: Shop; p: number }[] = [];
+  const cands: Cand[] = [];
+  const side: Cand[] = [];
   for (const def of EVENTS) {
     if (!def.chance) continue;
     if (inGrace(s, def.id)) continue;
+    const list = def.side ? side : cands;
     if (def.scope === 'global') {
       if ((s.cooldowns[def.id] ?? -1) > s.day) continue;
       const p = def.chance(s, undefined, d);
-      if (p > 0) cands.push({ def, p });
+      if (p > 0) list.push({ def, p });
     } else {
       for (const sh of s.shops) {
         if (sh.closedUntil > s.day) continue;
         if ((s.cooldowns[`${def.id}-${sh.id}`] ?? -1) > s.day) continue;
         const p = def.chance(s, sh, d) * eventMix(s, def.id);
-        if (p > 0) cands.push({ def, sh, p });
+        if (p > 0) list.push({ def, sh, p });
       }
     }
   }
   const total = cands.reduce((a, c) => a + c.p, 0);
-  if (total <= 0) return;
-  // olaysız geçen her gün bir sonraki olayın ihtimalini artırır: ne boğar ne sıkar
-  const over = since - gap;
-  let p = Math.min(total * diff(s).events, MAX_DAILY) * (1 + 0.35 * over);
-  p = Math.max(p, Math.min(0.5, (0.1 + 0.06 * over) * diff(s).events));
-  if (rand() >= Math.min(p, 0.55)) return;
+  if (total > 0) {
+    // olaysız geçen her gün bir sonraki olayın ihtimalini artırır: ne boğar ne sıkar
+    const over = since - gap;
+    let p = Math.min(total * diff(s).events, MAX_DAILY) * (1 + 0.35 * over);
+    p = Math.max(p, Math.min(0.5, (0.1 + 0.06 * over) * diff(s).events));
+    if (rand() < Math.min(p, 0.55)) {
+      pickCand(s, cands, total);
+      return;
+    }
+  }
+  rollSide(s, side);
+}
+
+type Cand = { def: EventDef; sh?: Shop; p: number };
+function pickCand(s: GameState, cands: Cand[], total: number) {
   let r = rand() * total;
   for (const c of cands) {
     r -= c.p;
@@ -3283,6 +3297,18 @@ export function rollEvents(s: GameState, d: DayCtx) {
       return;
     }
   }
+}
+
+/** İki iş kolu olayı arasında en az kaç gün */
+const SIDE_GAP = 5;
+const SIDE_MAX = 0.3;
+/** İş kolu olayları genel olayın gelmediği boş günlerde gelir ve karar penceresini harcamaz.
+ *  Böylece havuz ne kadar büyürse büyüsün felaketlerin, denetimlerin, fırsatların sıklığı değişmez. */
+function rollSide(s: GameState, side: Cand[]) {
+  if (!side.length || s.day - ((s.flags.lastSideDay as number) ?? -99) < SIDE_GAP) return;
+  const total = side.reduce((a, c) => a + c.p, 0);
+  if (total <= 0 || rand() >= Math.min(total * diff(s).events, SIDE_MAX)) return;
+  pickCand(s, side, total);
 }
 
 // Kentsel dönüşüm / tahliye süresi takibi (günlük)
