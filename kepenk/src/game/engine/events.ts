@@ -761,7 +761,7 @@ export const EVENTS: EventDef[] = [
     scope: 'shop',
     cooldown: 150,
     chance: (s, sh) => (sh && sh.staff.length < [4, 8, 16][sh.tier] ? 0.0009 : 0),
-    prepare: (s, sh) => ({ neighbor: pick(sh!.neighbors).name }),
+    prepare: (s, sh) => (sh!.neighbors.length ? { neighbor: pick(sh!.neighbors).name } : null),
     build: (s, c) => ({
       title: 'Çıraklık isteği',
       icon: '🧒',
@@ -1221,7 +1221,7 @@ export const EVENTS: EventDef[] = [
     build: (s, c, sh) => ({
       title: 'Ev sahibi kapıda',
       icon: '🏠',
-      text: `${ek(sh!.name, 'in')} ev sahibi kontrat yenilemesine geldi: "Etraftaki kiralara bak, ben %${Math.round(c.demand * 100)} zam istiyorum. Yeni kira ${fmtTL(sh!.rent * (1 + c.demand))}." (TÜFE %${Math.round(c.infl * 100)})`,
+      text: `${ek(sh!.name, 'in')} ev sahibi kontrat yenilemesine geldi: "Etraftaki kiralara bak, ben %${Math.round(c.demand * 100)} zam istiyorum. Yeni kira ${fmtTL(sh!.rent * (1 + c.demand))}." (Son kira artışından bu yana TÜFE %${Math.round(c.infl * 100)})`,
       choices: [
         C('✅ Kabul et', 'Ev sahibiyle aran iyi kalır.', 'neutral'),
         C('🤝 Pazarlık yap', 'Çay koy, gönlünü al.', 'neutral'),
@@ -1984,6 +1984,7 @@ export const EVENTS: EventDef[] = [
     cooldown: 200,
     chance: () => 0.0008,
     prepare: (s, sh) => {
+      if (!sh!.neighbors.length) return null;
       const n = pick(sh!.neighbors);
       return { nId: n.id, name: n.name, trade: n.trade, amount: P(s, randInt(10, 50) * 1000) };
     },
@@ -2033,6 +2034,7 @@ export const EVENTS: EventDef[] = [
     cooldown: 120,
     chance: (s, sh) => (sh && ['doner', 'lokanta', 'firin', 'kahve', 'cigkofte'].includes(sh.lineId) ? 0.001 * (sh.addons.includes('eksoz') ? 0.3 : 1) : 0.0002),
     prepare: (s, sh) => {
+      if (!sh!.neighbors.length) return null;
       const n = pick(sh!.neighbors);
       return { nId: n.id, name: n.name, what: ['doner', 'lokanta', 'firin'].includes(sh!.lineId) ? 'koku ve dumandan' : sh!.lineId === 'kahve' ? 'gece yarısına kadar süren gürültüden' : 'kapının önündeki çöplerden' };
     },
@@ -2073,6 +2075,7 @@ export const EVENTS: EventDef[] = [
     cooldown: 400,
     chance: (s, sh) => (sh && sh.tier < 2 ? 0.0004 : 0),
     prepare: (s, sh) => {
+      if (!sh!.neighbors.length) return null;
       const n = pick(sh!.neighbors);
       return { nId: n.id, name: n.name, trade: n.trade };
     },
@@ -2102,6 +2105,7 @@ export const EVENTS: EventDef[] = [
     cooldown: 200,
     chance: () => 0.0007,
     prepare: (s, sh) => {
+      if (!sh!.neighbors.length) return null;
       const n = pick(sh!.neighbors);
       return { nId: n.id, name: n.name, what: pick(['dükkanına hırsız girmiş', 'dükkanını su basmış', 'hastanelik olmuş, dükkan kapalı kalmış']) };
     },
@@ -2919,7 +2923,8 @@ export const EVENTS: EventDef[] = [
       for (const sh of s.shops)
         for (const st of sh.staff) {
           if (i === 0) {
-            st.wage = Math.round(st.wage * (1 + c.hike));
+            // asgari ücretten çalışan sigortalılar yasal zammı ay başında zaten aldı: üstüne bir daha eklenmez
+            if (!st.insured || st.role === 'cirak' || st.wage > s.econ.minWage * 1.001) st.wage = Math.round(st.wage * (1 + c.hike));
             st.morale = clamp(st.morale + 10, 0, 100);
           } else if (st.wage > s.econ.minWage * 1.05) st.morale = clamp(st.morale - 10, 0, 100);
         }

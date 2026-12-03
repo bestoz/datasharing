@@ -486,8 +486,9 @@ export const EXTRA_EVENTS: EventDef[] = [
     id: 'komsu_ayni_is',
     scope: 'shop',
     cooldown: 700,
-    chance: (s, sh) => (sh && rivalsOf(s, sh).length < 5 ? 0.0004 : 0),
+    chance: (s, sh) => (sh && sh.neighbors.length > 1 && rivalsOf(s, sh).length < 5 ? 0.0004 : 0),
     prepare: (s, sh) => {
+      if (!sh!.neighbors.length) return null;
       const n = pick(sh!.neighbors);
       return { nId: n.id, name: n.name, trade: n.trade };
     },

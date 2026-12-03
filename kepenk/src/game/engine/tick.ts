@@ -584,7 +584,7 @@ export function monthlyUpdate(s: GameState) {
       sh.rentAnniversary += 365;
       sh.flagsHalf = false;
       const infl = s.econ.history.slice(-6).reduce((a, h) => a * (1 + h.inflation), 1) - 1;
-      if (chance(0.18 + (60 - sh.landlordMood) / 300)) triggerEvent(s, 'ev_sahibi_zam', sh, { infl: s.econ.history.slice(-12).reduce((a, h) => a * (1 + h.inflation), 1) - 1 }, true);
+      if (chance(0.18 + (60 - sh.landlordMood) / 300)) triggerEvent(s, 'ev_sahibi_zam', sh, { infl }, true); // ilk altı ayın TÜFE'si ara artışta zaten kiraya eklendi
       else triggerEvent(s, 'kira_artisi', sh, { infl }, true);
     }
     for (const st of [...sh.staff]) {

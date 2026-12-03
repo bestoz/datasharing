@@ -4,10 +4,10 @@ import { getNb } from '../data/cities';
 import { getLine } from '../data/lines';
 import type { EventChoiceView, GameState, Shop } from '../types';
 import { activeCategories, campaignDiscount, capacity, FAIR_PRICE, shopMix, unitCost, upgradeFits } from './demand';
-import { canUpgradeTier, campaignCost, expressOrder, fire, giveRaise, hire, maintainCost, maintainDecor, repairCost, repairEquipment, setPrice, startCampaign, takeVacation, tierUpgradeCost, upgradeTier } from './actions';
+import { canUpgradeTier, campaignCost, expressOrder, fire, giveRaise, hire, jobAd, toggleInsured, maintainCost, maintainDecor, repairCost, repairEquipment, setPrice, startCampaign, takeVacation, tierUpgradeCost, upgradeTier } from './actions';
 import type { EventDef } from './events';
-import { hoursPhysical } from './hours';
-import { ROLE_INFO, severance } from './staff';
+import { hoursPhysical, staffing } from './hours';
+import { expectedWage, ROLE_INFO, severance } from './staff';
 import { clamp, ek, fmtTL, numEk, P, spend } from './util';
 import { lt } from './lineText';
 
@@ -52,6 +52,25 @@ function quiet<T>(s: GameState, fn: () => T): T {
   const i = top ? s.log.indexOf(top) : s.log.length;
   if (i > 0) s.log.splice(0, i);
   return out;
+}
+
+type MoralKey = 'zam' | 'yemek' | 'al' | 'ilan' | 'sigorta' | 'yok';
+function moralOpts(c: Record<string, unknown>): MoralKey[] {
+  if (c.cause === 'maas') return ['zam', 'yemek', 'yok'];
+  if (c.cause === 'mesai' || c.cause === 'yogun') return [...(c.cand ? (['al'] as const) : c.room ? (['ilan'] as const) : []), 'yemek', 'zam', 'yok'];
+  if (c.cause === 'sigorta') return ['sigorta', 'yemek', 'zam', 'yok'];
+  return ['yemek', 'zam', 'yok'];
+}
+function moralChoice(s: GameState, c: Record<string, unknown>, sh: Shop | undefined, k: MoralKey): EventChoiceView {
+  if (k === 'zam') return c.cause === 'maas' ? C('%10 zam yap', `Ayda +${fmtTL(c.raise as number)}`, 'good') : C('%10 zam yap', `Maaşı zaten piyasanın %${c.over} üstünde, derdi bu değil`, 'neutral');
+  if (k === 'yemek') return C('Bir akşam yemeğe çıkar', `${fmtTL(c.dinner as number)} · moral biraz düzelir`, 'good', s.cash < (c.dinner as number));
+  if (k === 'al') {
+    const x = sh?.candidates.find((y) => y.id === c.cand);
+    return C(`İşe al: ${x?.name ?? 'aday'}`, x ? `${ROLE_INFO[x.role].name} · ${stars(x.skill)} · ayda ${fmtTL(x.wage)}` : '', 'good', !x);
+  }
+  if (k === 'ilan') return C('Eleman ilanı ver', `${fmtTL(c.ad as number)} · yük hafifler`, 'good', s.cash < (c.ad as number));
+  if (k === 'sigorta') return C('Sigortalı yap', 'Maliyet biraz artar, içi rahatlar', 'good');
+  return C('Böyle kalsın', 'İstifa riski', 'bad');
 }
 
 export const ADVICE_EVENTS: EventDef[] = [
@@ -280,6 +299,8 @@ export const ADVICE_EVENTS: EventDef[] = [
     },
   },
   // ---------- morali bozuk çalışan ----------
+  // Önce nedene bak: maaşı piyasanın gerisindeyse zam, yük ağırsa eleman. Piyasanın üstünde
+  // ödenen birine zam önermek moral derdini çözmez, sadece maaş bordrosunu şişirir.
   {
     id: 'dn_moral',
     scope: 'shop',
@@ -287,28 +308,54 @@ export const ADVICE_EVENTS: EventDef[] = [
     prepare: (s, sh) => {
       if (!sh) return null;
       const st = [...sh.staff].filter((x) => x.morale < 35).sort((a, b) => a.morale - b.morale)[0];
-      return st ? { id: st.id, name: st.name.split(' ')[0], raise: Math.round(st.wage * 0.1), dinner: P(s, 2500) } : null;
+      if (!st) return null;
+      const paid = st.wage / expectedWage(s, st.role, st.skill, sh.cityId);
+      const ot = staffing(s, sh).otPerHead;
+      const busy = week(sh).cust / Math.max(1, capacity(s, sh));
+      const cause = paid < 1.1 ? 'maas' : ot >= 1 ? 'mesai' : busy > 0.95 ? 'yogun' : !st.insured ? 'sigorta' : 'genel';
+      let cand: string | undefined;
+      if ((cause === 'mesai' || cause === 'yogun') && sh.staff.length < [4, 8, 16][sh.tier]) {
+        const pool = sh.candidates.filter((x) => CAP_ROLE[x.role]);
+        const power = (x: (typeof pool)[number]) => CAP_ROLE[x.role] * (0.62 + 0.12 * x.skill);
+        cand = [...pool].sort((a, b) => power(b) / b.wage - power(a) / a.wage)[0]?.id;
+      }
+      return { id: st.id, name: st.name.split(' ')[0], raise: Math.round(st.wage * 0.1), dinner: P(s, 2500), cause, over: Math.round((paid - 1) * 100), ot: Math.round(ot * 10) / 10, cand, ad: P(s, 4000), room: sh.staff.length < [4, 8, 16][sh.tier] };
     },
-    build: (s, c, sh) => ({
-      title: `${c.name} mutsuz`,
-      icon: '😞',
-      text: `${ek(sh?.name ?? '', 'de')} çalışan ${c.name} son günlerde isteksiz. Böyle giderse istifa edebilir.`,
-      choices: [
-        C('%10 zam yap', `Ayda +${fmtTL(c.raise as number)}`, 'good'),
-        C('Bir akşam yemeğe çıkar', `${fmtTL(c.dinner as number)} · moral biraz düzelir`, 'good', s.cash < (c.dinner as number)),
-        C('Böyle kalsın', 'İstifa riski', 'bad'),
-      ],
-    }),
+    build: (s, c, sh) => {
+      const who = `${ek(sh?.name ?? '', 'de')} çalışan ${c.name} son günlerde isteksiz.`;
+      const why: Record<string, string> = {
+        maas: 'Maaşı piyasanın gerisinde kaldı; böyle giderse başka yere bakar.',
+        mesai: `Maaşı piyasanın üstünde ama ekip her gün ~${String(c.ot).replace('.', ',')} saat fazla mesai yapıyor. Zam bunu çözmez, yük hafiflemeli.`,
+        yogun: 'Maaşı iyi ama dükkan kaldırabileceğinden kalabalık, tezgahta nefes alacak vakit yok. Zam bunu çözmez, bir kişi daha lazım.',
+        sigorta: 'Maaşı iyi ama sigortasız çalışmaktan tedirgin.',
+        genel: 'Maaşı piyasanın üstünde; zamdan çok biraz ilgi iyi gelir.',
+      };
+      return { title: `${c.name} mutsuz`, icon: '😞', text: `${who} ${why[c.cause as string]}`, choices: moralOpts(c).map((k) => moralChoice(s, c, sh, k)) };
+    },
     resolve: (s, c, i, sh) => {
       const st = sh?.staff.find((x) => x.id === c.id);
       if (!sh || !st) return [`${c.name} bu arada işten ayrılmış.`, 'neutral'];
-      if (i === 0) return res(quiet(s, () => giveRaise(s, sh.id, st.id, 0.1)), `${ek(c.name as string, 'e')} %10 zam yaptın. Yüzü güldü, işe daha hevesli sarıldı.`);
-      if (i === 1) {
+      const k = moralOpts(c)[i];
+      if (k === 'zam') return res(quiet(s, () => giveRaise(s, sh.id, st.id, 0.1)), `${ek(c.name as string, 'e')} %10 zam yaptın. Yüzü güldü, işe daha hevesli sarıldı.`);
+      if (k === 'yemek') {
         spend(s, c.dinner as number, 'wages');
         st.morale = clamp(st.morale + 14, 0, 100);
         for (const o of sh.staff) if (o.id !== st.id) o.morale = clamp(o.morale + 3, 0, 100);
         return [`${c.name} ile bir akşam yemek yediniz, uzun uzun konuştunuz. Ertesi gün daha güler yüzlüydü.`, 'good'];
       }
+      if (k === 'al') {
+        const cand = sh.candidates.find((x) => x.id === c.cand);
+        if (!cand) return ['Aday bu arada başka bir işe girmiş.', 'neutral'];
+        const r = quiet(s, () => hire(s, sh.id, cand.id, cand.wage, true));
+        if (r.ok) for (const o of sh.staff) o.morale = clamp(o.morale + 6, 0, 100);
+        return res(r, `${cand.name} ekibe katıldı. Yük paylaşılınca ${c.name} de rahatladı.`);
+      }
+      if (k === 'ilan') {
+        const r = quiet(s, () => jobAd(s, sh.id, 'personel', 1));
+        if (r.ok) st.morale = clamp(st.morale + 5, 0, 100);
+        return res(r, `İlan verdin, başvurular geldi. Adaylar dükkanın Ekip sekmesinde; birini alınca yük hafifler.`);
+      }
+      if (k === 'sigorta') return res(quiet(s, () => toggleInsured(s, sh.id, st.id)), `${c.name} artık sigortalı. İçi rahatladı.`);
       declined(s, 'dn_moral', 20, sh);
       st.morale = clamp(st.morale - 4, 0, 100);
       return ['Bir şey yapmadın. Sessizlik de bir cevaptır, o da öyle anladı.', 'neutral'];

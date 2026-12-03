@@ -8,7 +8,7 @@ import { capacity, FAIR_PRICE, shopMix } from '../src/game/engine/demand';
 import { staffing } from '../src/game/engine/hours';
 import { campaignCost, canUpgradeTier, giveRaise, hire, jobAd, maintainDecor, openNewShop, repairEquipment, setPrice, startCampaign, takeVacation, tierUpgradeCost, upgradeTier, fire } from '../src/game/engine/actions';
 import { openingCost } from '../src/game/engine/init';
-import { staffCost } from '../src/game/engine/staff';
+import { expectedWage, staffCost } from '../src/game/engine/staff';
 import { estimateShop } from '../src/game/engine/estimate';
 import * as M from '../src/game/engine/midgame';
 
@@ -102,7 +102,7 @@ export function botDay(s: GameState, opt: BotOpts = {}) {
     const f = Math.abs(mix.price - target) > 0.03 ? (mix.price < target ? 1.03 : 0.97) : 1;
     if (f !== 1) for (const [id, p] of Object.entries(sh.products)) setPrice(s, sh.id, id, p.priceMult * f);
     // moral
-    for (const x of sh.staff) if (x.morale < 40) giveRaise(s, sh.id, x.id, 0.1);
+    for (const x of sh.staff) if (x.morale < 40 && x.wage < expectedWage(s, x.role, x.skill, sh.cityId) * 1.1) giveRaise(s, sh.id, x.id, 0.1);
     // bakım
     if (sh.equipment.broken) repairEquipment(s, sh.id);
     if (sh.decor.condition < 50) maintainDecor(s, sh.id);
