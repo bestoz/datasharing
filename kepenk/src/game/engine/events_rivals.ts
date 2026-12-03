@@ -1,6 +1,6 @@
 // Rakiplerin hikâyesi: kişiliğe göre tanışma, fiyat savaşı, eleman ayartma, dedikodu, yardımlaşma, devir
 import type { EventChoiceView, GameState, Shop } from '../types';
-import { isServiceLine } from '../data/lines';
+import { hasGoods, isServiceLine } from '../data/lines';
 import type { EventDef } from './events';
 import { PERSONA, relChange, rivalFor } from './rivals';
 import { buyCompetitor, buyoutCompetitorCost } from './actions';
@@ -21,10 +21,11 @@ export const RIVAL_EVENTS: EventDef[] = [
       const c = rivalFor(s, sh!, ['agresif', 'kurnaz', 'centilmen', 'yorgun'], (x) => !x.met);
       return c ? { id: c.id, name: c.name, owner: c.owner, persona: c.persona } : null;
     },
-    build: (s, c) => {
+    build: (s, c, sh) => {
+      const goods = !sh || hasGoods(sh.lineId);
       const lines: Record<string, string> = {
         agresif: `"Yeni geldin galiba. Bu sokakta fiyatı ben belirlerim, ona göre ayağını denk al."`,
-        kurnaz: `"Hoş geldin komşu! Malı kimden alıyorsun, kaça alıyorsun? Merak ettim de, öylesine soruyorum."`,
+        kurnaz: goods ? `"Hoş geldin komşu! Malı kimden alıyorsun, kaça alıyorsun? Merak ettim de, öylesine soruyorum."` : `"Hoş geldin komşu! Müşteriyi nereden buluyorsun, kaça çalışıyorsun? Merak ettim de, öylesine soruyorum."`,
         centilmen: `"Hoş geldin komşu, hayırlı olsun! Rekabet güzel şeydir, bereket hepimize yeter." Elinde bir kutu lokum var.`,
         yorgun: `"Otuz yıldır bu tezgahın başındayım evlat. Dizlerim tutmuyor artık. Gençler gelsin, iyi olur."`,
       };
@@ -35,14 +36,14 @@ export const RIVAL_EVENTS: EventDef[] = [
         choices: [C('Çay ısmarla, hal hatır sor', 'Arayı iyi tutmak hep işe yarar.', 'good'), C('"Rekabet güzeldir, kolay gelsin"', '', 'neutral'), C('"Fiyatı müşteri belirler" de', 'Restleşme.', 'bad')],
       };
     },
-    resolve: (s, c, i) => {
+    resolve: (s, c, i, sh) => {
       const rv = comp(s, c.id);
       if (!rv) return ['O gün dükkanı kapalıydı.', 'neutral'];
       rv.met = true;
       if (i === 0) {
         spend(s, P(s, 150), 'other');
         relChange(rv, rv.persona === 'agresif' ? 6 : 14);
-        if (rv.persona === 'kurnaz') return [`${c.owner} çayını içerken tedarikçini öğrenmeye çalıştı, sen lafı çevirdin. Gülerek ayrıldı.`, 'neutral'];
+        if (rv.persona === 'kurnaz') return [`${c.owner} çayını içerken ${sh && !hasGoods(sh.lineId) ? 'fiyatlarını ve müşterilerini' : 'tedarikçini'} öğrenmeye çalıştı, sen lafı çevirdin. Gülerek ayrıldı.`, 'neutral'];
         if (rv.persona === 'yorgun') return [`${c.owner} eski günleri anlattı. "Bir gün bu dükkanı sana bırakırım belki" dedi, şaka mı ciddi mi anlaşılmadı.`, 'good'];
         return [`${c.owner} ile iki çay içtiniz. Aranız iyi.`, 'good'];
       }

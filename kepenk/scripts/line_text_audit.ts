@@ -5,6 +5,8 @@ import { EVENTS, triggerEvent, resolveEvent } from '../src/game/engine/events';
 import { setSeed } from '../src/game/engine/util';
 import { LINES } from '../src/game/data/lines';
 import { CITIES } from '../src/game/data/cities';
+import { LINE_EVENT_DATA } from '../src/game/engine/lineEvents';
+const LINE_OF = new Map(LINE_EVENT_DATA.map((e) => [e.id, e.lines]));
 
 const SERVICE = ['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'];
 const ESYA = ['telefon', 'kirtasiye', 'butik', 'nalbur', 'cicekci'];
@@ -48,7 +50,9 @@ for (const line of LINES) {
       if (!ev) continue;
       // olay olmaması gereken iş kolunda tetiklenebiliyor mu? (chance 0 ise oyunda gelmez)
       const ch = def.chance ? def.chance(s, sh, { weekday: 1, month: 3, special: [], weekend: false } as never) : 1;
-      const gated = !!def.chance && !(ch > 0);
+      const own = LINE_OF.get(def.id);
+      const gated = own ? !own.includes(line.id) : !!def.chance && !(ch > 0);
+      if (own && gated) continue;
       if (!gated) (openFor[def.id] ??= new Set()).add(line.id);
       const texts = [ev.title, ev.text, ...ev.choices.map((c: { label: string; hint?: string }) => `${c.label} ${c.hint ?? ''}`)];
       for (let i = 0; i < ev.choices.length; i++) {
