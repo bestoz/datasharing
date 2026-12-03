@@ -82,7 +82,7 @@ export const RIVAL_EVENTS: EventDef[] = [
     resolve: (s, c, i, sh) => {
       const rv = comp(s, c.id);
       if (i === 0) {
-        sh!.campaigns.push({ id: uid(s, 'cm'), kind: 'karsi_indirim', until: s.day + 30, boost: 0.12, discount: 0.1 });
+        sh!.campaigns.push({ id: uid(s, 'cm'), kind: 'karsi_indirim', until: s.day + 30, boost: 1.12, discount: 0.1 });
         if (rv) relChange(rv, -5);
         return ['Sen de indirimi astın. Müşteri kaçmadı ama bu ay kâr ince.', 'neutral'];
       }

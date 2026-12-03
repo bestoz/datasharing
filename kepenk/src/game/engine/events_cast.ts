@@ -51,10 +51,20 @@ export const CAST_EVENTS: EventDef[] = [
       title: 'Muhtardan rica',
       icon: '🙏',
       text: `Muhtar ${c.name} geldi: "Mahallede ${c.kid} diye bir çocuk var, babası hasta, eve bakan o. Çalışkandır. Yanına alırsan hem bir aile kurtulur hem sen kazanırsın."`,
-      choices: [C('Yanıma al', 'Yeni çırak, muhtarın gönlü.', 'good'), C('Şu an alamam, kusura bakma', '', 'neutral')],
+      choices: [C('Yanıma al', 'Yeni çırak, muhtarın gönlü.', 'good'), C('Şu an alamam, kusura bakma', '', 'neutral'), C('Okuldan sonra yarım gün gelsin', 'Okulu bırakmasın, harçlığını çıkarsın.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
       const m = castMember(s, sh!.nbId, 'muhtar');
+      if (i === 2) {
+        const st = makeStaff(s, 'cirak', sh!.cityId, 1.8, { insured: true, morale: 92, student: true });
+        st.name = `${c.kid} ${pick(['Kaya', 'Demir', 'Yıldız', 'Aydın', 'Çelik'])}`;
+        st.prevJob = 'Muhtarın tavsiyesi, öğrenci';
+        st.wage = Math.round(st.wage * 0.6);
+        sh!.staff.push(st);
+        castRel(m, 12);
+        rep(sh!, 3);
+        return [`${c.kid} okul çıkışı önlüğünü giyiyor, ödevlerini akşam tezgahın köşesinde yapıyor. Muhtar "okulu da bıraktırmadın" diye herkese anlatıyor.`, 'good'];
+      }
       if (i === 1) {
         castRel(m, -4);
         return ['Muhtar anlayışla karşıladı.', 'neutral'];
@@ -84,10 +94,24 @@ export const CAST_EVENTS: EventDef[] = [
           : c.kind === 'kiraat'
             ? `${c.name} her sabahki gibi çayını içti. Bu sefer bir fikri var: "Kıraathane dediğin okuma evidir evladım. Bir köşeye kitap ve gazete rafı koysak, emekliler de gençler de daha çok oturur."`
             : `${c.name} sırasını beklerken bir fikir attı ortaya: "Müşterilerin beklerken hep telefona bakıyor. Bir köşeye küçük bir kitaplık, birkaç gazete koysan, bekleme bile keyifli olur."`,
-      choices: [C(`${c.kind === 'aile' ? 'Kitap rafı kur' : 'Kitap köşesi kur'} (${fmtTL(P(s, 2500))})`, c.kind === 'aile' ? 'Aileler sever.' : 'Bekleyenler sever.', 'good'), C('Fikir güzel ama yerim yok', '', 'neutral')],
+      choices: [
+        C(`${c.kind === 'aile' ? 'Kitap rafı kur' : 'Kitap köşesi kur'} (${fmtTL(P(s, 2500))})`, c.kind === 'aile' ? 'Aileler sever.' : 'Bekleyenler sever.', 'good'),
+        C('Fikir güzel ama yerim yok', '', 'neutral'),
+        C(`${c.kind === 'aile' ? 'Kitap rafını' : 'Kitap köşesini'} kur, kitaplar bağışla gelsin`, 'Masrafsız; mahalle kendi kitaplığını kurar.', 'good'),
+      ],
     }),
     resolve: (s, c, i, sh) => {
       const m = castMember(s, sh!.nbId, 'ogretmen');
+      if (i === 2) {
+        castRel(m, 10);
+        if (chance(0.6)) {
+          rep(sh!, 3);
+          aw(sh!, 3);
+          return [`Kapıya "Kitap bağışı kabul edilir" yazdın; iki haftada kitaplık doldu. ${c.name} her kitabın içine bağışlayanın adını yazıyor.`, 'good'];
+        }
+        rep(sh!, 1);
+        return [`Bağış yavaş geldi; kitaplık yarım kaldı. ${c.name} kendi kitaplığından birkaç kitap getirip boşlukları doldurdu.`, 'neutral'];
+      }
       if (i === 1) {
         castRel(m, -3);
         return [`${c.name} "Olsun evladım" dedi, biraz buruk.`, 'neutral'];
@@ -203,7 +227,7 @@ export const CAST_EVENTS: EventDef[] = [
         return [`${c.name} omuz silkti, karşı dükkana gitti.`, 'neutral'];
       }
       earn(s, c.value * (i === 0 ? 0.95 : 1) * 0.35, 'revenue');
-      sh!.campaigns.push({ id: `kp${s.day}`, kind: 'kapici', until: s.day + 60, boost: i === 0 ? 0.07 : 0.05, discount: 0 });
+      sh!.campaigns.push({ id: `kp${s.day}`, kind: 'kapici', until: s.day + 60, boost: i === 0 ? 1.07 : 1.05, discount: 0 });
       castRel(m, i === 0 ? 12 : 6);
       if (i === 1) s.owner.stress = clamp(s.owner.stress + 3, 0, 100);
       return [`${ek(c.name, 'in')} listesi her pazartesi geliyor. Apartman artık senin müdavimin.`, 'good'];

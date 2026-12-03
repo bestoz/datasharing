@@ -64,9 +64,14 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: 'Eksik bozuk para',
       icon: '🪙',
       text: 'Yedi yaşlarında bir çocuk avucundaki bozukları tezgaha döktü. Saydın: 5 lira eksik. Gözleri dolmak üzere.',
-      choices: [C('😊 “Tamam olsun, koş bakalım”', 'Küçük jest, büyük gönül.', 'good'), C('📏 “Eksik var yavrum, git annenden al”', '', 'neutral')],
+      choices: [C('😊 “Tamam olsun, koş bakalım”', 'Küçük jest, büyük gönül.', 'good'), C('📏 “Eksik var yavrum, git annenden al”', '', 'neutral'), C('📒 “Deftere yazıyorum, yarın getir” de', 'Ciddi bir “ilk veresiye”.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        rep(sh!, 1);
+        sh!.neighbors.forEach((n) => (n.relation = clamp(n.relation + 1, 0, 100)));
+        return ['Çocuk ciddiyetle başını salladı. Ertesi sabah annesiyle geldi, beş lirayı gururla tezgaha koydu. Annesi çok güldü.', 'good'];
+      }
       if (i === 0) {
         rep(sh!, 1);
         sh!.neighbors.forEach((n) => (n.relation = clamp(n.relation + 1, 0, 100)));
@@ -93,9 +98,13 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: '“Sizde … var mı?”',
       icon: '🔎',
       text: `${c.service ? `${c.who} sordu: "${c.cat} yapıyor musunuz? Hep başka yere gitmek zorunda kalıyorum."` : `${c.who} ${lt(sh!.lineId).look}: "${c.cat} yok mu sizde? Hep başka yere gitmek zorunda kalıyorum."`} ${c.minTier > sh!.tier ? `(Bunun için dükkanın büyümeli: ${getLine(sh!.lineId).tiers[c.minTier].name})` : isServiceLine(sh!.lineId) ? '(Dükkan > Hizmetler bölümünden ekleyebilirsin.)' : '(Dükkan > Ürünler bölümünden bu reyonu açabilirsin.)'}`,
-      choices: [C('📝 “Not aldım, yakında getiririz”', 'Müşteriyi kaybetmezsin.', 'good'), C(rivalsOf(s, sh!).length ? '👉 “Karşıda var, oraya bakın”' : '🤷 “Bizde olmaz”', 'Dürüst ama müşteri gider.', 'neutral')],
+      choices: [C('📝 “Not aldım, yakında getiririz”', 'Müşteriyi kaybetmezsin.', 'good'), C(rivalsOf(s, sh!).length ? '👉 “Karşıda var, oraya bakın”' : '🤷 “Bizde olmaz”', 'Dürüst ama müşteri gider.', 'neutral'), C('📱 Numarasını al, “gelince ilk sana haber veririm” de', 'Müdavim adayı.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        sh!.regulars = clamp((sh!.regulars ?? 0) + 1, 0, 100);
+        return [`Numarayı defterin arkasına yazdın: “${c.cat}”. Müşteri "ilk kez bir esnaf beni arayacak" diye güldü.`, 'good'];
+      }
       if (i === 0) {
         aw(sh!, 1);
         return [`Not defterine “${c.cat}” yazdın. Talep olduğu belli.`, 'good'];
@@ -143,9 +152,15 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: 'Müdavim sohbeti',
       icon: '☕',
       text: `${c.who} her zamanki gibi uğradı, tabureye oturdu: "Eskiden bu mahalle böyle miydi…" Sohbet uzun sürecek gibi.`,
-      choices: [C('🍵 Çay koy, dinle', 'Mahallenin nabzını tutarsın.', 'good'), C('🙏 “Kusura bakma, işim çok”', '', 'neutral')],
+      choices: [C('🍵 Çay koy, dinle', 'Mahallenin nabzını tutarsın.', 'good'), C('🙏 “Kusura bakma, işim çok”', '', 'neutral'), C('📷 “Eski fotoğrafların var mı?” diye sor', 'Duvara mahallenin hafızası.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        rep(sh!, 2);
+        aw(sh!, 1);
+        sh!.neighbors.forEach((n) => (n.relation = clamp(n.relation + 2, 0, 100)));
+        return [`${c.who} ertesi gün bir zarf dolusu siyah beyaz fotoğrafla geldi. Duvara astın; gelen herkes kendi sokağını, gençliğini arıyor.`, 'good'];
+      }
       if (i === 0) {
         stress(s, -2);
         rep(sh!, 1);
@@ -167,9 +182,18 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: '“Cüzdanı evde unuttum”',
       icon: '👛',
       text: `${c.who} ${lt(sh!.lineId).did}, kasada cebini yokladı: "Eyvah, cüzdan evde! ${fmtTL(c.amount)} yarın getiririm, olur mu?"`,
-      choices: [C('📒 “Olur, deftere yazdım”', 'Güven ilişkisi.', 'good'), C('🙅 “Kusura bakma, kart da olur”', '', 'neutral')],
+      choices: [C('📒 “Olur, deftere yazdım”', 'Güven ilişkisi.', 'good'), C('🙅 “Kusura bakma, kart da olur”', '', 'neutral'), C('🎁 “Bu seferlik benden olsun”', 'Küçük bir ikram, büyük bir gönül.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        spend(s, c.amount, 'other');
+        rep(sh!, 2);
+        if (chance(0.5)) {
+          aw(sh!, 1);
+          return ['Çok mahcup oldu. Ertesi hafta yine geldi; bu sefer iki katını aldı, bir de komşusunu getirdi.', 'good'];
+        }
+        return ['"Bu iyiliği unutmam" deyip gitti. Mahallede "o dükkan insana insan gibi davranıyor" deniyor.', 'good'];
+      }
       if (i === 0) {
         if (chance(0.8)) {
           s.scheduled.push({ day: s.day + randInt(1, 4), defId: 'komsu_odeme', shopId: sh!.id, ctx: { amount: c.amount, name: c.who } });
@@ -215,9 +239,21 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: '“Bir tadına bakabilir miyim?”',
       icon: '😋',
       text: 'Bir müşteri tezgahtaki ürünü gösteriyor: "Önce bir tadayım, beğenirsem bir kilo alacağım."',
-      choices: [C('🥄 Buyur, tat', 'Satış şansı yüksek.', 'good'), C('🙅 “Tadımlık yok”', '', 'neutral')],
+      choices: [C('🥄 Buyur, tat', 'Satış şansı yüksek.', 'good'), C('🙅 “Tadımlık yok”', '', 'neutral'), C('🍽️ Tezgaha bir tadım tabağı koy, herkes tatsın', 'Biraz masraf, çok satış.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        spend(s, P(s, 300), 'cogs');
+        aw(sh!, 1);
+        if (chance(0.8)) {
+          const sale = P(s, randInt(5, 14) * 100);
+          s.cash += sale;
+          s.month.revenue += sale;
+          rep(sh!, 1);
+          return [`Tadım tabağının başında küçük bir kalabalık oluştu; gün sonunda fazladan ${fmtTL(sale)} satış.`, 'good'];
+        }
+        return ['Tabak boşaldı ama satış pek artmadı. Yine de kapıda bir hareket oldu.', 'neutral'];
+      }
       if (i === 0) {
         if (chance(0.7)) {
           const sale = P(s, randInt(3, 10) * 100);
@@ -291,9 +327,15 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: 'Bayram çocukları',
       icon: '🍬',
       text: `Bayramlıklarını giymiş mahallenin çocukları el öpmeye geldi: "İyi bayramlar ${hitap(s, 'amca')}!"`,
-      choices: [C(`🍬 Şeker ve harçlık dağıt (${'küçük bir masraf'})`, 'Mahalle bunu unutmaz.', 'good'), C('😊 Sadece şeker ver', '', 'neutral')],
+      choices: [C(`🍬 Şeker ve harçlık dağıt (${'küçük bir masraf'})`, 'Mahalle bunu unutmaz.', 'good'), C('😊 Sadece şeker ver', '', 'neutral'), C('🧺 Kapıya bayram sepeti koy, kendileri alsın', 'Kapında bütün gün bayram şenliği.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        spend(s, P(s, 900), 'other');
+        rep(sh!, 2);
+        aw(sh!, 2);
+        return ['Sepet öğleye kadar üç kez boşaldı; kapının önü bütün gün bayram şenliği gibiydi.', 'good'];
+      }
       spend(s, P(s, i === 0 ? 1500 : 300), 'other');
       rep(sh!, i === 0 ? 3 : 1);
       sh!.neighbors.forEach((n) => (n.relation = clamp(n.relation + (i === 0 ? 3 : 1), 0, 100)));
@@ -309,9 +351,20 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: 'Memnun müşteri',
       icon: '🥰',
       text: 'Haftalardır gelen bir müşteri elinde bir tepsi baklavayla geldi: "Geçen ay sıkıştığımda yardım etmiştin, unutmadım."',
-      choices: [C('🙏 Teşekkür et, çalışanlarla paylaş')],
+      choices: [C('🙏 Teşekkür et, çalışanlarla paylaş'), C('🫖 Tepsiyi komşu esnafla paylaş', 'Çay ocağına tatlı.'), C('🍽️ Müşterilere ikram et', '“Bugün tatlı bizden.”')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 1) {
+        stress(s, -3);
+        sh!.neighbors.forEach((n) => (n.relation = clamp(n.relation + 3, 0, 100)));
+        return ['Tepsi çarşıyı dolaştı; herkes hikâyeyi bir kez de senden dinledi.', 'good'];
+      }
+      if (i === 2) {
+        stress(s, -2);
+        rep(sh!, 1);
+        aw(sh!, 1);
+        return ['Kapıya "Bugün tatlı bizden" yazdın; gelen herkes bir dilim aldı, gülümseyerek çıktı.', 'good'];
+      }
       stress(s, -4);
       for (const st of sh!.staff) st.morale = clamp(st.morale + 4, 0, 100);
       return ['Dükkanda tatlı bir gün oldu.', 'good'];
@@ -326,9 +379,17 @@ export const COUNTER_EVENTS: EventDef[] = [
       title: 'Küçük bir rica',
       icon: '🔌',
       text: `Telaşlı bir genç: "${hitap(s, 'abi')[0].toUpperCase() + hitap(s, 'abi').slice(1)}, telefonum kapandı, annemi aramam lazım. Biraz şarj edebilir miyim?"`,
-      choices: [C('🔌 Tabii, priz orada', '', 'good'), C('🙅 “Burası kafe değil”', '', 'neutral')],
+      choices: [C('🔌 Tabii, priz orada', '', 'good'), C('🙅 “Burası kafe değil”', '', 'neutral'), C('📞 Kendi telefonunu uzat, “ara annemi” de', 'Şarjdan hızlı.', 'good')],
     }),
     resolve: (s, c, i, sh) => {
+      if (i === 2) {
+        rep(sh!, 1);
+        if (chance(0.4)) {
+          sh!.regulars = clamp((sh!.regulars ?? 0) + 1, 0, 100);
+          return ['Annesi ertesi gün geldi: "Oğluma telefonunu veren siz misiniz?" O günden beri her hafta uğruyor.', 'good'];
+        }
+        return ['Genç annesine ulaştı, bin kere teşekkür edip koşarak gitti.', 'good'];
+      }
       if (i === 0) {
         rep(sh!, 1);
         if (chance(0.3)) {

@@ -46,6 +46,7 @@ export const CHAIN_EVENTS: LEv[] = [
     ch: [
       { l: 'Zarfı al, teşekkür et', tone: 'good', out: { t: '{onceki} kasaya döndü. {eleman} o günden beri dükkana daha bir sahip çıkıyor.', cash: 9000, morale: 6, rep: 1 } },
       { l: 'Yarısını bayram harçlığı say', h: 'Gönlü olur', out: { t: 'Kasaya yarısı döndü: {g}. {eleman} bunu kimseye unutturmadı, ekip çok memnun.', cash: 4500, morale: 14 } },
+      { l: 'Al, akşam bütün ekibe yemek ısmarla', h: 'Avansın hikâyesi ekibe yayılsın', out: { t: 'Zarfın bir kısmı sofraya gitti, kalanı kasaya: {g}. Yemekte {eleman} "patronumuz zor günde yanımızda" diye kadeh kaldırdı.', cash: 6000, morale: 12, stress: -3 } },
     ],
   },
   {
@@ -76,6 +77,14 @@ export const CHAIN_EVENTS: LEv[] = [
     ch: [
       { l: 'Bir maaş ikramiye ver, kalsın', cost: 6000, tone: 'good', out: { t: '{eleman} kaldı: "Sağ ol {hitap}, bir daha aklımdan geçmez."', morale: 10 } },
       { l: 'Yolun açık olsun', out: { t: '{eleman} gitti. Yerine birini bulmak gerekecek.', leave: true, morale: -4 } },
+      {
+        l: 'Ona orada ne teklif ettiklerini sor',
+        h: 'Belki iş para değildir',
+        out: [
+          { p: 0.55, t: '{eleman} açıldı: asıl derdi akşam vardiyasıymış, çocuğunu okuldan alamıyormuş. Saatlerini ayarladın, kaldı.', morale: 8 },
+          { p: 0.45, t: '{eleman} "Orada maaş da fazla" dedi. Helalleşip ayrıldınız; arada bir uğrayıp selam veriyor.', leave: true, nbr: 1 },
+        ],
+      },
     ],
   },
 
@@ -95,6 +104,15 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.3, t: '{adM} sarıldı: "Bu iyiliği unutmam." Esnaf arasında adın güvenilir diye geçti.', nbr: 8, then: 'lv_ch_kefil_kotu', in: [45, 100] },
         ],
       },
+      {
+        l: 'Kefil olmam ama borç veririm',
+        cost: 6000,
+        h: 'Riski bankaya değil sana',
+        out: [
+          { p: 0.65, t: '{adM} parayı saydı, gözleri doldu: "Bankaya kefil olmaktan iyidir, faizsiz." Esnaf aranızdaki güveni konuştu.', nbr: 5, then: 'lv_ch_kefil_borc_geri', in: [45, 90] },
+          { p: 0.35, t: '{adM} parayı saydı, gözleri doldu: "Bankaya kefil olmaktan iyidir, faizsiz." Esnaf aranızdaki güveni konuştu.', nbr: 5, then: 'lv_ch_kefil_borc_taksit', in: [40, 80] },
+        ],
+      },
       { l: 'Kibarca reddet', out: { t: '{adM} bozuldu ama anladı: "Haklısın, devir kötü."', nbr: -3 } },
     ],
   },
@@ -105,7 +123,11 @@ export const CHAIN_EVENTS: LEv[] = [
     title: '{adM} krediyi kapattı',
     icon: '🍮',
     text: '{adM} elinde bir tepsi tatlıyla geldi: "Krediyi kapattım. Sen kefil olmasan bu iş olmazdı."',
-    ch: [{ l: 'Afiyetle ye, hayırlı olsun', tone: 'good', out: { t: '{adM} tanıdığı herkesi sana yönlendirmeye başladı.', nbr: 6, aw: 3, boost: 0.04, days: 30 } }],
+    ch: [
+      { l: 'Afiyetle ye, hayırlı olsun', tone: 'good', out: { t: '{adM} tanıdığı herkesi sana yönlendirmeye başladı.', nbr: 6, aw: 3, boost: 0.04, days: 30 } },
+      { l: 'Tepsiyi esnafla paylaş', h: 'Çarşıya bir çay sohbeti', out: { t: 'Tatlı bütün çarşıyı dolaştı; {adM} kefilliğin hikâyesini herkese anlattı.', nbr: 9, rep: 1 } },
+      { l: 'Birbirinize müşteri gönderme sözü verin', h: 'Komşu dükkanla ortak iş', out: { t: 'Kapına "{adM} gönderdi" diyen müşteriler gelmeye başladı; sen de ona.', nbr: 4, reg: 2, boost: 0.06, days: 45 } },
+    ],
   },
   {
     id: 'lv_ch_kefil_kotu',
@@ -131,6 +153,14 @@ export const CHAIN_EVENTS: LEv[] = [
           { t: 'Kefillikten kurtuluş yok dendi, taksitleri ödedin: {g}.', cash: -5000, stress: 5, tone: 'bad' },
         ],
       },
+      {
+        l: '{adM} ile bankaya git, yapılandırma iste',
+        h: 'Kefil olarak sen de masada ol',
+        out: [
+          { p: 0.5, t: 'Şube müdürü vadeyi uzattı; taksitleri {adM} ödeyecek, sen yalnızca gecikme faizini kapattın: {g}.', cash: -1500, nbr: 3 },
+          { p: 0.5, t: 'Banka yapılandırmaya yanaşmadı. Taksitleri sen ödedin: {g}; {adM} her ay bir kısmını getireceğine söz verdi.', cash: -6000, stress: 4, tone: 'bad', then: 'lv_ch_kefil_geri', in: [60, 100] },
+        ],
+      },
     ],
   },
   {
@@ -141,6 +171,41 @@ export const CHAIN_EVENTS: LEv[] = [
     icon: '🤲',
     text: '{adM} kapıda: "Senin ödediğin taksitlerin hepsi burada. Geç oldu ama kul hakkı yemem."',
     ch: [{ l: 'Teşekkür et', tone: 'good', out: { t: '{g} kasaya döndü. Mahallede ikiniz de "sözünün eri" diye anılıyorsunuz.', cash: 6000, nbr: 6, rep: 1 } }],
+  },
+  {
+    id: 'lv_ch_kefil_borc_geri',
+    chain: true,
+    lines: ALL,
+    title: '{adM} borcunu getirdi',
+    icon: '💵',
+    text: '{adM} elinde bir zarfla geldi: "Verdiğin {onceki} burada, tamı tamına. Bir de şunu bil: işler açıldı, ilk aklıma gelen sen oldun."',
+    ch: [
+      { l: 'Zarfı al, hayırlı olsun', tone: 'good', out: { t: 'Para kasaya döndü: {g}. {adM} gittiği her yerde senden bahsediyor.', cash: 6000, nbr: 5, aw: 2 } },
+      { l: 'Yarısını işine yatır, ortak ol', h: 'Kâr gelir ama riskli', out: [
+        { p: 0.6, t: 'Yarısını aldın: {g}. Kalanla {adM:in} dükkanına sessiz ortak oldun; ay sonları küçük bir pay geliyor.', cash: 3000, nbr: 4, boost: 0.03, days: 90 },
+        { p: 0.4, t: 'Yarısını aldın: {g}. Ortaklık kâğıt üstünde kaldı; {adM} işleri büyütemedi ama selamı eksik etmiyor.', cash: 3000, nbr: 2 },
+      ] },
+      { l: '"Kalsın, hayırlı olsun" de', h: 'Gönül kazanırsın, para gider', out: { t: '{adM:in} sesi titredi. O günden sonra çarşıda senin için ateşe atlayacak biri var.', nbr: 12, rep: 2 } },
+    ],
+  },
+  {
+    id: 'lv_ch_kefil_borc_taksit',
+    chain: true,
+    lines: ALL,
+    title: '{adM} taksit istiyor',
+    icon: '🗓️',
+    text: '{adM} mahcup: "İşler umduğum gibi gitmedi. {onceki} borcumu bir seferde ödeyemem, üç taksitte versem olur mu?"',
+    ch: [
+      { l: 'Olur, acele etme', tone: 'good', out: [
+        { p: 0.75, t: 'Taksitler aksamadı; son taksitte {adM} bir de baklava getirdi. Toplam {g}.', cash: 6000, nbr: 6 },
+        { p: 0.25, t: 'İlk iki taksit geldi, sonuncusu hiç gelmedi. Toplanan: {g}.', cash: 4000, nbr: 2, tone: 'neutral' },
+      ] },
+      { l: 'Hepsini şimdi iste', h: 'Paran döner, gönlü kırılır', out: [
+        { p: 0.5, t: '{adM} akrabasından borç bulup hepsini getirdi: {g}. Bir daha selam vermiyor.', cash: 6000, nbr: -6 },
+        { p: 0.5, t: '{adM} yalnızca yarısını bulabildi: {g}. Kalanı için kapına bir daha gelmedi.', cash: 3000, nbr: -4, stress: 3, tone: 'bad' },
+      ] },
+      { l: 'Borcu sil, "kul hakkı helal" de', out: { t: '{adM} elini öptü. Çarşıda adın "gönlü zengin esnaf"a çıktı.', nbr: 10, rep: 2, stress: -2 } },
+    ],
   },
 
   // ---------- fenomen ----------
@@ -160,7 +225,40 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.2, t: '{ad} çekimi yaptı: "Haftaya yayında!"', then: 'lv_ch_fenomen_kotu', in: [5, 12] },
         ],
       },
+      {
+        l: 'Ücretli anlaşma yap, sözleşmeyle',
+        cost: 5000,
+        h: 'Pahalı ama söz yazılı',
+        out: [
+          { p: 0.75, t: 'Sözleşme imzalandı, çekim iki saat sürdü: "Cuma yayında."', then: 'lv_ch_fenomen_viral', in: [4, 9] },
+          { p: 0.25, t: 'Sözleşme imzalandı, çekim iki saat sürdü: "Cuma yayında."', then: 'lv_ch_fenomen_sessiz', in: [10, 18] },
+        ],
+      },
+      {
+        l: 'Takipçilerine indirim kodu öner',
+        h: 'Para yok; gelen müşteri başına pay',
+        out: { t: '{ad} fikri sevdi: "Kodun adı benim adım olsun." Hikâyesinde paylaştı.', aw: 1, then: 'lv_ch_fenomen_kod', in: [12, 24] },
+      },
       { l: 'Bedava yok', out: { t: '{ad} omuz silkip gitti.' } },
+    ],
+  },
+  {
+    id: 'lv_ch_fenomen_kod',
+    chain: true,
+    lines: ALL,
+    title: 'İndirim kodu tuttu mu?',
+    icon: '🏷️',
+    text: 'Kasada "{ad} gönderdi" diyenleri saydın: üç haftada epey kişi geldi. {ad} mesaj attı: "Kodu uzatalım mı? Bu sefer canlı yayın da açarım."',
+    ch: [
+      { l: 'Kodu uzat, canlı yayına çık', tone: 'good', out: [
+        { p: 0.65, t: 'Canlı yayında dükkanını gezdirdin; yorumlar "yarın geliyoruz" ile doldu.', aw: 6, reg: 2, boost: 0.1, days: 30, stress: 2 },
+        { p: 0.35, t: 'Canlı yayında bağlantı koptu, yarısı karanlıkta geçti. Yine de güldürdü, birkaç yeni yüz geldi.', aw: 2, boost: 0.03, days: 14 },
+      ] },
+      { l: 'Kodu kapat, gelenleri müdavim yap', h: 'İndirim biter, ilişki kalır', out: { t: 'Kodla gelenlere isimleriyle hitap ettin; bir kısmı kodsuz da gelmeye devam ediyor.', reg: 3, rep: 1 } },
+      { l: '{ad} ile aylık anlaşma yap', cost: 3000, h: 'Her ay bir video', out: [
+        { p: 0.6, t: 'Aylık videolar düzenli çıktı; dükkanın adı şehirde dolaşıyor.', aw: 8, boost: 0.08, days: 60 },
+        { p: 0.4, t: '{ad} iki video çekti, sonra başka bir markayla anlaştı. Yarım kaldı ama tanınırlığın arttı.', aw: 3, boost: 0.03, days: 21 },
+      ] },
     ],
   },
   {
@@ -173,6 +271,15 @@ export const CHAIN_EVENTS: LEv[] = [
     ch: [
       { l: 'Gelen herkese güler yüz', tone: 'good', out: { t: 'İki hafta boyunca kapın hiç boş kalmadı.', aw: 8, boost: 0.15, days: 14, stress: 3 } },
       { l: 'Videoya özel indirim yap', cost: 1000, out: { t: 'İndirim kodu yayıldı; yeni gelenlerin bir kısmı müdavim oldu.', aw: 6, reg: 3, boost: 0.12, days: 21 } },
+      {
+        l: 'Kalabalığa yetişmek için geçici eleman çağır',
+        cost: 2500,
+        h: 'Kimse beklemeden gitmesin',
+        out: [
+          { p: 0.7, t: 'Kuyruk aktı, kimse kapıdan dönmedi; gelenler "videodakinden de iyiymiş" diye yorum yazdı.', aw: 8, rep: 2, boost: 0.15, days: 14 },
+          { p: 0.3, t: 'Geçici eleman işi bilmiyordu, birkaç sipariş karıştı. Yine de kapı hiç boş kalmadı.', aw: 6, boost: 0.12, days: 14, stress: 2 },
+        ],
+      },
     ],
   },
   {
@@ -190,6 +297,15 @@ export const CHAIN_EVENTS: LEv[] = [
         out: [
           { t: 'Kendi çektiğin samimi video beklenmedik ilgi gördü.', aw: 4, boost: 0.05, days: 14, tone: 'good' },
           { t: 'Video pek izlenmedi ama denemiş oldun.', aw: 1 },
+        ],
+      },
+      {
+        l: '{ad:e} herkesin önünde sitem et',
+        tone: 'risky',
+        h: 'Ya utanır ya takipçileri kızar',
+        out: [
+          { p: 0.5, t: '{ad} utandı, ertesi gün videoyu yayınladı ve özür diledi. İlgi sana döndü.', aw: 5, boost: 0.06, days: 14, tone: 'good' },
+          { p: 0.5, t: 'Takipçileri sana yüklendi: "Bedava hizmet verip bir de söyleniyor." Birkaç kötü yorum geldi.', rep: -2, stress: 3, tone: 'bad' },
         ],
       },
     ],
@@ -210,6 +326,10 @@ export const CHAIN_EVENTS: LEv[] = [
         ],
       },
       { l: 'Sessiz kal', out: { t: 'Birkaç gün konuşuldu, sonra unutuldu.', rep: -1 } },
+      { l: 'Eksiği düzelt, "yeniden dene" diye davet et', cost: 1000, h: 'Eleştiriyi fırsata çevir', out: [
+        { p: 0.55, t: '{ad} ikinci kez geldi ve "haklarını yememek lazım, toparlamışlar" diye yeni video çekti.', rep: 2, aw: 4, tone: 'good' },
+        { p: 0.45, t: '{ad} davete cevap vermedi ama yorumlara yazdığın davet mesajı beğeni topladı.', rep: 1 },
+      ] },
     ],
   },
 
@@ -282,7 +402,32 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.4, t: '{adM} ertesi sabah herkesten önce kapıdaydı.', morale: 2, nbr: 2, then: 'lv_ch_cirak_rakip', in: [50, 100] },
         ],
       },
+      {
+        l: 'Okuldan sonra yarım gün gelsin',
+        cost: 1000,
+        h: 'Hem okusun hem öğrensin',
+        out: [
+          { p: 0.7, t: '{adM} okul çantasıyla geliyor, ödevini tezgahın köşesinde yapıyor.', nbr: 3, then: 'lv_ch_cirak_okul', in: [90, 150] },
+          { p: 0.3, t: '{adM} birkaç hafta geldi, sonra sınavlar yüzünden bıraktı. Ailesi yine de teşekkür etti.', nbr: 2 },
+        ],
+      },
       { l: 'Meslek lisesine yönlendir', out: { t: '{adM} biraz bozuldu ama muhtar "iyi akıl verdin" dedi.', nbr: 3 } },
+    ],
+  },
+  {
+    id: 'lv_ch_cirak_okul',
+    chain: true,
+    lines: ALL,
+    title: '{adM} diplomasını aldı',
+    icon: '🎓',
+    text: '{adM} elinde diplomasıyla kapıda: "{hitap}, okulu bitirdim. Hem okulda hem burada öğrendim. Şimdi ne yapayım, sen söyle."',
+    ch: [
+      { l: 'Tam gün yanıma gel', tone: 'good', out: [
+        { p: 0.65, t: '{adM} önlüğünü giydi; yarım gün gelirken öğrendiklerini artık tam gün uyguluyor.', morale: 3, then: 'lv_ch_cirak_usta', in: [50, 90] },
+        { p: 0.35, t: '{adM} önlüğünü giydi; yarım gün gelirken öğrendiklerini artık tam gün uyguluyor.', morale: 3, then: 'lv_ch_cirak_rakip', in: [40, 80] },
+      ] },
+      { l: 'Üniversite için destek ol', cost: 3000, h: 'Dershane parasına katkı', out: { t: '{adM:in} ailesi ağladı. Mahallede "o esnaf çocuğu okuttu" diye anlatılıyor.', rep: 3, nbr: 6, aw: 2 } },
+      { l: 'Tebrik et, yolunu kendisi seçsin', out: { t: '{adM} başka şehirde iş buldu. Bayramlarda mutlaka uğruyor.', nbr: 2 } },
     ],
   },
   {
@@ -295,6 +440,27 @@ export const CHAIN_EVENTS: LEv[] = [
     ch: [
       { l: 'Ona bir sorumluluk ver', tone: 'good', out: { t: '{adM} sorumluluğu sevdi; dükkanın havası değişti.', rep: 2, reg: 2, morale: 6 } },
       { l: 'Ustalık belgesi için kursa gönder', cost: 2500, out: { t: '{adM} belgesini aldı; mahallede "falanca dükkanın yetiştirdiği" diye anılıyor.', rep: 3, aw: 2 } },
+      {
+        l: 'Bir gün kendi dükkanını açması için söz ver',
+        h: 'Yetiştirdiğin usta, yarının komşusu',
+        out: { t: '{adM:in} gözleri parladı: "O gün geldiğinde ilk müşterim sen olacaksın." İki katı çalışmaya başladı.', morale: 5, reg: 1, then: 'lv_ch_cirak_dukkan', in: [150, 260] },
+      },
+    ],
+  },
+  {
+    id: 'lv_ch_cirak_dukkan',
+    chain: true,
+    lines: ALL,
+    title: '{adM} kendi kepengini açıyor',
+    icon: '🔑',
+    text: 'Yıllar önce kapına gelen çırak {adM}, bugün iki sokak ötede kendi dükkanını açıyor. Önce sana uğradı: "Sermayem az, bir de senin duana ihtiyacım var {hitap}."',
+    ch: [
+      { l: 'Açılışa çiçek gönder, dua et', tone: 'good', out: { t: 'Açılışta en büyük çiçek seninkiydi. Esnaf "usta-çırak" hikâyenizi dilden dile anlatıyor.', rep: 3, nbr: 6, aw: 2 } },
+      { l: 'Küçük bir sermaye ver, ortak ol', cost: 6000, h: 'Kâr payı ve ikinci kepenk', out: [
+        { p: 0.65, t: '{adM:in} dükkanı tuttu. Her ay sonu kâr payını kendi eliyle getiriyor: {g}.', cash: 9000, nbr: 4, rep: 2 },
+        { p: 0.35, t: 'İlk yıl zor geçti; {adM} payını ödeyemedi ama "borcum var" deyip her hafta uğruyor.', nbr: 3, stress: 2 },
+      ] },
+      { l: 'Müşterilerini ona yönlendir', h: 'Kendi işinden biraz verirsin', out: { t: 'Bazı müşterilerini {adM:e} gönderdin. Kendi ciron biraz azaldı ama çarşıda adın "usta" diye anılıyor.', rep: 4, nbr: 8, boost: -0.03, days: 30 } },
     ],
   },
   {
@@ -313,6 +479,16 @@ export const CHAIN_EVENTS: LEv[] = [
         ],
       },
       { l: 'Hayırlı olsun de', tone: 'good', out: { t: 'Büyüklük gösterdin. Esnaf bunu konuştu.', rep: 1, nbr: 2 } },
+      {
+        l: 'Fazlasını teklif et, geri çağır',
+        cost: 3000,
+        tone: 'risky',
+        h: 'Döner mi, yoksa pazarlık mı başlar?',
+        out: [
+          { p: 0.5, t: '{adM} ertesi sabah eski yerindeydi: "Burada öğrendim, burada kalayım." {rakip} çarşıda söylenip duruyor.', morale: 6, nbr: -1, tone: 'good' },
+          { p: 0.5, t: '{adM} teklifini {rakip} sahibine götürdü, o da maaşını artırdı. Para da gitti, çırak da.', stress: 3, tone: 'bad' },
+        ],
+      },
     ],
   },
 
@@ -333,7 +509,43 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.35, t: 'Parayı saydın, toptancı fişini kesti.', then: 'lv_ch_tedarikci_kacti', in: [6, 12] },
         ],
       },
+      {
+        l: 'Önce küçük bir deneme siparişi ver',
+        cost: 1500,
+        h: 'Az kaybedersin, az kazanırsın',
+        out: [
+          { p: 0.8, t: 'Küçük siparişin parasını verdin; toptancı biraz bozuldu ama kabul etti.', then: 'lv_ch_tedarikci_deneme', in: [5, 10] },
+          { p: 0.2, t: 'Deneme siparişi de hiç gelmedi, telefon kapalı. Küçük bir dersle kurtuldun.', stress: 2, tone: 'bad' },
+        ],
+      },
+      {
+        l: 'Komşu esnafa sor, tanıyan var mı',
+        h: 'Bir gün kaybedersin',
+        out: [
+          { p: 0.4, t: 'Yan dükkan güldü: "Bu adam geçen ay iki kişiyi dolandırdı." Paran cebinde kaldı, komşuna da bir çay borçlandın.', nbr: 3, tone: 'good' },
+          { p: 0.6, t: 'Komşun tanıyordu: "Dürüst adamdır ama peşin ister." Toptancı yine de beklemedi, başka dükkana gitti.', nbr: 2 },
+        ],
+      },
       { l: 'Malı görmeden para yok', out: { t: 'Toptancı "peşin olmazsa olmaz" deyip gitti.' } },
+    ],
+  },
+  {
+    id: 'lv_ch_tedarikci_deneme',
+    chain: true,
+    lines: GOODS,
+    title: 'Deneme siparişi geldi',
+    icon: '📦',
+    text: '{tam} söz verdiği günde geldi; {urun} temiz, kilosu da gerçekten ucuz. "Şimdi büyük siparişi konuşalım mı?"',
+    ch: [
+      { l: 'Büyük siparişi peşin ver', cost: 5000, tone: 'good', h: 'Artık tanıyorsun', out: [
+        { p: 0.85, t: 'Parayı saydın; bu sefer içinde kurt yok.', then: 'lv_ch_tedarikci_iyi', in: [5, 10] },
+        { p: 0.15, t: 'Parayı saydın; bu sefer içinde kurt yok.', then: 'lv_ch_tedarikci_kacti', in: [5, 10] },
+      ] },
+      { l: 'Vadeli çalışmayı teklif et', h: 'Mal önce, para sonra', out: [
+        { p: 0.5, t: '{tam} düşündü, kabul etti: "Sende kalmaz." Ucuz malın kâra yansıdı: {g}.', cash: 4000, nbr: 1 },
+        { p: 0.5, t: '{tam} "vadeli çalışmam" deyip gitti. Deneme siparişinden kâr ettin, o kadar: {g}.', cash: 1500 },
+      ] },
+      { l: 'Deneme yeter, eski tedarikçinle devam', out: { t: 'Deneme siparişinden küçük bir kâr ettin: {g}. Eski tedarikçin bir şey sezmedi.', cash: 1500 } },
     ],
   },
   {
@@ -346,6 +558,10 @@ export const CHAIN_EVENTS: LEv[] = [
     ch: [
       { l: 'Çalışalım', tone: 'good', out: { t: 'Ucuz mal kâra yansıdı: {g} ek kazanç. Toptancıyla anlaştın.', cash: 7000, then: 'lv_ch_tedarikci_zam', in: [60, 120] } },
       { l: 'Bir kerelik yeter', out: { t: '{g} ek kazanç sağladın; eski tedarikçinle devam.', cash: 7000 } },
+      { l: 'Komşu esnafı da bağla, toplu alın', h: 'Daha ucuz, ama başkalarının işine karışırsın', out: [
+        { p: 0.7, t: 'Üç dükkan birlikte sipariş verdi; fiyat daha da düştü. Kazancın: {g}. Çarşıda "alım birliği"nin başı sensin.', cash: 8000, nbr: 6, stress: 2 },
+        { p: 0.3, t: 'Komşulardan biri faturada pay kavgası çıkardı. Kazancın {g}, ama araya biraz soğukluk girdi.', cash: 6000, nbr: -2, stress: 4 },
+      ] },
     ],
   },
   {
@@ -364,6 +580,10 @@ export const CHAIN_EVENTS: LEv[] = [
         ],
       },
       { l: 'Eski tedarikçine dön', out: { t: 'Eski tedarikçin "geri döneceğini biliyordum" diye güldü.', nbr: 1 } },
+      { l: 'Zammı kabul et, karşılığında vade iste', h: 'Pahalı ama nakit rahatlar', out: [
+        { p: 0.6, t: 'Toptancı iki ay vadeye razı oldu. Mal biraz pahalı ama kasada nefes payın var.', stress: -2 },
+        { p: 0.4, t: 'Toptancı vadeye yanaşmadı; zamlı fiyattan peşin aldın. Fark: {g}.', cash: -2500, stress: 2 },
+      ] },
     ],
   },
   {
@@ -384,6 +604,10 @@ export const CHAIN_EVENTS: LEv[] = [
         ],
       },
       { l: 'Esnafı uyar', tone: 'good', out: { t: 'Esnaf grubunda toptancının adını paylaştın; iki komşun aynı tuzağa düşmekten kurtuldu.', nbr: 6, stress: 3 } },
+      { l: 'İzini kendin sür', tone: 'risky', h: 'Hal, depo, toptancılar çarşısı…', out: [
+        { p: 0.3, t: 'Hal kahvesinde yakaladın. Etraf kalabalıktı; utancından paranın çoğunu oracıkta saydı: {g}.', cash: 4000, stress: 4, tone: 'good' },
+        { p: 0.7, t: 'İki gün aradın, iz yok. Dükkanı da ihmal ettin; kayıp {onceki} olarak kaldı.', stress: 6, tone: 'bad' },
+      ] },
     ],
   },
 
@@ -405,6 +629,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.3, t: 'Poşetler doldu, deftere yeni bir sayfa açıldı.', then: 'lv_ch_bak_veresiye_kacti', in: [25, 40] },
         ],
       },
+      { l: 'Yalnızca ekmek, süt gibi temel ihtiyaçları yaz', cost: 1000, h: 'Az veresiye, az risk', out: [
+        { p: 0.8, t: 'Ay sonunda küçük borç kuruşu kuruşuna kapandı. O günden beri bütün alışverişini senden yapıyor.', cash: 1100, reg: 2 },
+        { p: 0.2, t: 'Küçük borç da kapanmadı; defterdeki sayfayı çevirdin. Kayıp az oldu.', stress: 1, tone: 'bad' },
+      ] },
       { l: 'Kibarca reddet', out: { t: 'Kırgın bir "peki" duyuldu. Mahallede biraz konuşuldu.', rep: -1 } },
     ],
   },
@@ -453,6 +681,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.4, t: 'El sıkıştınız; {adM} amca dua ederek gitti.', then: 'lv_ch_man_tarla_dolu', in: [30, 50] },
         ],
       },
+      { l: 'Tarlanın yarısını al, komşu manavla bölüş', cost: 3000, h: 'Risk de kâr da yarıya', out: [
+        { p: 0.6, t: 'Hasat bereketli geldi; yarı payın bile tezgahı doldurdu: {g}. Komşu manavla da aran iyi.', cash: 5500, nbr: 3 },
+        { p: 0.4, t: 'Dolu vurdu; kurtarılan mahsulü komşu manavla paylaştınız: {g}. Zarar yarıya bölündü.', cash: 1800, nbr: 2, stress: 2 },
+      ] },
       { l: 'Hasatta bakarız', out: { t: '{adM} amca tarlayı başka bir manava verdi.' } },
     ],
   },
@@ -504,6 +736,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.35, t: 'El sıkıştınız; {adM} ilk teslimatı ay başına söyledi.', then: 'lv_ch_kas_besici_kotu', in: [20, 40] },
         ],
       },
+      { l: 'Önce besiyi gidip gör', h: 'Bir gün dükkanı kalfaya bırakırsın', out: [
+        { p: 0.6, t: 'Ahırlar temiz, hayvanlar besili. Kaporayı yerinde verdin, el sıkıştınız.', cash: -5000, stress: 2, then: 'lv_ch_kas_besici_iyi', in: [20, 40] },
+        { p: 0.4, t: 'Ahırda gördüğün hayvanlar söylenenin yarısıydı. Anlaşmadan döndün; bir gün kaybettin ama paran cebinde.', stress: 2, tone: 'good' },
+      ] },
       { l: 'Eski toptancına devam', out: { t: 'Bildiğin yoldan şaşmadın.' } },
     ],
   },
@@ -552,6 +788,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.4, t: 'İmzalar atıldı; ilk çuvallar haftaya.', then: 'lv_ch_fir_un_kotu', in: [10, 20] },
         ],
       },
+      { l: 'Önce birkaç çuval deneme unu iste', h: 'Yıllık imza yok', out: [
+        { p: 0.55, t: 'Deneme unundan çıkan ekmek bir gün daha taze kaldı. Temsilci yıllık anlaşma yerine "çuvalı çuvalına" satmayı kabul etti: {g}.', cash: 3000, rep: 1 },
+        { p: 0.45, t: 'Deneme unu hamurda tutmadı, bir tepsi ekmek çöpe gitti. İyi ki imza atmamışsın.', cash: -800, tone: 'neutral' },
+      ] },
       { l: 'Bildiğin değirmenden şaşma', out: { t: 'Temsilci kartını bırakıp gitti.' } },
     ],
   },
@@ -595,6 +835,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.45, t: '{eleman} heyecandan bütün gece deneme kavurdu.', morale: 8, then: 'lv_ch_kah_harman_tutmadi', in: [30, 60] },
         ],
       },
+      { l: 'Kavurucu kiralama, komşu kavurucuyla anlaş', cost: 1500, h: 'Harman bizden, kavurma onlardan', out: [
+        { p: 0.6, t: '{eleman:in} harmanını komşu kavurucu kavurdu; paketler tezgahta. Küçük ama düzenli kâr: {g}.', cash: 3500, morale: 6 },
+        { p: 0.4, t: 'Kavurucu harmanı istediği gibi yakmadı; {eleman} bozuldu ama "bir dahakine kendimiz yaparız" dedi.', morale: 2 },
+      ] },
       { l: 'Şimdilik değil', out: { t: '{eleman} anlayışla karşıladı ama hevesi kaçtı.', morale: -3 } },
     ],
   },
@@ -648,6 +892,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.5, t: 'Etler soğuk hava deposuna girdi. İçinde bir huzursuzluk var.', stress: 3, then: 'lv_ch_don_et_denetim', in: [7, 15] },
         ],
       },
+      { l: 'Plakasını al, ihbar et', h: 'Mahalle güvenliği', out: [
+        { p: 0.6, t: 'Ekipler kamyoneti iki sokak ötede durdurdu. Zabıta müdürü teşekkür etmek için bizzat uğradı.', rep: 2, nbr: 3 },
+        { p: 0.4, t: 'İhbar ettin ama kamyonet çoktan kaybolmuştu. Esnaf grubuna plakayı yazdın, herkes tetikte.', nbr: 2 },
+      ] },
       { l: 'Kapıyı göster', tone: 'good', out: { t: 'Adam söylenerek gitti.', then: 'lv_ch_don_et_haber', in: [20, 40] } },
     ],
   },
@@ -716,6 +964,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.3, t: 'Anlaştınız; afişler basıldı.', then: 'lv_ch_cig_senlik_yagmur', in: [14, 30] },
         ],
       },
+      { l: 'Sponsor olma, ürün desteği ver', cost: 1000, h: 'Afiş yok, tadın şenlikte', out: [
+        { p: 0.7, t: 'Şenlikte dağıtılan dürümlerin üstünde senin adın vardı. Ertesi hafta kampüsten öğrenciler geldi.', aw: 3, boost: 0.05, days: 21 },
+        { p: 0.3, t: 'Şenlik yağmura kaldı; dürümler kulüp odasında yendi. Kulüp yine de teşekkür etti.', aw: 1 },
+      ] },
       { l: 'Bütçe yok', out: { t: 'Kulüp başka bir çiğ köfteciyle anlaştı.' } },
     ],
   },
@@ -758,6 +1010,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.3, t: 'İlk gün kazanlar boşaldı; işçiler "ev yemeği gibi" dedi.', boost: 0.06, days: 30, stress: 4, then: 'lv_ch_lok_santiye_batti', in: [30, 40] },
         ],
       },
+      { l: 'Haftalık ödeme şartıyla anlaş', h: 'Daha az kâr, daha az risk', out: [
+        { p: 0.65, t: 'Şef kabul etti; her cuma zarf geldi. Kâr: {g}.', cash: 6000, stress: 3, boost: 0.04, days: 30 },
+        { p: 0.35, t: 'Şef "müteahhit haftalık vermez" dedi; yine de iki hafta çalıştınız, sonra bıraktınız: {g}.', cash: 2500, stress: 2 },
+      ] },
       { l: 'Peşin çalışırım', out: { t: 'Şef başka lokantayla anlaştı.' } },
     ],
   },
@@ -810,6 +1066,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.5, t: 'Köşe kuruldu; elemanın orada.', then: 'lv_ch_waf_avm_kotu', in: [30, 45] },
         ],
       },
+      { l: 'Yalnızca hafta sonları stant aç', cost: 2000, h: 'Az kurulum, az kira', out: [
+        { p: 0.6, t: 'Hafta sonu kalabalığı stantı sevdi; AVM\'den gelenlerin bir kısmı dükkanı da buldu: {g}.', cash: 3500, aw: 3 },
+        { p: 0.4, t: 'Stant köşede kaldı, satış az oldu: {g}. Yine de birkaç yeni yüz tanıdın.', cash: 1200, aw: 1 },
+      ] },
       { l: 'Dükkana odaklan', out: { t: 'Teklifi kibarca geri çevirdin.' } },
     ],
   },
@@ -862,6 +1122,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.45, t: 'Sözleşme imzalandı; şimdi hasadı bekleyeceksin.', then: 'lv_ch_bakl_fistik_ucuz', in: [40, 70] },
         ],
       },
+      { l: 'İhtiyacın yarısını sabitle', cost: 2500, h: 'Yarısı sözleşme, yarısı piyasa', out: [
+        { p: 0.55, t: 'Hasatta fiyat fırladı; yarısını eski fiyattan aldığın için rahatladın: {g}.', cash: 4500 },
+        { p: 0.45, t: 'Hasat bol geldi, fiyat düştü; sözleşmeli yarıda biraz fazla ödedin ama piyasa yarısı açığı kapattı.', cash: 1000 },
+      ] },
       { l: 'Piyasadan alırım', out: { t: 'Fıstıkçı "pişman olma" deyip gitti.' } },
     ],
   },
@@ -905,6 +1169,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.4, t: '{eleman} düşündü: "Ortak olursak kalırım."', morale: 8, then: 'lv_ch_pid_ortak_kotu', in: [40, 80] },
         ],
       },
+      { l: 'Maaşına zam yap, akşam vardiyasını ona bırak', cost: 3000, h: 'Ortaklık değil, sorumluluk', out: [
+        { p: 0.6, t: '{eleman} akşamları fırının başına geçti; "dükkan benim de" diye çalışıyor.', morale: 10, reg: 1 },
+        { p: 0.4, t: '{eleman} zammı aldı ama aklı karşı sokaktaki dükkanda kaldı.', morale: 2, then: 'lv_ch_pid_usta_rakip', in: [40, 70] },
+      ] },
       { l: 'Hayırlı olsun de', out: { t: '{eleman} ay sonunda ayrılacağını söyledi.', then: 'lv_ch_pid_usta_rakip', in: [20, 40] } },
     ],
   },
@@ -965,6 +1233,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.4, t: 'Reisle el sıkıştınız.', then: 'lv_ch_bal_sezon_kitlik', in: [30, 60] },
         ],
       },
+      { l: 'Kapora yerine mazot parasını sen öde', cost: 2500, h: 'Az para, az söz', out: [
+        { p: 0.6, t: 'Reis her sabah kasadan birkaç kasa ayırdı; ilk balık hep senin tezgahında: {g}.', cash: 4500, rep: 1 },
+        { p: 0.4, t: 'Hava bozdu, tekne az çıktı. Reis mazot parasını balıkla ödedi: {g}.', cash: 2500 },
+      ] },
       { l: 'Halden alırım', out: { t: 'Reis başka balıkçıya gitti.' } },
     ],
   },
@@ -1013,6 +1285,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.4, t: 'Makine dükkana taşındı, ilk deneme yapıldı.', then: 'lv_ch_kur_makine_ariza', in: [20, 45] },
         ],
       },
+      { l: 'Bir ustaya muayene ettir, sonra al', cost: 800, h: 'Masraf az, sürpriz yok', out: [
+        { p: 0.55, t: 'Usta "motoru sağlam" dedi. Makineyi aldın, ustalık ücreti de cabası oldu.', then: 'lv_ch_kur_makine_iyi', in: [20, 40] },
+        { p: 0.45, t: 'Usta rulmanların bittiğini gösterdi. Almadın; muayene parası boşa gitmedi.', tone: 'good' },
+      ] },
       { l: 'Dışarıda kavurtmaya devam', out: { t: 'Bildiğin düzenden şaşmadın.' } },
     ],
   },
@@ -1055,6 +1331,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.6, t: 'Telefonu kasaya kilitledin.', then: 'lv_ch_tel_satildi', in: [7, 15] },
         ],
       },
+      { l: 'Kimlik ve fatura beyanı iste', h: 'Alırsın ama kâğıt sende', out: [
+        { p: 0.5, t: 'Genç kimliğini gösterdi, beyanı imzaladı. Telefonu temizleyip sattın: {g}.', cash: 3000 },
+        { p: 0.5, t: 'Kimlik deyince genç "unuttum" deyip çıktı gitti. Ucuz kurtuldun.', rep: 1 },
+      ] },
       { l: 'IMEI sorgula', tone: 'good', out: { t: 'Sorgu "çalıntı" çıktı; genç kaçtı, polise haber verdin.', rep: 2, then: 'lv_ch_tel_tesekkur', in: [10, 25] } },
     ],
   },
@@ -1103,6 +1383,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.3, t: 'İlk düğünün masaları senin çiçeklerinle donandı.', aw: 2, then: 'lv_ch_cic_salon_odemedi', in: [40, 70] },
         ],
       },
+      { l: 'Düğün başı ödemeyle anlaş', h: 'Her düğünden sonra hesap kapansın', out: [
+        { p: 0.7, t: 'Her düğün sonrası zarf geldi; az ama düzenli: {g}.', cash: 6000, aw: 2, stress: 2 },
+        { p: 0.3, t: 'Salon sahibi ilk iki düğünü ödedi, sonra "sezon sonu" demeye başladı. Bıraktın: {g}.', cash: 2500, stress: 2 },
+      ] },
       { l: 'Peşin olmazsa olmaz', out: { t: 'Salon başka bir çiçekçiyle anlaştı.' } },
     ],
   },
@@ -1152,6 +1436,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.25, t: 'Müdür imzaladı; öğretmenler listeleri göndermeye başladı.', boost: 0.06, days: 40, stress: 3, then: 'lv_ch_kir_okul_gecikti', in: [40, 70] },
         ],
       },
+      { l: 'Yalnızca fotokopiyi al', h: 'Küçük iş, hızlı ödeme', out: [
+        { p: 0.75, t: 'Öğretmenler her sabah fotokopi listesiyle geliyor; veliler de yolu öğrendi.', cash: 3000, aw: 2, boost: 0.03, days: 40 },
+        { p: 0.25, t: 'Fotokopi siparişleri dağınık geldi, birkaçı gecikti. Yine de: {g}.', cash: 1500, stress: 2 },
+      ] },
       { l: 'Peşin çalışırım', out: { t: 'Müdür başka kırtasiyeyle anlaştı.' } },
     ],
   },
@@ -1200,6 +1488,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.45, t: 'Kalıplar çıkarıldı, kumaşlar kesildi.', then: 'lv_ch_but_seri_kaldi', in: [25, 45] },
         ],
       },
+      { l: 'Önce on parçalık numune diktir', cost: 1500, h: 'Müşterinin tepkisini gör', out: [
+        { p: 0.55, t: 'Numuneler iki günde bitti; müşteriler "devamı ne zaman?" diye soruyor. Atölyeye büyük siparişi verdin.', aw: 2, then: 'lv_ch_but_seri_tuttu', in: [25, 40] },
+        { p: 0.45, t: 'Numuneler askıda kaldı; büyük seriye girmediğine sevindin.', cash: 600 },
+      ] },
       { l: 'Hazır toptanla devam', out: { t: 'Atölye başka butiğe çalıştı.' } },
     ],
   },
@@ -1244,6 +1536,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.4, t: 'İlan camda; müşterilerin de paylaştı.', aw: 1, then: 'lv_ch_pet_bulunamadi', in: [10, 20] },
         ],
       },
+      { l: 'Kapının önüne mama ve su kabı koy', h: 'Köpek kokuyu tanır', out: [
+        { p: 0.5, t: 'Ertesi sabah kabın başında uyuyan bir köpek buldun: ta kendisi! {adF} koşarak geldi.', aw: 3, rep: 2, then: 'lv_ch_pet_bulundu', in: [2, 5] },
+        { p: 0.5, t: 'Kaba mahallenin bütün kedileri geldi, köpek gelmedi. İlanı da astın.', aw: 1, then: 'lv_ch_pet_bulunamadi', in: [10, 20] },
+      ] },
       { l: 'Sadece camına as', out: { t: 'İlan camda. {adF} teşekkür etti.' } },
     ],
   },
@@ -1286,6 +1582,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.35, t: 'Kamyonlar yüklendi; çek kasada.', then: 'lv_ch_nal_cek_karsiliksiz', in: [45, 70] },
         ],
       },
+      { l: 'Malı parti parti ver, her partiye ayrı çek', h: 'Ödeme gelmezse sevkiyatı durdurursun', out: [
+        { p: 0.65, t: 'İlk çekler zamanında karşılandı; sevkiyat sürdü. Kazanç: {g}.', cash: 7000, stress: 2 },
+        { p: 0.35, t: 'İkinci çek karşılıksız döndü; sevkiyatı hemen durdurdun. Zararın küçük kaldı: {g}.', cash: -1500, stress: 4, tone: 'bad' },
+      ] },
       { l: 'Yarısı peşin olsun', out: { t: '{tam} başka nalbura gitti.' } },
     ],
   },
@@ -1340,6 +1640,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.25, t: 'Kapora alındı: {g}. Prova için saç örnekleri kaydedildi.', cash: 1500, then: 'lv_ch_kua_gelin_kriz', in: [10, 16] },
         ],
       },
+      { l: 'Provayı ücretsiz yap, kaporayı sonra al', h: 'Gelin rahatlar, sen riske girersin', out: [
+        { p: 0.7, t: 'Prova çok beğenildi; düğün sabahı gelinin annesi, teyzesi, kuzenleri de sıraya girdi: {g}.', cash: 5000, aw: 3, stress: 2 },
+        { p: 0.3, t: 'Gelin provadan sonra "başka yerde daha ucuz" dedi. Bir öğleden sonran boşa gitti.', stress: 2 },
+      ] },
       { l: 'O gün doluyuz', out: { t: '{adF} başka bir salona gitti.' } },
     ],
   },
@@ -1381,6 +1685,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.25, t: 'Araçlar her pazartesi sabah sıraya giriyor.', boost: 0.06, days: 35, stress: 3, then: 'lv_ch_oto_filo_gecikti', in: [30, 40] },
         ],
       },
+      { l: 'Önce on araçla bir ay dene', h: 'Ödeme gelirse büyütürsün', out: [
+        { p: 0.75, t: 'Ay sonu fatura zamanında ödendi; müdür kalan araçları da gönderdi.', cash: 3000, boost: 0.04, days: 30, then: 'lv_ch_oto_filo_odedi', in: [35, 50] },
+        { p: 0.25, t: 'İlk ayın faturası iki hafta gecikti; işi büyütmedin: {g}.', cash: 2000, stress: 2 },
+      ] },
       { l: 'Peşin çalışırım', out: { t: 'Müdür başka bir yıkamacıyla anlaştı.' } },
     ],
   },
@@ -1430,6 +1738,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.3, t: 'İlk çarşaflar ütülenip katlandı; otel memnun.', stress: 3, then: 'lv_ch_ktm_otel_kapandi', in: [45, 70] },
         ],
       },
+      { l: 'Yalnızca hafta sonları al', h: 'Ek mesai yok, daha az gelir', out: [
+        { p: 0.7, t: 'Hafta sonu yükü bile otelin işini görüyor; ay sonları düzenli ödeme: {g}.', cash: 5000, stress: 1 },
+        { p: 0.3, t: 'Otel her gün isteyince anlaşma bozuldu; iki haftalık ödeme geldi: {g}.', cash: 1500 },
+      ] },
       { l: 'Kapasitemiz yetmez', out: { t: 'Otel başka bir yerle anlaştı.' } },
     ],
   },
@@ -1479,6 +1791,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.35, t: 'Bir hafta eğitim aldın; sertifikan yolda.', then: 'lv_ch_ayk_yetkili_iptal', in: [20, 40] },
         ],
       },
+      { l: 'Eğitime kalfanı gönder', cost: 4000, h: 'Sen dükkanda kalırsın', if: (s, sh) => sh.staff.length > 0, out: [
+        { p: 0.6, t: 'Kalfan sertifikayla döndü; dükkanın vitrininde artık marka logosu var.', morale: 6, then: 'lv_ch_ayk_yetkili_oldu', in: [20, 40] },
+        { p: 0.4, t: 'Kalfan eğitimi bitirdi ama marka bölge servisi sayısını düşürdü.', morale: 4, then: 'lv_ch_ayk_yetkili_iptal', in: [20, 40] },
+      ] },
       { l: 'Bağımsız kalayım', out: { t: 'Temsilci kartını bırakıp gitti.' } },
     ],
   },
@@ -1518,6 +1834,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.45, t: 'Maket camekana kondu; ilk randevular alındı.', then: 'lv_ch_eml_proje_durdu', in: [40, 80] },
         ],
       },
+      { l: 'Masrafı yarı yarıya paylaş, komisyonu düşür', cost: 3000, h: 'Az risk, az kazanç', out: [
+        { p: 0.55, t: 'Daireler yavaş yavaş satıldı; düşük komisyon bile işini gördü: {g}.', cash: 7000, aw: 2 },
+        { p: 0.45, t: 'Proje ruhsat beklerken durdu. Masrafın yarısı senden, yarısı müteahhitten çıktı.', cash: 1000, stress: 2 },
+      ] },
       { l: 'Masrafa girmem', out: { t: 'Müteahhit başka bir emlakçıyla anlaştı.' } },
     ],
   },
@@ -1563,6 +1883,10 @@ export const CHAIN_EVENTS: LEv[] = [
           { p: 0.25, t: 'Komisyonunu aldın: {g}. Çift çok mutlu.', cash: 3000, then: 'lv_ch_eml_kiraci_kotu', in: [40, 80] },
         ],
       },
+      { l: 'Kefil yerine üç aylık depozito iste', h: 'Ev sahibi güvende, çift zorlanır', out: [
+        { p: 0.6, t: 'Çift depozitoyu denkleştirdi; sözleşme imzalandı, komisyonun: {g}.', cash: 3000, rep: 1 },
+        { p: 0.4, t: 'Çift depozitoyu bulamadı ama gösterdiğin yolu sevdi; arkadaşlarını sana yönlendiriyor.', aw: 2 },
+      ] },
       { l: 'Kefil şart', out: { t: 'Çift başka bir emlakçıya gitti.' } },
     ],
   },
