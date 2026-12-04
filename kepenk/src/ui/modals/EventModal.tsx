@@ -45,6 +45,11 @@ export default function EventModal() {
               {c.hint && <small>{c.hint}</small>}
             </button>
           ))}
+          {ev.choices.every((c) => c.disabled) && (
+            <button className="choice" onClick={() => dismiss(ev.uid)}>
+              Kasada yeterli para yok, şimdilik geç
+            </button>
+          )}
         </div>
       ) : (
         <>

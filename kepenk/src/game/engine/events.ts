@@ -3421,6 +3421,8 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
     return true;
   }
   const view = def.build(s, full, sh);
+  // bütün seçenekleri kapalı bir pencere oyunu kilitler: böyle bir olay hiç açılmaz
+  if (view.choices.length && view.choices.every((c) => c.disabled)) return false;
   const inst: EventInstance = { uid: uid(s, 'ev'), defId, shopId: sh?.id, ctx: full, ...view, day: s.day };
   s.pendingEvents.push(inst);
   if (def.side) s.flags.lastSideDay = s.day;

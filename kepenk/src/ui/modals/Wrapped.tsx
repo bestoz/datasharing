@@ -45,7 +45,7 @@ function slides(w: Wrapped): Slide[] {
     sub: w.bestFriend ? `${w.bestFriend.title.toLocaleLowerCase('tr-TR')}, en yakın dostun` : 'yaşadın, hepsine bir karar verdin',
     lines: [w.rivalsBeaten ? `${w.rivalsBeaten} rakip kepenk indirdi ya da sana devretti.` : '', w.thieves ? `${w.thieves} hırsız yakaladın.` : '', w.vacations ? `${w.vacations} kez tatile çıktın.` : 'Hiç tatile çıkmadın.'].filter(Boolean),
   });
-  if (w.badges.length) out.push({ bg: 'f', kicker: 'Rozetlerin', big: `${w.badges.length} rozet`, lines: w.badges.slice(-4).map((b) => b.name) });
+  if (w.badges.length) out.push({ bg: 'f', kicker: 'Rozetlerin', big: `${w.badges.length} rozet`, lines: [...w.badges.slice(-4).map((b) => b.name), ...(w.badges.length > 4 ? [`ve ${w.badges.length - 4} rozet daha`] : [])] });
   out.push({ bg: 'g', kicker: 'Esnaf tipin', big: w.persona.title, sub: w.persona.text });
   out.push({ bg: 'h', kicker: w.endingGood ? 'Hikâyenin sonu' : 'Kepenk indi', big: w.endingTitle, sub: `Skor ${n(w.score)} · net servet ${fmtTL(w.realNetWorth)}` });
   return out;

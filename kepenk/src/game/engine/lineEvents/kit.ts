@@ -216,6 +216,8 @@ export function buildLineEvent(e: LEv): EventDef {
       const texts = Array.isArray(e.text) ? e.text : [e.text];
       const choices = e.ch.map((c, i) => ({ c, i })).filter(({ c }) => !c.if || c.if(s, sh));
       if (!choices.length) return null;
+      // hiçbir seçeneğe para yetmiyorsa olay gelmez (bütün düğmeler kapalı kalır, oyuncu pencereden çıkamaz)
+      if (choices.every(({ c }) => c.cost && money(s, sh, c.cost) > s.cash)) return null;
       const seen = (s.flags.lvSeen ??= {}) as Record<string, number>;
       seen[e.id] = (seen[e.id] ?? 0) + 1;
       // zincirin devamında önceki olayın isimleri korunur (aynı eleman, aynı tedarikçi)
