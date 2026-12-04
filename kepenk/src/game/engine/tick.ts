@@ -50,6 +50,7 @@ import { addLog, chance, clamp, dateOf, emptyMonth, fmtMonth, fmtTL, gauss, P, r
 import { lt } from './lineText';
 import { liquidateFor } from './invest';
 import { pathRegulars, pathSkill, pathStress } from './paths';
+import { pressure, PRESSURE_NOTES } from './pressure';
 
 export function advanceDay(s: GameState) {
   if (s.ending) return;
@@ -57,6 +58,7 @@ export function advanceDay(s: GameState) {
   s.pendingEvents = s.pendingEvents.filter((e) => !e.result);
   s.day += 1;
   expireSoft(s);
+  if (s.day % 365 === 0 && PRESSURE_NOTES[s.day / 365]) addLog(s, PRESSURE_NOTES[s.day / 365], 'info');
   const ctx = dayCtx(s.day);
   if (dateOf(s.day).getUTCDate() === 1) monthlyUpdate(s);
   updateWeather(s, ctx);
@@ -642,6 +644,7 @@ export function monthlyUpdate(s: GameState) {
 }
 
 function monthlyCompetitors(s: GameState) {
+  const pr = pressure(s);
   for (const c of [...s.competitors]) {
     const myShop = s.shops.find((sh) => sh.nbId === c.nbId && sh.lineId === c.lineId);
     if (!myShop) continue;
@@ -654,13 +657,19 @@ function monthlyCompetitors(s: GameState) {
     else c.health = Math.min(100, c.health + randRange(2, 6));
     c.reputation = clamp(c.reputation + randRange(-2, 2), 20, 95);
     const pact = !!c.pactUntil && c.pactUntil > s.day;
-    if (!pact && c.health < 45 && chance(0.25) && c.priceLevel > 0.84) {
+    // yıllar geçtikçe sağlam rakipler dükkanını yeniler
+    if (!c.isChain && c.health >= 50 && c.quality < 4.2 && chance(0.03 * pr)) {
+      c.quality = Math.min(4.2, c.quality + 0.25);
+      c.reputation = clamp(c.reputation + 3, 20, 90);
+      addLog(s, `🛠️ Rakip ${c.name} dükkanını yeniledi, daha iddialı.`, 'bad', myShop.id);
+    }
+    if (!pact && c.health < 45 && chance(0.25 + 0.1 * pr) && c.priceLevel > 0.84) {
       c.priceLevel -= 0.05;
       addLog(s, `🏷️ Rakip ${c.name} (${getNb(c.nbId).name}) fiyat kırdı!`, 'bad', myShop.id);
       if (chance(0.5)) triggerEvent(s, 'rakip_fiyat', myShop, { compId: c.id });
     }
     const myShare = myShop.stats.length ? myShop.stats[myShop.stats.length - 1].share : 0;
-    if (!pact && myShare > 0.3 && chance(0.12)) {
+    if (!pact && myShare > 0.3 && chance(0.12 + 0.06 * pr)) {
       c.campaignUntil = s.day + 20;
       addLog(s, `📣 Rakip ${c.name} büyük bir kampanya başlattı.`, 'bad', myShop.id);
     }
@@ -686,9 +695,12 @@ function monthlyCompetitors(s: GameState) {
     const nb = getNb(sh.nbId);
     const count = s.competitors.filter((c) => c.nbId === sh.nbId && c.lineId === sh.lineId).length;
     const myShare = sh.stats.length ? sh.stats[sh.stats.length - 1].share : 0;
-    if (count < nb.competition && chance(0.008 + myShare * 0.025)) {
+    if (count < nb.competition + (pr >= 0.75 ? 1 : 0) && chance((0.008 + myShare * 0.025) * (1 + pr))) {
       const chain = nb.pp <= 4 && chance(0.3);
       const c = addCompetitor(s, sh.lineId, sh.nbId, chain);
+      // geç gelen rakip daha hazırlıklı gelir
+      c.quality = Math.min(4.8, c.quality + 0.25 * pr);
+      c.reputation = clamp(c.reputation + 5 * pr, 20, 95);
       if (chain) triggerEvent(s, 'zincir_acildi', sh, { compId: c.id }, true);
       else addLog(s, `🆕 ${ek(nb.name, 'de')} yeni rakip açıldı: ${c.name}.`, 'bad', sh.id);
     }

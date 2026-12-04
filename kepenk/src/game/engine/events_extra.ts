@@ -13,6 +13,9 @@ import type { EventDef } from './events';
 import { chance, clamp, fmtTL, P, pick, randInt, randRange, spend, earn, uid, ek, pl } from './util';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
+/** Dükkanın geçebileceği diğer toptancılar (büyük firmalar küçük esnafla çalışmaz, mal kesenler bir süre geri dönmez) */
+const supAlts = (s: GameState, sh: Shop) =>
+  suppliersFor(sh.lineId).filter((x) => x.id !== sh.supplierId && !(x.requires === 'multi' && s.shops.length < 3 && s.company.legalForm === 'sahis') && ((s.flags[`supCut-${sh.id}-${x.id}`] as number) ?? -1) <= s.day);
 const OK: EventChoiceView[] = [C('Tamam')];
 const rep = (sh: Shop, d: number) => (sh.reputation = clamp(sh.reputation + d, 0, 100));
 const aw = (sh: Shop, d: number) => (sh.awareness = clamp(sh.awareness + d, 0, 100));
@@ -725,6 +728,68 @@ export const EXTRA_EVENTS: EventDef[] = [
       sh!.supplierId = alt.id;
       s.suppliers[alt.id] ??= { relation: 45, discount: 0, discountUntil: 0, lastNegotiation: -99, angryUntil: 0 };
       return [`${alt.contact}: “Geçmiş olsun, bizimle çalışırsan sıkıntı yok.” Yeni tedarikçin ${alt.name}.`, 'neutral'];
+    },
+  },
+  {
+    // kötü yorumlar toptancının kulağına gider: "bizim malın adı kötüye çıkıyor", mal birden kesilir
+    id: 'tedarikci_kesti',
+    scope: 'shop',
+    cooldown: 300,
+    chance: (s, sh) => {
+      if (!sh || !hasGoods(sh.lineId) || sh.reviewCount < 10 || sh.rating >= 3.5) return 0;
+      if (!supAlts(s, sh).length) return 0;
+      const rel = s.suppliers[sh.supplierId]?.relation ?? 45;
+      // puan düştükçe, ilişki zayıfladıkça ve yıllar geçtikçe daha olası
+      return 0.006 * (3.5 - sh.rating) * (rel < 50 ? 1.6 : rel >= 70 ? 0.4 : 1) * (1 + Math.min(1, s.day / 730));
+    },
+    prepare: (s, sh) => {
+      const sup = SUPPLIER_MAP[sh!.supplierId];
+      if (!sup) return null;
+      const bad = [...sh!.reviews].filter((r) => r.stars <= 2).sort((a, b) => b.day - a.day)[0];
+      return { supId: sup.id, name: sup.name, contact: sup.contact, quote: bad?.text ?? 'ilgilenmiyorlar, mal bayat' };
+    },
+    build: (s, c, sh) => {
+      const alts = supAlts(s, sh!).slice(0, 2);
+      const rel = s.suppliers[c.supId]?.relation ?? 45;
+      return {
+        title: 'Toptancı malı kesti!',
+        icon: '📵',
+        text: `${c.contact} (${c.name}) aradı, sesi soğuktu: "Kusura bakma, internette dükkanının yorumlarını okuduk. '${c.quote}' yazıyorlar. Bizim malımızın adı kötüye çıkıyor. Bugünden itibaren sana mal göndermiyoruz." Puanın ${sh!.rating.toFixed(1)}.`,
+        choices: [
+          C('Gidip özür dile, düzelteceğine söz ver', `${rel >= 60 ? 'Aranız iyi, ikna olabilir.' : rel >= 40 ? 'Belki ikna olur, belki olmaz.' : 'Aranız zayıf, pek umut yok.'} Olmazsa en uygun başka toptancıya geçersin.`, 'neutral'),
+          ...alts.map((a) => C(`Hemen ${a.name} ile çalış`, `${a.desc} (fiyat x${a.priceMult.toFixed(2)}, kalite ${a.quality})`)),
+        ],
+      };
+    },
+    resolve: (s, c, i, sh) => {
+      const alts = supAlts(s, sh!).filter((a) => a.id !== c.supId);
+      const cut = () => {
+        s.flags[`supCut-${sh!.id}-${c.supId}`] = s.day + 120;
+        // yoldaki siparişler gelmez, parası iade edilir
+        const refund = sh!.orders.filter((o) => o.supplierId === c.supId).reduce((a, o) => a + Object.values(o.items).reduce((b, it) => b + it.qty * it.unitCost, 0), 0);
+        sh!.orders = sh!.orders.filter((o) => o.supplierId !== c.supId);
+        if (refund > 0) s.cash += refund;
+      };
+      const move = (alt: (typeof alts)[number]) => {
+        sh!.supplierId = alt.id;
+        s.suppliers[alt.id] ??= { relation: 45, discount: 0, discountUntil: 0, lastNegotiation: -99, angryUntil: 0 };
+      };
+      if (i === 0) {
+        const rel = s.suppliers[c.supId]?.relation ?? 45;
+        if (chance(clamp(0.15 + rel / 110, 0.15, 0.8))) {
+          if (s.suppliers[c.supId]) s.suppliers[c.supId].relation = clamp(rel - 10, 0, 100);
+          return [`${c.contact} biraz yumuşadı: "Peki, bu sefer. Ama yorumlar düzelmezse bir daha arama." Mal gelmeye devam ediyor.`, 'neutral'];
+        }
+        cut();
+        const alt = alts[0];
+        if (!alt) return [`${c.contact} kararlıydı: "Olmaz." ${c.name} artık sana mal vermiyor.`, 'bad'];
+        move(alt);
+        return [`${c.contact} kararlıydı: "Olmaz." Apar topar ${alt.name} ile anlaştın. 4 ay boyunca ${c.name} seninle çalışmaz.`, 'bad'];
+      }
+      cut();
+      const alt = alts[i - 1] ?? alts[0];
+      if (alt) move(alt);
+      return [`Uzatmadın. Artık malı ${alt?.name ?? 'başka bir toptancıdan'} alıyorsun. ${c.name} 4 ay boyunca seninle çalışmaz.`, 'neutral'];
     },
   },
   {

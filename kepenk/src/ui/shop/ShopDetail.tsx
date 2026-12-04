@@ -35,6 +35,17 @@ import { LineIcon } from '../pixel/LineIcon';
 
 type T = 'ozet' | 'urunler' | 'tedarik' | 'personel' | 'gorunum' | 'mahalle' | 'pazarlama' | 'toptan' | 'evrak' | 'ayar';
 
+type G = 'ozet' | 'urun' | 'ekip' | 'musteri' | 'dukkan';
+const GROUPS: { id: G; label: string; icon: IconName; tabs: T[] }[] = [
+  { id: 'ozet', label: 'Özet', icon: 'dashboard', tabs: ['ozet'] },
+  { id: 'urun', label: 'Ürünler', icon: 'basket', tabs: ['urunler', 'tedarik'] },
+  { id: 'ekip', label: 'Personel', icon: 'users', tabs: ['personel'] },
+  { id: 'musteri', label: 'Müşteri', icon: 'megaphone', tabs: ['pazarlama', 'mahalle'] },
+  { id: 'dukkan', label: 'Dükkan', icon: 'roller', tabs: ['gorunum', 'ayar', 'evrak', 'toptan'] },
+];
+/** her ana başlıkta en son bakılan alt bölüm */
+const lastSub: Partial<Record<G, T>> = {};
+
 function useAct() {
   return useGame((s) => s.act);
 }
@@ -59,21 +70,26 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
   const spot = ownerSpot(g, shop);
   const navRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const tabs: { id: T; label: string; short: string; icon: IconName; badge?: string }[] = [
-    { id: 'ozet', label: 'Özet', short: 'Özet', icon: 'dashboard' },
-    isServiceLine(shop.lineId) ? { id: 'urunler', label: 'Hizmetler & Fiyatlar', short: 'Hizmetler', icon: 'basket' } : { id: 'urunler', label: 'Ürünler & Reyonlar', short: 'Ürünler', icon: 'basket' },
-    ...(hasGoods(shop.lineId) ? [{ id: 'tedarik' as T, label: 'Tedarik', short: 'Tedarik', icon: 'truck' as IconName }] : []),
-    { id: 'personel', label: 'Personel', short: 'Personel', icon: 'users', badge: shop.staff.length ? String(shop.staff.length) : undefined },
-    { id: 'gorunum', label: 'Dükkan & Ekipman', short: 'Dükkan', icon: 'roller' },
-    { id: 'mahalle', label: 'Mahalle & Rakipler', short: 'Mahalle', icon: 'street' },
-    { id: 'pazarlama', label: 'Pazarlama & Yorumlar', short: 'Reklam', icon: 'megaphone' },
-    ...(B2B[shop.lineId] ? [{ id: 'toptan' as T, label: 'Toptan Dağıtım', short: 'Toptan', icon: 'van' as IconName }] : []),
-    { id: 'evrak', label: 'Evrak & Denetim', short: 'Evrak', icon: 'file' },
-    { id: 'ayar', label: 'İşletme Ayarları', short: 'Ayarlar', icon: 'sliders' },
-  ].filter((x) => tabOpen(g, x.id)) as { id: T; label: string; short: string; icon: IconName; badge?: string }[];
+  const svc = isServiceLine(shop.lineId);
+  const tabs = ([
+    { id: 'ozet', label: 'Özet' },
+    { id: 'urunler', label: svc ? 'Hizmetler' : 'Ürünler' },
+    ...(hasGoods(shop.lineId) ? [{ id: 'tedarik' as T, label: 'Tedarik' }] : []),
+    { id: 'personel', label: 'Personel' },
+    { id: 'pazarlama', label: 'Reklam ve yorum' },
+    { id: 'mahalle', label: 'Mahalle' },
+    { id: 'gorunum', label: 'Görünüm' },
+    { id: 'ayar', label: 'Ayarlar' },
+    { id: 'evrak', label: 'Evrak' },
+    ...(B2B[shop.lineId] ? [{ id: 'toptan' as T, label: 'Toptan' }] : []),
+  ] as { id: T; label: string }[]).filter((x) => tabOpen(g, x.id));
+  // 10 bölüm 5 ana başlıkta toplanır: oyuncu bir bakışta kaybolmasın
+  const groups = GROUPS.map((gr) => ({ ...gr, label: gr.id === 'urun' && svc ? 'Hizmetler' : gr.label, open: tabs.filter((x) => gr.tabs.includes(x.id)) })).filter((gr) => gr.open.length);
+  const group = groups.find((gr) => gr.tabs.includes(tab)) ?? groups[0];
+  lastSub[group.id] = tab;
   const upcoming = nextTab(g, shop.lineId);
   const intro = introFor(tab, shop.lineId);
-  const cols = tabs.length <= 5 ? tabs.length : tabs.length === 6 ? 3 : tabs.length <= 8 ? 4 : 5;
+  const cols = groups.length;
   const idx = Math.max(0, tabs.findIndex((x) => x.id === tab));
   const prev = tabs[idx - 1];
   const next = tabs[idx + 1];
@@ -138,16 +154,30 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
         <NewsList g={g} shopId={shop.id} />
       </div>
       <div className="shop-nav" ref={navRef} style={{ ['--n' as string]: cols }}>
-        {tabs.map((x) => (
-          <button key={x.id} className={`sn-tab ${x.id === tab ? 'on' : ''}`} onClick={() => pick(x.id, true)}>
-            <Icon name={x.icon} size={20} />
-            <span className="sn-l">{x.label}</span>
-            <span className="sn-s">{x.short}</span>
-            {x.badge && <i className="sn-b">{x.badge}</i>}
-            {tabIsNew(g, x.id) && x.id !== tab && <i className="sn-new">Yeni</i>}
-          </button>
-        ))}
+        {groups.map((gr) => {
+          const fresh = gr.open.some((x) => tabIsNew(g, x.id) && x.id !== tab);
+          const go = gr.open.find((x) => x.id === lastSub[gr.id]) ?? gr.open[0];
+          return (
+            <button key={gr.id} className={`sn-tab ${gr.id === group.id ? 'on' : ''}`} onClick={() => pick(go.id, true)}>
+              <Icon name={gr.icon} size={20} />
+              <span className="sn-l">{gr.label}</span>
+              <span className="sn-s">{gr.label}</span>
+              {gr.id === 'ekip' && shop.staff.length > 0 && <i className="sn-b">{shop.staff.length}</i>}
+              {fresh && <i className="sn-new">Yeni</i>}
+            </button>
+          );
+        })}
       </div>
+      {group.open.length > 1 && (
+        <div className="sub-nav">
+          {group.open.map((x) => (
+            <button key={x.id} className={`sub-b ${x.id === tab ? 'on' : ''}`} onClick={() => pick(x.id)}>
+              {x.label}
+              {tabIsNew(g, x.id) && x.id !== tab && <i className="sn-new">Yeni</i>}
+            </button>
+          ))}
+        </div>
+      )}
       {upcoming && (
         <div className="sn-next">
           <Icon name="calendar" size={14} />
@@ -290,7 +320,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
         </div>
       </div>
       <div className="grid g3">
-        <Panel title="Müşteri seni neden seçiyor?">
+        <Panel fold title="Müşteri seni neden seçiyor?">
           {(() => {
             const sorted = [...factors].sort((a, b) => b[1] - a[1]);
             const strong = sorted.filter((f) => f[1] >= 1.03).slice(0, 3);
@@ -490,7 +520,7 @@ function Products({ g, shop }: { g: GameState; shop: Shop }) {
           </Help>
         </div>
       </Panel>
-      <Panel title="Reyonlar & yeni bölümler" right={<span className="small muted">Dükkan büyüdükçe yeni reyonlar açılır</span>}>
+      <Panel fold title="Reyonlar & yeni bölümler" right={<span className="small muted">Dükkan büyüdükçe yeni reyonlar açılır</span>}>
         {!locked.length && <div className="muted">Bu seviyedeki tüm bölümler açık.</div>}
         <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
           {locked.map((c) => {
@@ -657,7 +687,7 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
             </Btn>
           </div>
         </Panel>
-        <Panel title={`Yoldaki siparişler (${shop.orders.length})`}>
+        <Panel fold="yoldaki" title={`Yoldaki siparişler (${shop.orders.length})`}>
           {!shop.orders.length && <div className="muted">Bekleyen sipariş yok.</div>}
           {shop.orders.map((o) => (
             <div key={o.id} className="kv">
@@ -843,7 +873,7 @@ function StaffTab({ g, shop }: { g: GameState; shop: Shop }) {
         </Panel>
         <details className="more hire-more">
           <summary>Daha iyi bir aday mı arıyorsun? İş ilanı ver</summary>
-          <Panel title="İş ilanı ver">
+          <Panel fold title="İş ilanı ver">
             <div className="col">
               <div className="field">
                 <label>Pozisyon</label>
@@ -927,7 +957,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
   return (
     <div className="col" style={{ gap: 14 }}>
       {g.day - shop.openedDay >= 180 && (
-        <Panel title="Konsept yenileme">
+        <Panel fold title="Konsept yenileme">
           <div className="col">
             <div className="small">
               Yıllar geçtikçe dükkan eskir, mahalle sana alışır, yenilik bekler. {isServiceLine(shop.lineId) ? 'Dekoru, hizmet listesini ve tabelayı' : 'Menüyü, vitrini ve tabelayı'} tazele: 4 gün kapalı kalırsın, sonra bir ay yeniden açılış kalabalığı olur. Bilinirlik ve itibar artar.
@@ -942,7 +972,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
         </Panel>
       )}
       <div className="grid g2">
-        <Panel title="Dekorasyon">
+        <Panel fold={shop.decor.condition >= 45} title="Dekorasyon">
           <div className="col">
             <div className="row between">
               <span>
@@ -988,7 +1018,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
             <Help>Dekor bu iş kolunda {line.decorImportance >= 1 ? 'çok önemli' : line.decorImportance >= 0.7 ? 'orta önemde' : 'az önemli'}. Yenileme 5 gün kapalı kalmayı gerektirir.</Help>
           </div>
         </Panel>
-        <Panel title="Tabela">
+        <Panel fold title="Tabela">
           <SignEditor g={g} shop={shop} />
           <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', marginTop: 10 }}>
             {SIGNS.map((sg) => {
@@ -1031,7 +1061,7 @@ function Look({ g, shop }: { g: GameState; shop: Shop }) {
             <Help>Bakımsız ekipman bozulur: tamir masrafı, kapasite kaybı, bozulan mal. Yeni model daha yavaş yıpranır.</Help>
           </div>
         </Panel>
-        <Panel title="Eklentiler & güvenlik" className="flush">
+        <Panel fold title="Eklentiler & güvenlik" className="flush">
           <table className="t stack">
             <tbody>
               {addons.map((a) => {
@@ -1101,7 +1131,7 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
   return (
     <div className="col" style={{ gap: 14 }}>
       {traits.length > 0 && (
-        <Panel title="Semtin karakteri">
+        <Panel fold title="Semtin karakteri">
           <div className="col" style={{ gap: 8 }}>
             {traits.map((t) => (
               <div key={t.id} className="trait">
@@ -1114,7 +1144,7 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
         </Panel>
       )}
       {castOf(g, shop.nbId).length > 0 && (
-        <Panel title="Mahallenin tanıdık yüzleri">
+        <Panel fold title="Mahallenin tanıdık yüzleri">
           <div className="col" style={{ gap: 6 }}>
             {castOf(g, shop.nbId).map((m) => (
               <div key={m.role} className="cast-row">
@@ -1130,7 +1160,7 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
         </Panel>
       )}
       <div className="grid g2">
-        <Panel title={nb.district && nb.district !== nb.name ? `${nb.name} (${nb.district})` : nb.name}>
+        <Panel fold="semt" title={nb.district && nb.district !== nb.name ? `${nb.name} (${nb.district})` : nb.name}>
           <div className="col">
             <p className="muted" style={{ margin: 0 }}>
               {nb.note}
@@ -1264,16 +1294,19 @@ function Area({ g, shop }: { g: GameState; shop: Shop }) {
                           Fiyat anlaşması öner
                         </Btn>
                       )}
-                      {M.canFriendlyBuy(g, c.id) && (
-                        <Btn small kind="primary" onClick={() => act((s) => M.friendlyBuy(s, c.id))}>
-                          Devralmayı teklif et ({fmtTL(M.friendlyBuyCost(g, c.id))})
-                        </Btn>
-                      )}
-                      {c.health <= 45 && !c.isChain && (
-                        <Btn small kind="primary" onClick={() => act((s) => A.buyCompetitor(s, c.id, true))}>
-                          Satın al ({fmtTL(A.buyoutCompetitorCost(g, c.id))})
-                        </Btn>
-                      )}
+                      {(() => {
+                        const offer = M.buyOffer(g, c.id);
+                        if (!offer) return null;
+                        const wait = M.buyWait(g, c.id);
+                        return (
+                          <span className="col" style={{ gap: 2 }}>
+                            <Btn small kind="primary" disabled={wait > 0 || g.cash < offer.cost} onClick={() => act((s) => M.offerBuyout(s, c.id))}>
+                              Devralmayı teklif et ({fmtTL(offer.cost)})
+                            </Btn>
+                            <small className="muted">{wait > 0 ? `Hayır dedi, ${wait} gün sonra tekrar sorabilirsin` : `${c.owner?.split(' ')[0] ?? 'Sahibi'} ${M.sellMood(M.sellChance(g, c.id))}`}</small>
+                          </span>
+                        );
+                      })()}
                     </div>
                   </td>
                 </tr>
@@ -1300,7 +1333,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
             <div className="row" style={{ marginBottom: 8 }}>
               {active.map((c) => (
                 <Tag key={c.id} tone="info">
-                  {CAMPAIGNS.find((x) => x.id === c.kind)?.name ?? c.kind} · {c.until - g.day} gün
+                  {CAMPAIGNS.find((x) => x.id === c.kind)?.name ?? (c.kind === 'karsi_indirim' ? 'Rakibe karşı indirim' : c.discount > 0 ? 'İndirim' : c.boost >= 1 ? 'Geçici ilgi artışı' : 'Geçici müşteri kaybı')} · {c.until - g.day} gün
                 </Tag>
               ))}
             </div>
@@ -1321,7 +1354,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
             ))}
           </div>
         </Panel>
-        <Panel title="Sosyal medya (Fotogram & TıkTık)" right={<b>{fmtNum(shop.social.followers)} takipçi</b>}>
+        <Panel fold title="Sosyal medya (Fotogram & TıkTık)" right={<b>{fmtNum(shop.social.followers)} takipçi</b>}>
           <div className="col">
             {(Object.keys(SOCIAL_MANAGERS) as SocialManager[]).map((k) => {
               const m = SOCIAL_MANAGERS[k];
@@ -1346,7 +1379,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
         </Panel>
       </div>
       <div className="grid g2">
-        <Panel title="Müşteri yorumları" right={<span><Stars n={shop.rating} /> <b>{shop.rating.toFixed(1)}</b> <span className="muted small">({shop.reviewCount})</span></span>}>
+        <Panel fold={!(shop.reviewCount >= 5 && shop.rating < 3.5)} title="Müşteri yorumları" right={<span><Stars n={shop.rating} /> <b>{shop.rating.toFixed(1)}</b> <span className="muted small">({shop.reviewCount})</span></span>}>
           <div className="row" style={{ marginBottom: 8 }}>
             <Btn small onClick={() => act((s) => reviewIncentive(s, shop.id))} disabled={shop.reviewBoostUntil > g.day}>
               “Yorum yapana ikram” ({fmtTL(4000 * g.econ.priceIndex)})
@@ -1377,7 +1410,7 @@ function Marketing({ g, shop }: { g: GameState; shop: Shop }) {
             ))}
           </div>
         </Panel>
-        <Panel title="Paket servis & online platformlar">
+        <Panel fold title="Paket servis & online platformlar">
           <div className="col">
             {PLATFORMS.filter((p) => p.lines.includes(shop.lineId)).map((p) => {
               const on = shop.platforms.includes(p.id);
@@ -1681,7 +1714,7 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
   return (
     <div className="grid g2">
       <HoursPanel g={g} shop={shop} />
-      <Panel title="İşletme politikaları">
+      <Panel fold={shop.expiredRisk <= 25} title="İşletme politikaları">
         <div className="setting">
           <div className="sl">
             Pazar günü açık<small>Kapalıysa sen ve çalışanların dinlenir.</small>
@@ -1728,7 +1761,7 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
         )}
       </Panel>
       <div className="col" style={{ gap: 14 }}>
-        <Panel title="Tabela adı">
+        <Panel fold title="Tabela adı">
           <div className="row">
             <input value={name} maxLength={28} onChange={(e) => setName(e.target.value)} style={{ flex: 1 }} />
             <Btn onClick={() => act((s) => A.renameShop(s, shop.id, name))} disabled={name === shop.name}>
@@ -1737,7 +1770,7 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
           </div>
           <Help>İsim değişikliği resmi işlem ister: ticaret sicili, vergi dairesi, belediye tabela izni ve yeni tabela. Dükkan ve şirket büyüdükçe pahalanır, müşterilerin bir kısmı da yeni adı tanımaz.</Help>
         </Panel>
-        <Panel title="Büyü / küçül / taşın">
+        <Panel fold title="Büyü / küçül / taşın">
           <div className="col">
             {shop.relocateDeadline > 0 && <div className="alert bad">{shop.relocateDeadline - g.day} gün içinde taşınmazsan dükkan kapanacak!</div>}
             <div className="row">

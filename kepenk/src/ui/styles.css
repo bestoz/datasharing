@@ -1208,3 +1208,18 @@ body:has(.softcard) .toasts { bottom: auto; top: 74px; }
 .sc-row { display: flex; gap: 6px; }
 .sc-row .sc-b { flex: 1; text-align: center; }
 .sc-b.go { background: var(--accent); color: #1b1404; border-color: var(--accent); font-weight: 600; }
+
+/* dükkan ana başlığının alt bölümleri */
+.sub-nav { display: flex; gap: 6px; margin: -12px 0 12px; overflow-x: auto; scrollbar-width: none; padding: 9px 2px 2px; }
+.sub-nav::-webkit-scrollbar { display: none; }
+.sub-b { position: relative; flex: 0 0 auto; font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.sub-b:hover { color: var(--text); }
+.sub-b.on { background: var(--accent); border-color: var(--accent); color: #241604; }
+.sub-b .sn-new { top: -8px; right: -6px; }
+/* katlı bölüm: başlığa dokununca açılır */
+.panel.foldable > .panel-h { cursor: pointer; user-select: none; }
+.panel.foldable > .panel-h:hover h3 { color: var(--accent); }
+.panel.folded > .panel-h { border-bottom: none; }
+.fold-c { display: inline-block; width: 14px; margin-right: 4px; color: var(--muted); font-size: 12px; }
+.sub-nav.page-sub { margin: -4px 0 12px; }
+.panel.folded { align-self: start; }

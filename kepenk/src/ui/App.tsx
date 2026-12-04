@@ -22,9 +22,8 @@ const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
   { id: 'genel', icon: 'dashboard', label: 'Genel Bakış', short: 'Genel' },
   { id: 'dukkanlar', icon: 'store', label: 'Dükkanlar', short: 'Dükkan' },
   { id: 'harita', icon: 'map', label: 'Harita', short: 'Harita' },
-  { id: 'finans', icon: 'wallet', label: 'Finans', short: 'Finans' },
+  { id: 'finans', icon: 'wallet', label: 'Para ve piyasa', short: 'Para' },
   { id: 'sirket', icon: 'building', label: 'Şirket', short: 'Şirket' },
-  { id: 'piyasa', icon: 'news', label: 'Piyasa & Haber', short: 'Piyasa' },
   { id: 'ayarlar', icon: 'sliders', label: 'Kayıt & Ayarlar', short: 'Ayarlar' },
 ];
 
@@ -236,7 +235,7 @@ function GameView() {
       <div className="main">
         <nav className="side">
           {NAV.filter((n) => !g || navOpen(g, n.id)).map((n) => (
-            <button key={n.id} className={`nav ${tab === n.id ? 'on' : ''}`} onClick={() => go(n.id)}>
+            <button key={n.id} className={`nav ${tab === n.id || (n.id === 'finans' && tab === 'piyasa') ? 'on' : ''}`} onClick={() => go(n.id)}>
               <span className="ni">
                 <Icon name={n.icon} size={19} />
               </span>
@@ -262,6 +261,16 @@ function GameView() {
             {tab === 'genel' && <Dashboard />}
             {tab === 'dukkanlar' && <Shops />}
             {tab === 'harita' && <MapScreen />}
+            {(tab === 'finans' || tab === 'piyasa') && (
+              <div className="sub-nav page-sub">
+                <button className={`sub-b ${tab === 'finans' ? 'on' : ''}`} onClick={() => go('finans')}>
+                  Kasa ve krediler
+                </button>
+                <button className={`sub-b ${tab === 'piyasa' ? 'on' : ''}`} onClick={() => go('piyasa')}>
+                  Piyasa ve yatırım
+                </button>
+              </div>
+            )}
             {tab === 'finans' && <Finance />}
             {tab === 'sirket' && <Company />}
             {tab === 'piyasa' && <Market />}

@@ -116,6 +116,8 @@ export function setSupplier(s: GameState, shopId: string, supId: string): Result
   const sup = SUPPLIER_MAP[supId];
   if (!sh || !sup) return fail('Geçersiz.');
   if (sup.requires === 'multi' && s.shops.length < 3 && s.company.legalForm === 'sahis') return fail(`${sup.name} küçük esnafla çalışmıyor (3+ dükkan ya da şirket gerekli).`);
+  const cutLeft = ((s.flags[`supCut-${sh.id}-${supId}`] as number) ?? -1) - s.day;
+  if (cutLeft > 0) return fail(`${sup.name} kötü yorumlar yüzünden seninle çalışmak istemiyor. ${cutLeft} gün sonra tekrar dene.`);
   sh.supplierId = supId;
   if (!s.suppliers[supId]) s.suppliers[supId] = { relation: 45, discount: 0, discountUntil: 0, lastNegotiation: -99, angryUntil: 0 };
   return ok(`Tedarikçi: ${sup.name}`);

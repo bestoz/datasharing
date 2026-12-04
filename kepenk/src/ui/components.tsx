@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { fmtTL } from '../game/engine/util';
 import { stripEmoji } from './icons';
@@ -11,16 +11,49 @@ export function clean(children: ReactNode): ReactNode {
   return children;
 }
 
-export function Panel({ title, right, children, className = '' }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+/** Oyuncunun açtığı katlı bölümler (oturum boyunca açık kalır) */
+const openPanels = new Set<string>();
+
+/** fold: ikincil bölüm, kapalı başlar; başlığa dokununca açılır. İçinde "Göster" ile işaretlenmiş satır varsa kendiliğinden açılır. */
+export function Panel({ title, right, children, className = '', fold }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; fold?: boolean | string }) {
+  const key = typeof fold === 'string' ? fold : typeof title === 'string' ? title : '';
+  const [opened, setOpen] = useState(() => openPanels.has(key));
+  const open = !fold || opened;
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!open && body.current?.querySelector('[data-focus]')) setOpen(true);
+  });
+  const toggle = () => {
+    const v = !opened;
+    setOpen(v);
+    if (v) openPanels.add(key);
+    else openPanels.delete(key);
+  };
   return (
-    <section className={`panel ${className}`}>
+    <section className={`panel ${className} ${fold ? 'foldable' : ''} ${fold && !open ? 'folded' : ''}`}>
       {(title || right) && (
-        <header className="panel-h">
-          <h3>{clean(title)}</h3>
-          {right && <div className="panel-r">{right}</div>}
+        <header
+          className="panel-h"
+          onClick={fold ? toggle : undefined}
+          role={fold ? 'button' : undefined}
+          aria-expanded={fold ? open : undefined}
+          tabIndex={fold ? 0 : undefined}
+          onKeyDown={fold ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle()) : undefined}
+        >
+          <h3>
+            {fold && <span className="fold-c" aria-hidden>{open ? '▾' : '▸'}</span>}
+            {clean(title)}
+          </h3>
+          {right && (
+            <div className="panel-r" onClick={fold ? (e) => e.stopPropagation() : undefined}>
+              {right}
+            </div>
+          )}
         </header>
       )}
-      <div className="panel-b">{children}</div>
+      <div className="panel-b" ref={body} style={open ? undefined : { display: 'none' }}>
+        {children}
+      </div>
     </section>
   );
 }

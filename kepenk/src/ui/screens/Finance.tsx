@@ -89,7 +89,7 @@ export default function Finance() {
         />
       </div>
       <div className="grid g2">
-        <Panel title="Kredi teklifleri">
+        <Panel fold title="Kredi teklifleri">
           <div className="col">
             {offers.some((o) => !o.available) && <div className="small muted">Büyüdükçe ve şirketleştikçe daha büyük ve ucuz krediler açılır.</div>}
             {offers.filter((o) => o.available).map((o) => (
@@ -156,7 +156,7 @@ export default function Finance() {
         </Panel>
       </div>
       <div className="grid g2">
-        <Panel title="Ortaklar" right={<span>Senin payın: <b>%{Math.round(g.company.ownership * 100)}</b></span>}>
+        <Panel fold title="Ortaklar" right={<span>Senin payın: <b>%{Math.round(g.company.ownership * 100)}</b></span>}>
           <div className="col">
             {g.partners.map((p) => (
               <div key={p.id} className="card" style={{ cursor: 'default' }}>
@@ -197,7 +197,7 @@ export default function Finance() {
             <Help>Şirket değeri ~{fmtTL(companyValuation(g))}. Ortaklar her ay kârdan pay alır. Memnun değillerse kavga çıkar. Zor günde aileden/mahalleden ortak, büyüyünce yatırımcı.</Help>
           </div>
         </Panel>
-        <Panel title="Vergi & fiş politikası">
+        <Panel fold title="Vergi & fiş politikası">
           <div className="col">
             {[
               { v: 0 as const, t: 'Dürüst esnaf', d: 'Her satışa fiş/fatura. Vergi tam ödenir. Bankalar seni sever.' },
@@ -219,7 +219,7 @@ export default function Finance() {
       </div>
       <details className="more">
         <summary>Detaylı aylık tablo (muhasebeciler için)</summary>
-      <Panel title="Aylık gelir-gider tablosu" className="flush">
+      <Panel fold title="Aylık gelir-gider tablosu" className="flush">
         <div style={{ overflow: 'auto' }}>
           <p className="small muted m-only" style={{ padding: '8px 12px 0' }}>
             Telefonda bu ay ve geçen ay gösteriliyor. Daha eski aylar için bilgisayardan bakabilirsin.

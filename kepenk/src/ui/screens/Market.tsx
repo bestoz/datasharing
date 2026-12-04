@@ -73,7 +73,7 @@ export default function Market() {
       </div>
       </details>
       <div className="grid g2">
-        <Panel title="Takvim (önümüzdeki 90 gün)">
+        <Panel fold title="Takvim (önümüzdeki 90 gün)">
           {!ups.length && <div className="muted">Yakında özel gün yok.</div>}
           <div className="col">
             {ups.map((u) => {
@@ -101,7 +101,7 @@ export default function Market() {
             })}
           </div>
         </Panel>
-        <Panel title="Hava durumu" className="flush">
+        <Panel fold title="Hava durumu" className="flush">
           <table className="t">
             <tbody>
               {CITIES.filter((c) => g.shops.some((s) => s.cityId === c.id) || c.id === g.homeCityId).map((c) => {
@@ -121,7 +121,7 @@ export default function Market() {
           </table>
         </Panel>
       </div>
-      <Panel title="Gündem" className="flush">
+      <Panel fold title="Gündem" className="flush">
         <div style={{ padding: '0 12px' }}>
           <Feed g={{ ...g, log: g.log.filter((l) => l.type === 'news' || l.type === 'money') }} limit={12} />
         </div>

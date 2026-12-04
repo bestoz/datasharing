@@ -162,3 +162,54 @@ export function friendlyBuy(s: GameState, compId: string): Result {
   spend(s, Math.max(0, cost - base), 'investment');
   return ok(`${c.owner ?? c.name} dükkanını sana devretti. Hayırlı olsun!`);
 }
+
+// ---------- devralma teklifi: paran yetse de esnaf "satmam" diyebilir ----------
+const PERSONA_SELL: Record<string, number> = { agresif: -0.22, kurnaz: -0.06, centilmen: 0, yorgun: 0.2, kurumsal: -1 };
+/** Rakibin devralma teklifini kabul etme ihtimali */
+export function sellChance(s: GameState, compId: string) {
+  const c = s.competitors.find((x) => x.id === compId);
+  if (!c || c.isChain) return 0;
+  let p = c.health <= 25 ? 0.8 : c.health <= 45 ? 0.6 : 0.5;
+  p += ((c.rel ?? 50) - 50) / 150;
+  p += PERSONA_SELL[c.persona ?? 'centilmen'] ?? 0;
+  // yıllar geçtikçe ve sen büyüdükçe esnaf daha inatçı: "büyük patrona dükkan satmam"
+  p -= Math.min(0.18, Math.floor(s.day / 365) * 0.03);
+  if (s.shops.length >= 5) p -= 0.1;
+  return clamp(p, 0.08, 0.92);
+}
+export const sellMood = (p: number) => (p >= 0.7 ? 'satmaya istekli görünüyor' : p >= 0.45 ? 'kararsız, reddedebilir' : 'satmaya pek yanaşmaz');
+/** Son retten sonra kaç gün beklemek gerek (0: sorabilirsin) */
+export const buyWait = (s: GameState, compId: string) => Math.max(0, ((s.flags[`buyNo-${compId}`] as number) ?? -1) - s.day);
+/** Devralma teklifi edilebilir mi, kaça */
+export function buyOffer(s: GameState, compId: string) {
+  const c = s.competitors.find((x) => x.id === compId);
+  if (!c || c.isChain) return null;
+  if (c.health <= 45) return { friendly: false, cost: buyoutCompetitorCost(s, compId) };
+  if (canFriendlyBuy(s, compId)) return { friendly: true, cost: friendlyBuyCost(s, compId) };
+  return null;
+}
+const REFUSE: Record<string, (o: string) => string> = {
+  agresif: (o) => `${o}: "Sana mı satacağım? Bu dükkandan ancak benim cenazem çıkar!" Teklifini yüzüne kapattı.`,
+  kurnaz: (o) => `${o} gülümseyip "Düşüneyim" dedi. Ertesi gün başka bir alıcıyla çay içtiği duyuldu. Teklifin reddedildi.`,
+  centilmen: (o) => `${o}: "Para meselesi değil komşu, bu tezgah babamdan kaldı. Kusura bakma." Satmadı.`,
+  yorgun: (o) => `${o} uzun uzun düşündü: "Daha değil. Çırağıma söz verdim, bir yıl daha dayanacağım." Şimdilik satmıyor.`,
+};
+/** Rakibe devralma teklif et: paran yetse de kişiliğine, aranıza ve duruma göre reddedebilir */
+export function offerBuyout(s: GameState, compId: string): Result {
+  const c = s.competitors.find((x) => x.id === compId);
+  const offer = buyOffer(s, compId);
+  if (!c || !offer) return fail('Şu an satmaya niyetli değil.');
+  const who = c.owner ?? c.name;
+  const wait = buyWait(s, compId);
+  if (wait > 0) return fail(`${who} geçen sefer hayır dedi. ${wait} gün sonra tekrar sorabilirsin.`);
+  if (s.cash < offer.cost) return fail(`${fmtTL(offer.cost)} gerekli.`);
+  if (!chance(sellChance(s, compId))) {
+    s.flags[`buyNo-${compId}`] = s.day + 60;
+    relChange(c, -5);
+    const text = (REFUSE[c.persona ?? 'centilmen'] ?? REFUSE.centilmen)(who);
+    const mine = s.shops.find((x) => x.nbId === c.nbId && x.lineId === c.lineId);
+    addLog(s, `🚫 ${text}`, 'bad', mine?.id);
+    return fail(text);
+  }
+  return offer.friendly ? friendlyBuy(s, compId) : buyCompetitor(s, compId, true);
+}
