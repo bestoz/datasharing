@@ -1592,3 +1592,25 @@ html.theme-light .sc-b.go {
     color: #f4edde;
     border-color: var(--accent)
 }
+html.theme-light .sub-b {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--muted)
+}
+html.theme-light .sub-b:hover {
+    color: var(--text)
+}
+html.theme-light .sub-b.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #f6eee4
+}
+html.theme-light .panel.foldable > .panel-h:hover h3 {
+    color: var(--accent)
+}
+html.theme-light .panel.folded > .panel-h {
+    border-bottom: none
+}
+html.theme-light .fold-c {
+    color: var(--muted)
+}
