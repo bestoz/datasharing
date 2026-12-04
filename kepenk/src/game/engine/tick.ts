@@ -695,7 +695,7 @@ function monthlyCompetitors(s: GameState) {
     const nb = getNb(sh.nbId);
     const count = s.competitors.filter((c) => c.nbId === sh.nbId && c.lineId === sh.lineId).length;
     const myShare = sh.stats.length ? sh.stats[sh.stats.length - 1].share : 0;
-    if (count < nb.competition + (pr >= 0.75 ? 1 : 0) && chance((0.008 + myShare * 0.025) * (1 + pr))) {
+    if (count < nb.competition && chance((0.008 + myShare * 0.025) * (1 + pr))) {
       const chain = nb.pp <= 4 && chance(0.3);
       const c = addCompetitor(s, sh.lineId, sh.nbId, chain);
       // geç gelen rakip daha hazırlıklı gelir
