@@ -3,6 +3,7 @@ import { Icon, stripEmoji, type IconName } from '../icons';
 import { markIntendedScroll, useGame } from '../../store';
 import type { GameState, Shop, StaffRole } from '../../game/types';
 import { getLine, hasGoods, isServiceLine } from '../../game/data/lines';
+import { askidaName, hasVeresiye, wiltLine } from '../../game/engine/lineText';
 import { getCity, getNb } from '../../game/data/cities';
 import { ADDONS, ADDON_MAP, CAMPAIGNS, DECOR_MAP, DECOR_STYLES, SIGNS, SIGN_MAP } from '../../game/data/decor';
 import { suppliersFor, SUPPLIER_MAP } from '../../game/data/suppliers';
@@ -91,7 +92,7 @@ export default function ShopDetail({ shop }: { shop: Shop }) {
         <div>
           <div className="row">
             <Btn small kind="ghost" onClick={() => openShop(null)}>
-              ← Dükkanlar
+              ← {g.shops.length > 1 ? 'Dükkanlar' : 'Dükkanım'}
             </Btn>
             <h1>
               <LineIcon id={shop.lineId} size={30} /> {shop.name}
@@ -1648,6 +1649,10 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
   const [name, setName] = useState(shop.name);
   const [moveTo, setMoveTo] = useState('');
   const city = getCity(shop.cityId);
+  // politikalar iş koluna göre: bozulan malı olmayana SKT, çiçekçiye askıda, emlakçıya veresiye gösterme
+  const perishes = getLine(shop.lineId).categories.some((c) => !c.service && c.perish > 0);
+  const wilt = wiltLine(shop.lineId);
+  const askida = askidaName(shop.lineId);
   const line = getLine(shop.lineId);
   const pill = <K extends 'sktPolicy'>(key: K, labels: string[]) => (
     <div className="pill-group">
@@ -1678,28 +1683,44 @@ function Settings({ g, shop }: { g: GameState; shop: Shop }) {
           </div>
           {yn('sundayOpen')}
         </div>
-        <div className="setting">
-          <div className="sl">
-            SKT (son kullanma) kontrolü<small>Gevşek: daha az fire ama tarihi geçmiş ürün cezası riski. Sıkı: fire çok, risk yok.</small>
+        {perishes && (
+          <div className="setting">
+            <div className="sl">
+              {wilt ? (
+                <>
+                  Solmuş çiçek ayıklama<small>Gevşek: daha az fire ama solgun çiçek vitrinde kalır, itibar düşer. Sıkı: fire çok, vitrin hep taze.</small>
+                </>
+              ) : (
+                <>
+                  SKT (son kullanma) kontrolü<small>Gevşek: daha az fire ama tarihi geçmiş ürün cezası riski. Sıkı: fire çok, risk yok.</small>
+                </>
+              )}
+            </div>
+            {pill('sktPolicy', ['Sıkı', 'Normal', 'Gevşek'])}
           </div>
-          {pill('sktPolicy', ['Sıkı', 'Normal', 'Gevşek'])}
-        </div>
-        <div className="setting">
-          <div className="sl">
-            Veresiye defteri<small>Dar gelirli mahallede müşteri bağlar. Bazıları ödemez.</small>
+        )}
+        {(hasVeresiye(shop.lineId) || shop.veresiye) && (
+          <div className="setting">
+            <div className="sl">
+              Veresiye defteri<small>Dar gelirli mahallede müşteri bağlar. Bazıları ödemez.</small>
+            </div>
+            {yn('veresiye')}
           </div>
-          {yn('veresiye')}
-        </div>
-        <div className="setting">
-          <div className="sl">
-            “Askıda” uygulaması<small>İhtiyaç sahiplerine. İtibar artar, küçük maliyet.</small>
+        )}
+        {(askida || shop.askidaEkmek) && (
+          <div className="setting">
+            <div className="sl">
+              {askida ?? 'Askıda'} uygulaması<small>Müşteriler ihtiyaç sahibi için önceden öder, sen de katkı verirsin. İtibar artar, küçük maliyet.</small>
+            </div>
+            {yn('askidaEkmek')}
           </div>
-          {yn('askidaEkmek')}
-        </div>
-        <div className="kv" style={{ marginTop: 8 }}>
-          <span>SKT riski</span>
-          <b className={shop.expiredRisk > 25 ? 'bad' : ''}>{Math.round(shop.expiredRisk)}/100</b>
-        </div>
+        )}
+        {perishes && (
+          <div className="kv" style={{ marginTop: 8 }}>
+            <span>{wilt ? 'Solgun çiçek riski' : 'SKT riski'}</span>
+            <b className={shop.expiredRisk > 25 ? 'bad' : ''}>{Math.round(shop.expiredRisk)}/100</b>
+          </div>
+        )}
       </Panel>
       <div className="col" style={{ gap: 14 }}>
         <Panel title="Tabela adı">

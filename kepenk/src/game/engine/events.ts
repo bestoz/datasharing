@@ -1,7 +1,7 @@
 import { getCity, getNb } from '../data/cities';
 import { ADDON_MAP } from '../data/decor';
 import { getLine, hasGoods, isServiceLine } from '../data/lines';
-import { lt } from './lineText';
+import { lt, askidaName, hasVeresiye } from './lineText';
 import { SUPPLIER_MAP, suppliersFor } from '../data/suppliers';
 import type { EventChoiceView, EventInstance, GameState, Shop } from '../types';
 import { buyCompetitor, buyoutCompetitorCost, closeShop, relocateShop, setAllPrices, setSupplier, buyAddon, upgradeTier, sellValue } from './actions';
@@ -22,7 +22,7 @@ import { COMPLIANCE_EVENTS } from './compliance';
 import { LINE_EVENTS } from './lineEvents';
 import { GRAFFITI_EVENTS } from './graffiti';
 import { PLATFORMS, joinPlatform } from './b2b';
-import { addLog, chance, clamp, fmtTL, P, pick, rand, randInt, randRange, spend, earn, uid, shuffle, hitap, diff, ek } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, rand, randInt, randRange, spend, earn, uid, shuffle, hitap, diff, ek, pl } from './util';
 
 type Ctx = Record<string, any>;
 type View = { title: string; text: string; icon: string; choices: EventChoiceView[] };
@@ -1778,7 +1778,7 @@ export const EVENTS: EventDef[] = [
         sh!.askidaEkmek = true;
         rep(sh!, 5);
         relAll(sh!, 5);
-        return ['Kapıya “Askıda Ekmek Var” yazısı asıldı. Mahalle seni konuşuyor.', 'good'];
+        return [`Kapıya “${askidaName(sh!.lineId) ?? 'Askıda ekmek'} var” yazısı asıldı. Mahalle seni konuşuyor.`, 'good'];
       }
       if (i === 1) {
         spend(s, P(s, 2000), 'other');
@@ -1960,18 +1960,18 @@ export const EVENTS: EventDef[] = [
     build: (s, c) => ({
       title: `${c.name} yaklaşıyor`,
       icon: '📆',
-      text: `${c.name} birkaç gün sonra. ${c.ups.length ? `Talep artacak: ${c.ups.join(', ')}. ` : ''}${c.downs.length ? `Durgunlaşacak: ${c.downs.join(', ')}. ` : ''}Hazırlık yapacak mısın?`,
-      choices: [s.shops.every((sh) => isServiceLine(sh.lineId)) ? C('Ekstra malzeme al, randevuları sıkıştır', 'Yoğunluğa hazır olursun.', 'neutral') : C('📦 Yoğun dükkanlara ekstra stok siparişi ver', 'Satılmazsa bozulabilir.', 'neutral'), C(`🎉 Tüm dükkanlarda özel gün kampanyası (${fmtTL(P(s, 4000) * s.shops.length)})`, '', 'good', s.cash < P(s, 4000) * s.shops.length), C('Normal devam')],
+      text: `${c.name} birkaç gün sonra. ${c.ups.length ? pl(s, `Talep artacak: ${c.ups.join(', ')}. `, 'Dükkanında talep artacak. ') : ''}${c.downs.length ? pl(s, `Durgunlaşacak: ${c.downs.join(', ')}. `, 'Dükkanında işler durgunlaşacak. ') : ''}Hazırlık yapacak mısın?`,
+      choices: [s.shops.every((sh) => isServiceLine(sh.lineId)) ? C('Ekstra malzeme al, randevuları sıkıştır', 'Yoğunluğa hazır olursun.', 'neutral') : C(pl(s, '📦 Yoğun dükkanlara ekstra stok siparişi ver', '📦 Ekstra stok siparişi ver'), 'Satılmazsa bozulabilir.', 'neutral'), C(`${pl(s, '🎉 Tüm dükkanlarda özel gün kampanyası', '🎉 Özel gün kampanyası yap')} (${fmtTL(P(s, 4000) * s.shops.length)})`, '', 'good', s.cash < P(s, 4000) * s.shops.length), C('Normal devam')],
     }),
     resolve: (s, c, i) => {
       if (i === 0) {
         for (const sh of s.shops) if ((getLine(sh.lineId).seasonal[c.key] ?? 1) >= 1.15) for (const p of Object.values(sh.products)) p.avgSales *= getLine(sh.lineId).seasonal[c.key] ?? 1;
-        return ['Ekstra siparişler verildi. Depolar doluyor.', 'neutral'];
+        return [pl(s, 'Ekstra siparişler verildi. Depolar doluyor.', 'Ekstra sipariş verildi. Depo doluyor.'), 'neutral'];
       }
       if (i === 1) {
         spend(s, P(s, 4000) * s.shops.length, 'marketing');
         for (const sh of s.shops) sh.campaigns.push({ id: uid(s, 'cm'), kind: 'ozelgun', until: s.day + 10, boost: 1.15, discount: 0.03 });
-        return ['Vitrinler süslendi, kampanya afişleri asıldı.', 'good'];
+        return [pl(s, 'Vitrinler süslendi, kampanya afişleri asıldı.', 'Vitrin süslendi, kampanya afişleri asıldı.'), 'good'];
       }
       return ['Her zamanki gibi.', 'neutral'];
     },
@@ -2293,7 +2293,7 @@ export const EVENTS: EventDef[] = [
         title: 'Karşına zincir açıldı!',
         icon: '🏢',
         text: `${ek(getNb(sh!.nbId).name, 'de')} ${rv?.name ?? 'bir zincir'} şube açtı. Düşük fiyat, parlak tabela, açılış indirimi… Mahalle esnafı tedirgin.`,
-        choices: [C('🏷️ Fiyatları %5 düşür'), C(lt(sh!.lineId).svc ? '🤝 Mahalleliyle bağını güçlendir (veresiye + hal hatır)' : '🤝 Mahalleliyle bağını güçlendir (veresiye + askıda)', 'Zincirin yapamayacağını yap.', 'good'), C('💎 Kaliteye ve hizmete yaslan', hasGoods(sh!.lineId) ? 'Premium tedarikçi.' : 'Daha özenli hizmet.', 'neutral'), C('Bekle gör')],
+        choices: [C('🏷️ Fiyatları %5 düşür'), C(`🤝 Mahalleliyle bağını güçlendir (${[hasVeresiye(sh!.lineId) ? 'veresiye' : '', askidaName(sh!.lineId) ? 'askıda' : 'hal hatır'].filter(Boolean).join(' + ')})`, 'Zincirin yapamayacağını yap.', 'good'), C('💎 Kaliteye ve hizmete yaslan', hasGoods(sh!.lineId) ? 'Premium tedarikçi.' : 'Daha özenli hizmet.', 'neutral'), C('Bekle gör')],
       };
     },
     resolve: (s, c, i, sh) => {
@@ -2303,11 +2303,11 @@ export const EVENTS: EventDef[] = [
         return ['Fiyatlarını kırptın.', 'neutral'];
       }
       if (i === 1) {
-        sh!.veresiye = true;
-        if (!lt(sh!.lineId).svc) sh!.askidaEkmek = true;
+        if (hasVeresiye(sh!.lineId)) sh!.veresiye = true;
+        if (askidaName(sh!.lineId)) sh!.askidaEkmek = true;
         rep(sh!, 4);
         relAll(sh!, 5);
-        return ['“Zincir veresiye yazmaz, hal hatır sormaz.” Mahalle senden yana.', 'good'];
+        return [hasVeresiye(sh!.lineId) ? '“Zincir veresiye yazmaz, hal hatır sormaz.” Mahalle senden yana.' : '“Zincir hal hatır sormaz.” Mahalle senden yana.', 'good'];
       }
       if (i === 2) {
         if (!hasGoods(sh!.lineId)) rep(sh!, 3);
@@ -2487,7 +2487,7 @@ export const EVENTS: EventDef[] = [
       icon: '🏖️',
       text: '"Yıllardır tatile çıkmadık! Bir hafta Ege\'ye gidelim, dükkan bir hafta da sensiz dönsün." Haklılar mı?',
       choices: [
-        C(`🏖️ Git (7 gün, ${fmtTL(P(s, 30000))})`, 'Stres ciddi düşer. Dükkanlar emanette.', 'good'),
+        C(`🏖️ Git (7 gün, ${fmtTL(P(s, 30000))})`, pl(s, 'Stres ciddi düşer. Dükkanlar emanette.', 'Stres ciddi düşer. Dükkan emanette.'), 'good'),
         C('😩 Gidemem', 'Stres ve aile gerginliği.', 'bad'),
         C(`🚗 Hafta sonu kaçamağı yap (2 gün, ${fmtTL(P(s, 9000))})`, 'Biraz nefes, dükkan kısa süre emanette.', 'neutral'),
       ],
@@ -2525,7 +2525,7 @@ export const EVENTS: EventDef[] = [
       if (i === 0) {
         s.owner.awayUntil = s.day + 14;
         s.owner.awayReason = 'tatil';
-        return ['Telefonunu kapattın. Dükkanlar iki hafta sensiz.', 'good'];
+        return [pl(s, 'Telefonunu kapattın. Dükkanlar iki hafta sensiz.', 'Telefonunu kapattın. Dükkan iki hafta sensiz.'), 'good'];
       }
       stress(s, -5);
       return ['Haplar biraz rahatlattı ama sorun çözülmedi.', 'neutral'];
@@ -2864,7 +2864,7 @@ export const EVENTS: EventDef[] = [
       title: 'Salgın ilan edildi',
       icon: '😷',
       text: 'Dünya Sağlık Örgütü küresel salgın ilan etti. Kısıtlamalar başlıyor: Kafeler, restoranlar sadece paket servis. İnsanlar evden çıkmıyor. Gıda ve temel ihtiyaçta ise talep patlıyor.',
-      choices: [C('🛵 Tüm dükkanları paket servis uygulamasına aç (Kurye Kuşu)', 'Kurulum maliyeti var. Kayıpları çok azaltır.', 'good'), C('🏠 Personeli ücretsiz izne çıkar', 'Maaş tasarrufu. Moral çöker.', 'risky'), C('🙏 Dayan, bekle')],
+      choices: [C(pl(s, '🛵 Tüm dükkanları paket servis uygulamasına aç (Kurye Kuşu)', '🛵 Dükkanı paket servis uygulamasına aç (Kurye Kuşu)'), 'Kurulum maliyeti var. Kayıpları çok azaltır.', 'good'), C('🏠 Personeli ücretsiz izne çıkar', 'Maaş tasarrufu. Moral çöker.', 'risky'), C('🙏 Dayan, bekle')],
     }),
     resolve: (s, c, i) => {
       if (i === 0) {
@@ -2917,7 +2917,7 @@ export const EVENTS: EventDef[] = [
       title: 'Asgari ücret zammı',
       icon: '💼',
       text: `Asgari ücrete %${Math.round(c.hike * 100)} zam geldi. Asgari ücretlilerin maaşı yasal olarak yükselecek. Diğer çalışanlar da senden bir şey bekliyor.`,
-      choices: [C(`📈 Herkese %${Math.round(c.hike * 100)} zam`, 'Moral yükselir, maliyet artar.', 'good'), C('⚖️ Sadece yasal minimumu uygula', 'Kıdemliler küser.', 'neutral'), C('✂️ Kadroyu daralt (kalabalık dükkanlardan birer kişi)', 'Tasarruf. Kapasite düşer.', 'risky')],
+      choices: [C(`📈 Herkese %${Math.round(c.hike * 100)} zam`, 'Moral yükselir, maliyet artar.', 'good'), C('⚖️ Sadece yasal minimumu uygula', 'Kıdemliler küser.', 'neutral'), C(pl(s, '✂️ Kadroyu daralt (kalabalık dükkanlardan birer kişi)', '✂️ Kadroyu daralt (bir kişi çıkar)'), 'Tasarruf. Kapasite düşer.', 'risky')],
     }),
     resolve: (s, c, i) => {
       for (const sh of s.shops)
@@ -2966,7 +2966,7 @@ export const EVENTS: EventDef[] = [
           ? `${ek(getCity(c.cityId).name, 'de')} büyük bir deprem oldu. ${c.n} dükkanın hasar gördü (toplam ${fmtTL(c.dmg)}). Bir süre kapalı kalacaklar. Şehir yas ve dayanışma içinde.`
           : `${ek(getCity(c.cityId).name, 'de')} büyük bir deprem oldu. Ülke yasta. Her yerden yardım seferberliği başladı.`,
       choices: [
-        ...(c.n > 0 ? [C('🤲 Dükkanlarını yardım dağıtım noktası yap', 'Bir süre kapalı kalırsın. Gönüller kazanılır.', 'good')] : []),
+        ...(c.n > 0 ? [C(pl(s, '🤲 Dükkanlarını yardım dağıtım noktası yap', '🤲 Dükkanını yardım dağıtım noktası yap'), 'Bir süre kapalı kalırsın. Gönüller kazanılır.', 'good')] : []),
         C(`💝 Yardım kampanyasına bağış yap (${fmtTL(P(s, 50000))})`, '', 'good', s.cash < P(s, 50000)),
         C('Kendi işine odaklan'),
       ],
@@ -2982,7 +2982,7 @@ export const EVENTS: EventDef[] = [
           aw(x, 10);
           relAll(x, 10);
         }
-        return ['Dükkanların battaniye, su, gıda dağıttı. Bu şehir seni unutmayacak.', 'good'];
+        return [`${pl(s, 'Dükkanların', 'Dükkanın')} battaniye, su, gıda dağıttı. Bu şehir seni unutmayacak.`, 'good'];
       }
       if (idx === 1) {
         spend(s, P(s, 50000), 'other');

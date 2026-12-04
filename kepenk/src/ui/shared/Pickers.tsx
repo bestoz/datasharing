@@ -87,7 +87,7 @@ const LINE_GROUPS: { id: string; name: string; lines: string[] }[] = [
   { id: 'perakende', name: 'Perakende', lines: ['telefon', 'cicekci', 'kirtasiye', 'butik', 'petshop', 'nalbur'] },
 ];
 const LEVEL = ['', 'Kolay', 'Orta', 'Zor'];
-const kTL = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1).replace('.', ',')} Mn ₺` : `${Math.round(v / 1000)} bin ₺`);
+const kTL = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1).replace('.', ',')}\u00a0Mn\u00a0₺` : `${Math.round(v / 1000)}\u00a0bin\u00a0₺`);
 
 function LineDetail({ lineId }: { lineId: string }) {
   const l = getLine(lineId);

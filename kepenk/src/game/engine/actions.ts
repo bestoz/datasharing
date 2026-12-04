@@ -8,7 +8,8 @@ import { shopValue } from './finance';
 import { createShop, openingCost, initProducts, ensureCompetitors } from './init';
 import { postJobAd, severance, ROLE_INFO } from './staff';
 import { HOURS_UNLOCK_DAY, hoursUnlocked } from './hours';
-import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap, ek, numEk } from './util';
+import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap, ek, numEk, pl } from './util';
+import { askidaName, hasVeresiye } from './lineText';
 
 export type Result = { ok: boolean; msg: string };
 const ok = (msg: string): Result => ({ ok: true, msg });
@@ -35,7 +36,7 @@ export function takeVacation(s: GameState, days: number): Result {
   s.owner.awayUntil = s.day + days;
   s.owner.awayReason = 'tatil';
   s.flags.vacations = ((s.flags.vacations as number) ?? 0) + 1;
-  addLog(s, `🏖️ ${days} günlük tatile çıktın. Dükkanlar sana emanet değil artık…`, 'info');
+  addLog(s, `🏖️ ${days} günlük tatile çıktın. ${pl(s, 'Dükkanlar', 'Dükkan')} bir süre sensiz.`, 'info');
   return ok('İyi tatiller! Stresin düşecek.');
 }
 
@@ -83,9 +84,12 @@ export function setShopHours(s: GameState, shopId: string, open: number, close: 
 export function setShopSetting<K extends 'hours' | 'sundayOpen' | 'sktPolicy' | 'stockPolicy' | 'autoOrder' | 'veresiye' | 'askidaEkmek'>(s: GameState, shopId: string, key: K, value: Shop[K]): Result {
   const sh = findShop(s, shopId);
   if (!sh) return fail('Dükkan yok');
+  // iş koluna uymayan politika açılmaz (çiçekçide askıda, emlakçıda veresiye olmaz); kapatmak her zaman serbest
+  if (key === 'askidaEkmek' && value && !askidaName(sh.lineId)) return fail('Bu iş kolunda askıda uygulaması olmaz.');
+  if (key === 'veresiye' && value && !hasVeresiye(sh.lineId)) return fail('Bu iş kolunda veresiye yazılmaz.');
   sh[key] = value;
   if (key === 'veresiye' && value) addLog(s, `📒 ${ek(sh.name, 'de')} veresiye defteri açıldı. Mahalle memnun, tahsilat riskli.`, 'info', sh.id);
-  if (key === 'askidaEkmek' && value) addLog(s, `🍞 ${ek(sh.name, 'de')} “askıda” uygulaması başladı. Mahallede adın hayırla anılıyor.`, 'good', sh.id);
+  if (key === 'askidaEkmek' && value) addLog(s, `🍞 ${ek(sh.name, 'de')} “${askidaName(sh.lineId)!.toLocaleLowerCase('tr')}” uygulaması başladı. Mahallede adın hayırla anılıyor.`, 'good', sh.id);
   return ok('Ayar kaydedildi.');
 }
 

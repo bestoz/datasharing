@@ -167,7 +167,7 @@ export default function NewGame() {
               <div className="pill-group">
                 {[0, 250000, 500000].map((v) => (
                   <button key={v} className={loan === v ? 'on' : ''} onClick={() => setLoan(v)}>
-                    {v ? `${v / 1000} bin ₺` : 'Kredi yok'}
+                    {v ? `${v / 1000}\u00a0bin\u00a0₺` : 'Kredi yok'}
                   </button>
                 ))}
               </div>

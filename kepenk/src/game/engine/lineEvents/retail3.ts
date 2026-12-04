@@ -334,9 +334,9 @@ export const RETAIL_EVENTS_3: LEv[] = [
   {
     id: 'lv_cic3_dolap',
     lines: ['cicekci'],
-    title: 'Çiçek dolabı arızası',
+    title: 'Soğutma dolabı arızası',
     icon: '❄️',
-    text: ['Sabah geldiğinde çiçek dolabı durmuş. Güller sarkmış, lilyumlar açılmış.', 'Soğuk dolabın fanı çalışmıyor. İçerisi oda sıcaklığında.'],
+    text: ['Sabah geldiğinde çiçeklerin durduğu soğutma dolabı çalışmıyor. Güller sarkmış, lilyumlar açılmış.', 'Çiçek soğutma dolabının fanı çalışmıyor. İçerisi oda sıcaklığında.'],
     ch: [
       { l: 'Acil teknik servis', cost: 1500, tone: 'good', out: { t: 'Dolap çalıştı, çiçeklerin çoğu kurtuldu.', equip: 5, tone: 'good' } },
       { l: 'Açılmış çiçekleri indirimde sat', out: { t: 'Kaybın bir kısmını kurtardın.', cash: 200, tone: 'neutral' } },

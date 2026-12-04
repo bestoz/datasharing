@@ -9,7 +9,7 @@ import type { EventDef } from './events';
 import { hoursPhysical, staffing } from './hours';
 import { expectedWage, ROLE_INFO, severance } from './staff';
 import { clamp, ek, fmtTL, numEk, P, spend } from './util';
-import { lt } from './lineText';
+import { lt, wiltLine } from './lineText';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const SERVICE = ['kuafor', 'oto', 'kuru', 'ayakkabi', 'emlak'];
@@ -285,14 +285,27 @@ export const ADVICE_EVENTS: EventDef[] = [
     auto: 0,
     cooldown: 30,
     prepare: (_s, sh) => (sh && sh.expiredRisk > 25 && sh.sktPolicy !== 0 ? {} : null),
-    build: (_s, _c, sh) => ({
-      title: sh && lt(sh.lineId).food ? 'Dolapta tarihi geçmiş ürün' : 'Rafta tarihi geçmiş ürün',
-      icon: '🗓️',
-      text: `${ek(sh?.name ?? '', 'de')} tarihi geçmiş ürünler birikiyor. Denetim gelirse ceza yersin.`,
-      choices: [C('SKT kontrolünü sıkılaştır', 'Biraz daha fire, ceza riski yok', 'good'), C('Böyle kalsın', 'Denetimde ceza riski', 'bad')],
-    }),
+    build: (_s, _c, sh) =>
+      sh && wiltLine(sh.lineId)
+        ? {
+            title: 'Vitrinde solmuş çiçek',
+            icon: '🥀',
+            text: `${ek(sh.name, 'de')} solmaya başlamış çiçekler kovalarda kalıyor. Müşteri görünce dükkanın itibarı düşer.`,
+            choices: [C('Solanı her sabah ayıkla', 'Biraz daha fire, vitrin hep taze', 'good'), C('Böyle kalsın', 'İtibar yavaş yavaş düşer', 'bad')],
+          }
+        : {
+            title: sh && lt(sh.lineId).food ? 'Dolapta tarihi geçmiş ürün' : 'Rafta tarihi geçmiş ürün',
+            icon: '🗓️',
+            text: `${ek(sh?.name ?? '', 'de')} tarihi geçmiş ürünler birikiyor. Denetim gelirse ceza yersin.`,
+            choices: [C('SKT kontrolünü sıkılaştır', 'Biraz daha fire, ceza riski yok', 'good'), C('Böyle kalsın', 'Denetimde ceza riski', 'bad')],
+          },
     resolve: (s, _c, i, sh) => {
       if (!sh) return ['Dükkan artık yok.', 'neutral'];
+      if (wiltLine(sh.lineId)) {
+        if (i === 1) return declined(s, 'dn_skt', 30, sh), ['Kovalara dokunmadın. Solgun çiçekler vitrinde kaldı.', 'neutral'];
+        sh.sktPolicy = 0;
+        return ['Her sabah kovalar tek tek elden geçiyor. Solmaya başlayan çiçek ayrılıyor.', 'good'];
+      }
       if (i === 1) return declined(s, 'dn_skt', 30, sh), [lt(sh.lineId).food ? 'Dolaplara dokunmadın. Umarım denetim bu ara uğramaz.' : 'Raflara dokunmadın. Umarım denetim bu ara uğramaz.', 'neutral'];
       sh.sktPolicy = 0;
       return [`Her sabah ${lt(sh.lineId).food ? 'dolaplar' : 'raflar'} tek tek kontrol ediliyor. Tarihi yaklaşan ürün kenara ayrılıyor.`, 'good'];

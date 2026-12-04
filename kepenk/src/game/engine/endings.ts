@@ -3,6 +3,7 @@ import { getLine } from '../data/lines';
 import type { EndingResult, GameState } from '../types';
 import { netWorth, overdraftLimit, realValue } from './finance';
 import { ek, fmtSpan, fmtTL, P } from './util';
+import { askidaName } from './lineText';
 import { abroadCountries, ABROAD_MAP } from './abroad';
 
 interface EndingDef {
@@ -47,6 +48,13 @@ const grade = (s: GameState) => {
   if (real >= 3e6) return 'orta';
   return 'mutevazi';
 };
+
+// mahalle sonu: oyuncunun gerçekten yaptıklarını say (çiçekçiye "askıda ekmek bıraktın" deme)
+function mahalleLine(s: GameState) {
+  const askida = s.shops.find((x) => x.askidaEkmek && askidaName(x.lineId));
+  const did = ['Mahalleni tanıdın', ...(s.shops.some((x) => x.veresiye) ? ['veresiye yazdın'] : []), ...(askida ? [`${askidaName(askida.lineId)!.toLocaleLowerCase('tr')} bıraktın`] : []), 'komşunun derdine koştun'];
+  return `Büyük zincirlerin peşinden koşmadın. ${did.join(', ')}.`;
+}
 
 export const ENDINGS: Record<string, EndingDef> = {
   iflas_erken: {
@@ -105,7 +113,7 @@ export const ENDINGS: Record<string, EndingDef> = {
     icon: '🏅',
     story: (s) => [
       firstLine(s),
-      'Büyük zincirlerin peşinden koşmadın. Mahalleni tanıdın, veresiye yazdın, askıda ekmek bıraktın, komşunun derdine koştun.',
+      mahalleLine(s),
       ...careerLines(s),
       'Kepengi çocuklarına devrettiğin gün bütün çarşı kapının önündeydi. Duvarda senin fotoğrafın asılı: “Kurucu — Mahallenin Emektarı”.',
     ],

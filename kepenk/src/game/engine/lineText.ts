@@ -26,6 +26,27 @@ const CARRY: Record<string, string> = {
   lokanta: 'Teşekkür et, kapıya kadar uğurla',
 };
 
+// "Askıda" geleneği: ihtiyaç sahibi için önceden ödenen ürün. Yalnızca mahalle gıda esnafında ve birkaç dükkanda anlamlı
+const ASKIDA: Record<string, string> = {
+  bakkal: 'Askıda ekmek',
+  firin: 'Askıda ekmek',
+  manav: 'Askıda meyve-sebze',
+  lokanta: 'Askıda yemek',
+  doner: 'Askıda yemek',
+  cigkofte: 'Askıda dürüm',
+  pide: 'Askıda pide',
+  kahve: 'Askıda çay',
+  kirtasiye: 'Askıda kırtasiye',
+  petshop: 'Askıda mama',
+};
+/** bu iş kolunda askıda uygulamasının adı; anlamsızsa (çiçekçi, telefoncu, emlakçı...) null */
+export const askidaName = (lineId: string): string | null => ASKIDA[lineId] ?? null;
+// Veresiye: mahallelinin sık uğradığı esnaf. Çiçekçi, telefoncu, emlakçı, oto yıkama gibi yerlerde yazılmaz
+const VERESIYE = new Set(['bakkal', 'manav', 'kasap', 'firin', 'kuruyemis', 'nalbur', 'kirtasiye', 'kahve', 'lokanta', 'kuafor', 'balikci', 'kuru', 'ayakkabi']);
+export const hasVeresiye = (lineId: string) => VERESIYE.has(lineId);
+/** çiçek solar ama son kullanma tarihi olmaz */
+export const wiltLine = (lineId: string) => lineId === 'cicekci';
+
 /** İş koluna göre kalıp sözcükler */
 export function lt(lineId: string) {
   const svc = isServiceLine(lineId);

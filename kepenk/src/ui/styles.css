@@ -295,6 +295,8 @@ table.t tr.disabled td { opacity: 0.45; }
 
 /* ---------- Map ---------- */
 .map-wrap { position: relative; }
+/* yan yana düzende harita kartlar kadar uzamasın: şehir adları uzayan kutuya göre yerleşip haritadan taşıyordu */
+.grid > .map-wrap { align-self: start; }
 .map-wrap canvas { width: 100%; display: block; image-rendering: pixelated; border-radius: 8px; border: 2px solid #08090c; cursor: pointer; }
 .map-tip { position: absolute; background: #0d1117ee; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; pointer-events: none; transform: translate(-50%, calc(-100% - 12px)); min-width: 180px; z-index: 4; }
 

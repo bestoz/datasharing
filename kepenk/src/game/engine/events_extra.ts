@@ -10,7 +10,7 @@ import { makeStaff } from './staff';
 import { finishGame } from './endings';
 import { neighborAvg, ownerPresent, rivalsOf } from './demand';
 import type { EventDef } from './events';
-import { chance, clamp, fmtTL, P, pick, randInt, randRange, spend, earn, uid, ek } from './util';
+import { chance, clamp, fmtTL, P, pick, randInt, randRange, spend, earn, uid, ek, pl } from './util';
 
 const C = (label: string, hint?: string, tone?: EventChoiceView['tone'], disabled?: boolean): EventChoiceView => ({ label, hint, tone, disabled });
 const OK: EventChoiceView[] = [C('Tamam')];
@@ -560,7 +560,7 @@ export const EXTRA_EVENTS: EventDef[] = [
       icon: '💡',
       text: 'Enerji fiyatlarına %30’a varan zam geldi. Fatura giderlerin kalıcı olarak arttı.',
       choices: [
-        C(`☀️ Tüm dükkanlara LED + güneş paneli dönüşümü (${fmtTL(P(s, 60000) * s.shops.length)})`, 'Faturalar %25 düşer.', 'good', s.cash < P(s, 60000) * s.shops.length),
+        C(`${pl(s, '☀️ Tüm dükkanlara LED + güneş paneli dönüşümü', '☀️ Dükkana LED + güneş paneli dönüşümü')} (${fmtTL(P(s, 60000) * s.shops.length)})`, 'Faturalar %25 düşer.', 'good', s.cash < P(s, 60000) * s.shops.length),
         C('Zammı kabul et'),
         C(`💡 Yalnızca tasarruf önlemleri: LED, zamanlayıcı (${fmtTL(P(s, 8000) * s.shops.length)})`, 'Zammın yarısını geri kazanırsın.', 'neutral', s.cash < P(s, 8000) * s.shops.length),
       ],
@@ -988,7 +988,7 @@ export const EXTRA_EVENTS: EventDef[] = [
         finishGame(s, 'kumar');
         return ['Her şeyi tek sepete koymuştun…', 'bad'];
       }
-      return ['Kaybın büyük ama dükkanların hâlâ açık. Toparlanmak sana kalmış.', 'bad'];
+      return [`Kaybın büyük ama ${pl(s, 'dükkanların', 'dükkanın')} hâlâ açık. Toparlanmak sana kalmış.`, 'bad'];
     },
   },
   {

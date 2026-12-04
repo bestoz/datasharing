@@ -119,7 +119,7 @@ export default function Shops() {
     <div>
       <div className="page-h">
         <div>
-          <h1>Dükkanlarım</h1>
+          <h1>{g.shops.length > 1 ? 'Dükkanlarım' : 'Dükkanım'}</h1>
           <p>Bir dükkana dokunup yönet. Yeni şube açarak büyürsün. Aynı semtte aynı işten iki dükkan birbirinin müşterisini çalar.</p>
         </div>
         <Btn kind="primary" onClick={() => setOpen(true)}>

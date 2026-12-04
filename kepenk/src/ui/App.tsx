@@ -238,7 +238,7 @@ function GameView() {
               <span className="ni">
                 <Icon name={n.icon} size={19} />
               </span>
-              <span className="nl">{n.label}</span>
+              <span className="nl">{n.id === 'dukkanlar' && g && g.shops.length <= 1 ? 'Dükkanım' : n.label}</span>
               <span className="ns">{n.short}</span>
               {n.id === 'dukkanlar' && <span className="nb">{shops}</span>}
               {n.id === 'dukkanlar' && hasNew && tab !== 'dukkanlar' && <span className="ndot" aria-label="Yeni bölüm açıldı" />}

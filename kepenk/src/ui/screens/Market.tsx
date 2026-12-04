@@ -51,7 +51,7 @@ export default function Market() {
           <LineChart data={h.map((x) => x.inflation * 100)} format={(v) => `%${v.toFixed(1)}`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />
         </Panel>
         <Panel title="Dolar/TL">
-          <LineChart data={h.map((x) => x.usd)} format={(v) => `${v.toFixed(2)} ₺`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />
+          <LineChart data={h.map((x) => x.usd)} format={(v) => `${v.toFixed(2)}\u00a0₺`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />
         </Panel>
         <Panel title="Politika faizi">
           <LineChart data={h.map((x) => x.rate * 100)} format={(v) => `%${v.toFixed(0)}`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />

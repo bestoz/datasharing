@@ -78,11 +78,11 @@ export function fmtTL(v: number, short = true): string {
   const sign = v < 0 ? '-' : '';
   const a = Math.abs(v);
   if (short) {
-    if (a >= 1e12) return `${sign}${nf1.format(a / 1e12)} Tn ₺`;
-    if (a >= 1e9) return `${sign}${nf1.format(a / 1e9)} Mr ₺`;
-    if (a >= 1e7) return `${sign}${nf1.format(a / 1e6)} Mn ₺`;
+    if (a >= 1e12) return `${sign}${nf1.format(a / 1e12)}\u00a0Tn\u00a0₺`;
+    if (a >= 1e9) return `${sign}${nf1.format(a / 1e9)}\u00a0Mr\u00a0₺`;
+    if (a >= 1e7) return `${sign}${nf1.format(a / 1e6)}\u00a0Mn\u00a0₺`;
   }
-  return `${sign}${nf0.format(Math.round(a))} ₺`;
+  return `${sign}${nf0.format(Math.round(a))}\u00a0₺`;
 }
 export const fmtNum = (v: number) => nf0.format(Math.round(v));
 export const fmtPct = (v: number, digits = 1) => `%${(v * 100).toFixed(digits).replace('.', ',')}`;
@@ -92,6 +92,9 @@ export function uid(s: GameState, prefix: string) {
   s.nextId += 1;
   return `${prefix}${s.nextId}`;
 }
+
+// tek dükkanı olana çoğul metin gösterme ("tüm dükkanlarda" yerine "dükkanında")
+export const pl = (s: GameState, many: string, one: string) => (s.shops.length > 1 ? many : one);
 
 export function addLog(s: GameState, text: string, type: LogEntry['type'] = 'info', shopId?: string) {
   s.log.unshift({ day: s.day, text, type, shopId });
