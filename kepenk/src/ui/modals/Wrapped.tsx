@@ -145,7 +145,7 @@ async function renderShare(w: Wrapped, g: GameState): Promise<Blob> {
   c.fillText(w.endingTitle, 540, y, 980);
   c.fillStyle = '#6f7d8e';
   c.font = '500 30px system-ui, -apple-system, sans-serif';
-  c.fillText('Kepenk: Esnaftan Holdinge', 540, 1870);
+  c.fillText('Kepenk: Siftahtan Zirveye · kepenk.life', 540, 1870);
   return new Promise((res) => cv.toBlob((b) => res(b!), 'image/png'));
 }
 

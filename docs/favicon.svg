@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- yarıya kadar kalkmış kepenk: altından dükkanın sıcak ışığı sızıyor -->
+  <defs>
+    <linearGradient id="isik" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#f29b38"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="#151a22"/>
+  <rect x="3" y="4" width="26" height="6" rx="1.5" fill="#d1432f"/>
+  <rect x="3" y="8.6" width="26" height="1.4" fill="#9e2c1e"/>
+  <rect x="5" y="10" width="22" height="18" fill="url(#isik)"/>
+  <rect x="5" y="10" width="22" height="10" fill="#7d8896"/>
+  <rect x="5" y="10" width="22" height="2" fill="#dfe4ea"/>
+  <rect x="5" y="13" width="22" height="2" fill="#dfe4ea"/>
+  <rect x="5" y="16" width="22" height="2" fill="#dfe4ea"/>
+  <rect x="5" y="19" width="22" height="1.6" fill="#4a5361"/>
+  <rect x="14" y="20.6" width="4" height="1.4" rx="0.5" fill="#4a5361"/>
+  <rect x="3" y="10" width="2" height="18" fill="#3a4350"/>
+  <rect x="27" y="10" width="2" height="18" fill="#3a4350"/>
+  <rect x="3" y="27" width="26" height="1.6" fill="#3a4350"/>
+</svg>

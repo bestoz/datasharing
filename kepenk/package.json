@@ -2,7 +2,7 @@
   "name": "kepenk",
   "private": true,
   "version": "0.1.0",
-  "description": "Kepenk: Esnaftan Holdinge - Türkiye'de geçen işletme simülasyonu",
+  "description": "Kepenk: Siftahtan Zirveye - Türkiye'de geçen işletme simülasyonu",
   "type": "module",
   "scripts": {
     "dev": "vite",
