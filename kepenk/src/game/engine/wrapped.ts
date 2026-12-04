@@ -51,7 +51,7 @@ const PERSONAS: { id: string; title: string; text: string; test: (s: GameState, 
   { id: 'gece', title: 'Gece Kuşu', text: 'Mahalle uyurken senin ışığın yanıyordu. Geç saatlerin müşterisi hep sende.', test: (s) => !!badgesEarned(s).gece_kusu },
   { id: 'temkin', title: 'Temkinli Esnaf', text: 'Borca girmedin, adım adım ilerledin. Yavaş ama sağlam.', test: (s) => !!badgesEarned(s).borcsuz },
   { id: 'savasci', title: 'Yıkılmayan Esnaf', text: 'Batmanın eşiğine geldin, yine de kepengi kaldırdın. Hikâyenin en güçlü yanı bu.', test: (s) => !!s.flags.comeback },
-  { id: 'kumarbaz', title: 'Riskin Adamı', text: 'Tefeciden kumara, tehlikeli yollardan çekinmedin. Kimi zaman kazandın, kimi zaman bedel ödedin.', test: (s) => !!s.flags.tefeciTaken },
+  { id: 'kumarbaz', title: 'Gözü Kara Esnaf', text: 'Tefeciden kumara, tehlikeli yollardan çekinmedin. Kimi zaman kazandın, kimi zaman bedel ödedin.', test: (s) => !!s.flags.tefeciTaken },
   { id: 'emekci', title: 'Tezgahın Emekçisi', text: 'Sabahın köründe açtın, geç vakit kapattın. Dükkanın her köşesinde senin alın terin var.', test: (s) => s.owner.hospitalizations > 0 || (s.flags.vacations as number ?? 0) === 0 },
   { id: 'esnaf', title: 'Mahalle Esnafı', text: 'Sade, dürüst, güler yüzlü. Mahallenin bir parçası oldun.', test: () => true },
 ];
