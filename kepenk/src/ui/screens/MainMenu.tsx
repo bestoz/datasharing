@@ -18,7 +18,7 @@ export function HowTo() {
       </p>
       <ul>
         <li>
-          <b>Zaman:</b> Oynat ve hız düğmeleriyle zamanı yönet (klavye: Boşluk, 1, 2, 3). Olaylar çıkınca oyun durur ve karar beklenir.
+          <b>Zaman:</b> Oynat ve hız düğmeleriyle zamanı yönet (klavye: Boşluk, 1, 2, 3). Önemli kararlarda oyun durur ve seni bekler. Küçük şeyler köşede bir kart olarak çıkar, oyun akmaya devam eder; cevap vermezsen birkaç gün sonra kendiliğinden geçer. Belli aylarda gelen <b>yol ayrımı</b> kararları dükkanının oyun boyunca nasıl işleyeceğini belirler.
         </li>
         <li>
           <b>Dükkan:</b> Fiyatları, tedarikçiyi, personeli, reyonları, dekoru ve tabelayı yönet. Stok bitmesin, ürün bozulmasın, müşteri kuyrukta beklemesin.

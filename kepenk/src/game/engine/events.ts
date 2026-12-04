@@ -21,6 +21,7 @@ import { COUNTER_EVENTS } from './events_counter';
 import { COMPLIANCE_EVENTS } from './compliance';
 import { LINE_EVENTS } from './lineEvents';
 import { GRAFFITI_EVENTS } from './graffiti';
+import { PATH_EVENTS, checkPaths } from './paths';
 import { PLATFORMS, joinPlatform } from './b2b';
 import { addLog, chance, clamp, fmtTL, P, pick, rand, randInt, randRange, spend, earn, uid, shuffle, hitap, diff, ek, pl } from './util';
 
@@ -34,6 +35,8 @@ export interface EventDef {
   minor?: boolean;
   /** iş kolu olayı: karar penceresini harcamaz, genel olayın gelmediği boş günleri doldurur */
   side?: boolean;
+  /** küçük an: oyunu durdurmaz (tezgah sahneleri, mahalle karakterleri, düşük riskli iş kolu olayları) */
+  soft?: boolean;
   auto?: number;
   silent?: boolean;
   cooldown?: number;
@@ -3372,8 +3375,49 @@ export const EVENTS: EventDef[] = [
   },
 ];
 
-EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS, ...ADVICE_EVENTS, ...LINE_EVENTS, ...GRAFFITI_EVENTS);
+EVENTS.push(...EXTRA_EVENTS, ...MORE_EVENTS, ...RIVAL_EVENTS, ...CAST_EVENTS, ...COUNTER_EVENTS, ...COMPLIANCE_EVENTS, ...ADVICE_EVENTS, ...LINE_EVENTS, ...GRAFFITI_EVENTS, ...PATH_EVENTS);
 export const EVENT_MAP: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
+
+// ---------- küçük anlar ----------
+// Tezgah sahneleri, mahalle karakterleri ve gündelik küçük şeyler oyunu durdurmaz: köşede bir kart olarak çıkar,
+// istersen tek dokunuşla cevaplarsın, cevaplamazsan birkaç gün sonra en olağan seçimle kendiliğinden geçer.
+// Para, personel, kira, denetim cezası gibi asıl iş kararları pencere olarak gelmeye devam eder.
+const SOFT_IDS = new Set([
+  'rv_tanisma', 'rv_yardim', 'unlu_ziyaret', 'pos_teklif', 'esnaf_odasi',
+  'sevkiyat_gecikme', 'grafiti', 'hirsiz_yakalandi', 'yanlis_teslimat', 'arac_park', 'pos_coktu', 'fatura_hatasi',
+  'kuzen_dugun', 'aile_tatil', 'akraba_is', 'dolandirici_telefon',
+]);
+/** küçük sayılan ama asıl iş kararı olan olaylar pencere olarak kalır */
+const HARD_MINOR = new Set(['calisan_zam', 'tedarikci_zam', 'ariza']);
+for (const e of EVENTS) {
+  if (e.side) continue; // iş kolu olaylarını kit.ts kendisi sınıflar
+  if (SOFT_IDS.has(e.id) || e.id.startsWith('t_') || e.id.startsWith('kr_') || (e.minor && !HARD_MINOR.has(e.id))) e.soft = true;
+}
+// cevap vermemenin doğal karşılığı: kavgaya karışmamak, ucuzcu müşteriyi kaybetmek, akrabayı işe almamak
+const SOFT_AUTO: Record<string, number> = { t_kavga: 2, t_ucuz_karsi: 2, akraba_is: 1, elektrik_kesintisi: 2, aile_tatil: 1 };
+/** kaç gün içinde cevap verilmezse kendiliğinden geçer */
+export const SOFT_DAYS = 4;
+/** Cevap verilmeyen küçük anda seçilecek seçenek: para istemeyen, riskli ya da kötü olmayan en olağan seçenek */
+export function softDefault(e: { defId: string; choices: EventChoiceView[] }) {
+  const ok = e.choices.map((c, i) => ({ c, i })).filter((x) => !x.c.disabled);
+  const fixed = SOFT_AUTO[e.defId];
+  if (fixed !== undefined && ok.some((x) => x.i === fixed)) return fixed;
+  const calm = (list: typeof ok) => list.find((x) => x.c.tone === 'neutral') ?? list.find((x) => !x.c.tone) ?? list.find((x) => x.c.tone === 'good');
+  const free = ok.filter((x) => !/₺/.test(x.c.label));
+  return (calm(free) ?? calm(ok) ?? ok[ok.length - 1] ?? { i: 0 }).i;
+}
+/** oyunu durduran (cevap bekleyen) bir pencere var mı */
+export const blockingEvent = (s: GameState) => s.pendingEvents.some((e) => !e.soft && !e.result);
+/** Süresi dolan küçük anları varsayılan seçimle kapat. Aynı anda en fazla 3 kart bekler. */
+export function expireSoft(s: GameState) {
+  const soft = s.pendingEvents.filter((e) => e.soft && !e.result);
+  const extra = Math.max(0, soft.length - 3);
+  soft.forEach((e, i) => {
+    if (i >= extra && (e.expires ?? 0) > s.day) return;
+    resolveEvent(s, e.uid, softDefault(e), true);
+    dismissEvent(s, e.uid);
+  });
+}
 
 // ======================================================================
 const MAX_DAILY = 0.24;
@@ -3428,13 +3472,18 @@ export function triggerEvent(s: GameState, defId: string, sh?: Shop, ctx: Ctx = 
   // bütün seçenekleri kapalı bir pencere oyunu kilitler: böyle bir olay hiç açılmaz
   if (view.choices.length && view.choices.every((c) => c.disabled)) return false;
   const inst: EventInstance = { uid: uid(s, 'ev'), defId, shopId: sh?.id, ctx: full, ...view, day: s.day };
+  // küçük an ya da tek düğmeli bilgi: oyunu durdurmaz. Oyuncunun kendi açtığı danışman kararı ve ilk siftah durdurur
+  if (!manual && defId !== 'siftah' && (def.soft || view.choices.length === 1)) {
+    inst.soft = true;
+    inst.expires = s.day + SOFT_DAYS;
+  }
   s.pendingEvents.push(inst);
   if (def.side) s.flags.lastSideDay = s.day;
   else s.flags.lastEventDay = s.day;
   return true;
 }
 
-export function resolveEvent(s: GameState, evUid: string, choice: number) {
+export function resolveEvent(s: GameState, evUid: string, choice: number, missed = false) {
   const inst = s.pendingEvents.find((e) => e.uid === evUid);
   if (!inst || inst.result) return;
   const def = EVENT_MAP[inst.defId];
@@ -3448,7 +3497,7 @@ export function resolveEvent(s: GameState, evUid: string, choice: number) {
   inst.result = text;
   inst.resultTone = tone ?? 'neutral';
   s.stats.eventsSeen += 1;
-  addLog(s, `${inst.icon} ${inst.title}: ${text}`, tone === 'bad' ? 'bad' : tone === 'good' ? 'good' : 'event', inst.shopId);
+  addLog(s, `${inst.icon} ${inst.title}${missed ? ' (cevap vermedin)' : ''}: ${text}`, tone === 'bad' ? 'bad' : tone === 'good' ? 'good' : 'event', inst.shopId);
 }
 
 export function dismissEvent(s: GameState, evUid: string) {
@@ -3478,6 +3527,8 @@ export function rollEvents(s: GameState, d: DayCtx) {
   const since = s.day - ((s.flags.lastEventDay as number) ?? 3);
   const gap = eventGap(s);
   if (since < gap) return;
+  // yol ayrımı: sırası gelen büyük karar her şeyden önce gelir
+  if (checkPaths(s, (id, sh) => triggerEvent(s, id, sh, {}, true))) return;
   const cands: Cand[] = [];
   const side: Cand[] = [];
   for (const def of EVENTS) {
@@ -3524,7 +3575,7 @@ function pickCand(s: GameState, cands: Cand[], total: number) {
 }
 
 /** İki iş kolu olayı arasında en az kaç gün */
-const SIDE_GAP = 8;
+const SIDE_GAP = 12;
 const SIDE_MAX = 0.3;
 /** İş kolu olayları genel olayın gelmediği boş günlerde gelir ve karar penceresini harcamaz.
  *  Böylece havuz ne kadar büyürse büyüsün felaketlerin, denetimlerin, fırsatların sıklığı değişmez. */

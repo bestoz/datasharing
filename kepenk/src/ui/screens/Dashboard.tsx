@@ -17,6 +17,7 @@ import { activeCategories } from '../../game/engine/demand';
 import type { GameState } from '../../game/types';
 import { LineIcon } from '../pixel/LineIcon';
 import { getScenario } from '../../game/engine/scenarios';
+import { pathSummary } from '../../game/engine/paths';
 
 export function alertsFor(g: GameState) {
   const out: { text: string; tone: 'bad' | 'warn' | 'info'; shopId?: string; tab?: string }[] = [];
@@ -197,6 +198,11 @@ export default function Dashboard() {
               {Object.keys(badgesEarned(g)).length} rozet
             </button>
           </p>
+          {pathSummary(g).length > 0 && (
+            <p className="small muted" style={{ marginTop: 2 }}>
+              Yolun: {pathSummary(g).join(' · ')}
+            </p>
+          )}
         </div>
       </div>
       {live && (

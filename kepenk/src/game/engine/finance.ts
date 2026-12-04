@@ -4,9 +4,10 @@ import { activeCategories } from './demand';
 import { P, clamp, uid, addLog, diff } from './util';
 import { hoursUtility } from './hours';
 import { portfolioValue } from './invest';
+import { pathOverdraft } from './paths';
 
 export function overdraftLimit(s: GameState) {
-  return Math.round(P(s, 120000) * (0.4 + s.company.creditScore / 50) * (1 + s.shops.length * 0.3) * diff(s).overdraft);
+  return Math.round(P(s, 120000) * (0.4 + s.company.creditScore / 50) * (1 + s.shops.length * 0.3) * diff(s).overdraft * pathOverdraft(s));
 }
 
 export function avgMonthlyRevenue(s: GameState, months = 3) {

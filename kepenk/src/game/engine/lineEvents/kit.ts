@@ -194,6 +194,13 @@ export function lineMix(s: GameState, id: string) {
   return x < DORMANT ? 0.06 : x > 1 - (1 - DORMANT) / 2 ? 1.7 : 1;
 }
 
+/** Para istemeyen, dükkanı kapatmayan, eleman kaybettirmeyen, zincir başlatmayan ve küçük tutarlı olay küçük andır: oyunu durdurmaz */
+function lowStakes(e: LEv) {
+  if (e.harsh || e.chain || e.ch.some((c) => c.cost)) return false;
+  const outs = e.ch.flatMap((c) => (Array.isArray(c.out) ? c.out : [c.out]));
+  return !outs.some((o) => o.close || o.leave || o.then || Math.abs(o.cash ?? 0) > 3000);
+}
+
 export function buildLineEvent(e: LEv): EventDef {
   const lines = new Set(e.lines);
   const usesStaff = JSON.stringify(e).includes('{eleman');
@@ -201,6 +208,7 @@ export function buildLineEvent(e: LEv): EventDef {
     id: e.id,
     scope: 'shop',
     side: true,
+    soft: lowStakes(e),
     cooldown: e.cd ?? tune('LINE_CD', 300),
     chance: (s, sh, d) => {
       if (e.chain || !sh || !lines.has(sh.lineId)) return 0;

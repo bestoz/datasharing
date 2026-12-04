@@ -12,6 +12,7 @@ import { defaultHours } from './hours';
 import { ensureTraits } from './traits';
 import { ensureCast } from './cast';
 import { ensureRival } from './rivals';
+import { pathOpening } from './paths';
 
 export const SAVE_VERSION = 1;
 
@@ -30,8 +31,9 @@ export function openingCost(s: GameState | null, lineId: string, nbId: string, d
   const city = getCity(nb.cityId);
   const pi = s ? s.econ.priceIndex : 1;
   const rent = Math.round(nb.rent * pi);
-  const equipment = Math.round(line.tiers[0].cost * (0.75 + 0.25 * city.cost) * pi);
-  const decor = Math.round((DECOR_MAP[decorStyle]?.cost ?? 60000) * (0.8 + 0.2 * city.cost) * pi);
+  const pd = pathOpening(s);
+  const equipment = Math.round(line.tiers[0].cost * (0.75 + 0.25 * city.cost) * pi * pd);
+  const decor = Math.round((DECOR_MAP[decorStyle]?.cost ?? 60000) * (0.8 + 0.2 * city.cost) * pi * pd);
   const deposit = rent * 2;
   const keyMoney = rent * [0, 0, 0, 0.5, 2, 5][nb.prestige];
   const permits = Math.round((15000 + (SIGN_MAP[sign]?.cost ?? 8000)) * pi);

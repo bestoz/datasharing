@@ -10,6 +10,7 @@ import { postJobAd, severance, ROLE_INFO } from './staff';
 import { HOURS_UNLOCK_DAY, hoursUnlocked } from './hours';
 import { addLog, chance, clamp, fmtTL, P, pick, randInt, randRange, spend, uid, hitap, ek, numEk, pl } from './util';
 import { askidaName, hasVeresiye } from './lineText';
+import { pathUpgrade, usePathDiscount } from './paths';
 
 export type Result = { ok: boolean; msg: string };
 const ok = (msg: string): Result => ({ ok: true, msg });
@@ -512,7 +513,7 @@ export function tierUpgradeCost(s: GameState, sh: Shop) {
   const next = line.tiers[sh.tier + 1];
   if (!next) return 0;
   const disc = (s.flags[`upgDiscount-${sh.id}`] ?? -1) > s.day ? 0.6 : 1;
-  return Math.round(P(s, next.cost) * (0.75 + 0.25 * getCity(sh.cityId).cost) * disc);
+  return Math.round(P(s, next.cost) * (0.75 + 0.25 * getCity(sh.cityId).cost) * Math.min(disc, pathUpgrade(s)));
 }
 
 export function canUpgradeTier(s: GameState, sh: Shop): Result {
@@ -535,6 +536,7 @@ export function upgradeTier(s: GameState, shopId: string): Result {
   if (!need(s, cost)) return fail(`Büyüme için ${fmtTL(cost)} gerekli. Kredi düşünebilirsin.`);
   spend(s, cost, 'investment');
   sh.invested += cost;
+  if (pathUpgrade(s) < 1 && (s.flags[`upgDiscount-${sh.id}`] ?? -1) <= s.day) usePathDiscount(s, 'buyut');
   const from = line.tiers[sh.tier];
   const to = line.tiers[sh.tier + 1];
   sh.rent = Math.round((sh.rent * to.rentMult) / from.rentMult);
@@ -585,6 +587,7 @@ export function openNewShop(s: GameState, lineId: string, nbId: string, name: st
   s.month.investment += cost.equipment + cost.decor + cost.permits + cost.keyMoney;
   s.flags.deposits = ((s.flags.deposits as number) ?? 0) + cost.deposit;
   const sh = createShop(s, { lineId, nbId, name, decorStyle, sign, keyMoney: cost.keyMoney });
+  usePathDiscount(s, 'sube');
   const nb = getNb(nbId);
   addLog(s, `🎉 Yeni dükkan: ${sh.name} (${nb.name}, ${getCity(nb.cityId).name}) açıldı!`, 'good', sh.id);
   return ok(`${sh.name} açıldı.`);

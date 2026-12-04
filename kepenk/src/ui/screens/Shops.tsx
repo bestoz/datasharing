@@ -4,6 +4,7 @@ import { getLine } from '../../game/data/lines';
 import { getCity, getNb } from '../../game/data/cities';
 import { openNewShop } from '../../game/engine/actions';
 import { openingCost } from '../../game/engine/init';
+import { pathOpening } from '../../game/engine/paths';
 import { fmtTL } from '../../game/engine/util';
 import { Btn, Modal, Money, Panel, Tag, Bar, Stars } from '../components';
 import { ShopCanvas } from '../pixel/ShopCanvas';
@@ -62,7 +63,9 @@ export function OpenShopModal({ onClose, initCity, initNb, initLine }: { onClose
           </div>
           {cost && (
             <div className="summary-line total">
-              <span>Toplam açılış maliyeti (aylık kira {fmtTL(cost.rent)})</span>
+              <span>
+                Toplam açılış maliyeti (aylık kira {fmtTL(cost.rent)}){pathOpening(g) < 1 && <span className="good"> · ekipman ve dekor %30 indirimli</span>}
+              </span>
               <span className={g.cash < cost.total ? 'bad' : ''}>{fmtTL(cost.total)}</span>
             </div>
           )}

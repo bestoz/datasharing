@@ -463,7 +463,7 @@ export const ADVICE_GAP = 5;
 
 /** Günlük: önemli bir sorun varsa danışman karar penceresi açar. Rastgele olaylarla aynı tempoya uyar. */
 export function adviceDecisions(s: GameState, trigger: (id: string, sh?: Shop) => boolean) {
-  if (s.ending || s.day < 8 || s.pendingEvents.length) return;
+  if (s.ending || s.day < 8 || s.pendingEvents.some((e) => !e.soft)) return;
   if (s.day - ((s.flags.lastAdviceDay as number) ?? -99) < ADVICE_GAP) return;
   for (const id of ORDER) {
     const def = ADVICE_EVENTS.find((d) => d.id === id)!;

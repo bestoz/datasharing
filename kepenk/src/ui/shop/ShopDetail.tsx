@@ -8,6 +8,7 @@ import { getCity, getNb } from '../../game/data/cities';
 import { ADDONS, ADDON_MAP, CAMPAIGNS, DECOR_MAP, DECOR_STYLES, SIGNS, SIGN_MAP } from '../../game/data/decor';
 import { suppliersFor, SUPPLIER_MAP } from '../../game/data/suppliers';
 import * as A from '../../game/engine/actions';
+import { pathUpgrade } from '../../game/engine/paths';
 import { FAIR_PRICE, FAMILY_END, familyHelp, activeCategories, attractiveness, capacity, categoryAvailable, categoryDemandPerCustomer, categoryQuality, competitorAttract, marketPrice, marketShare, needsDept, neighborAvg, potential, rivalsOf, shopMix, siblingsOf, unitCost, upgradeFits, OUTSIDE, segments, SEGMENT_ICONS, SEGMENT_NAMES, type Segment } from '../../game/engine/demand';
 import { dayCtx } from '../../game/engine/economy';
 import { expectedWage, ROLE_INFO, rolesAvailable, roleName, severance, staffCost } from '../../game/engine/staff';
@@ -325,6 +326,7 @@ function Overview({ g, shop }: { g: GameState; shop: Shop }) {
               <Btn kind="primary" disabled={!can.ok || g.cash < A.tierUpgradeCost(g, shop)} onClick={() => act((s) => A.upgradeTier(s, shop.id))}>
                 Büyüt ({fmtTL(A.tierUpgradeCost(g, shop))})
               </Btn>
+              {pathUpgrade(g) < 1 && <div className="small good">Yol ayrımındaki seçimin sayesinde bu büyütme %30 indirimli.</div>}
               {!can.ok && <div className="small warn">{can.msg}</div>}
               {!upgradeFits(shop.lineId, shop.tier, shop.nbId) && <div className="small warn">Dikkat: {next.name} bu semtin müşterisine pek uymuyor. Büyüyünce müşterin azalabilir, başka bir semtte şube açmak daha iyi olabilir.</div>}
             </div>

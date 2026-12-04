@@ -437,6 +437,10 @@ export interface EventInstance {
   result?: string;
   resultTone?: 'good' | 'bad' | 'neutral';
   day: number;
+  /** küçük an: oyunu durdurmaz, köşede kart olarak bekler */
+  soft?: boolean;
+  /** bu gün gelince cevap verilmemişse varsayılan seçimle kendiliğinden geçer */
+  expires?: number;
 }
 
 export interface ScheduledEvent {

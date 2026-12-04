@@ -12,13 +12,13 @@ import { modalsOpen } from '../components';
 // Sahnelerin ortak saati: oyun akarken döner, durunca durur
 let clockHour = 7.6;
 let clockStamp = 0;
-const HOUR_MS = [0, 3200, 2000, 1200];
+const HOUR_MS = [0, 3200, 2000, 1400];
 function advanceClock(now: number) {
   if (now <= clockStamp) return;
   const dt = clockStamp ? Math.min(200, now - clockStamp) : 0;
   clockStamp = now;
   const sp = useGame.getState().speed;
-  if (sp > 0 && !modalsOpen() && !useGame.getState().game?.pendingEvents.length) clockHour = (clockHour + dt / HOUR_MS[sp]) % 24;
+  if (sp > 0 && !modalsOpen() && !useGame.getState().game?.pendingEvents.some((e) => !e.soft)) clockHour = (clockHour + dt / HOUR_MS[sp]) % 24;
 }
 
 /** Takvime göre vitrin süsü: Ramazan ışıkları, bayram flamaları, yılbaşı ampulleri, millî bayramlarda Türk bayrağı */

@@ -1557,3 +1557,38 @@ html.theme-light .inv-l small {
 html.theme-light .inv-l small b {
     color: var(--text)
 }
+html.theme-light .softcard {
+    background: var(--panel);
+    border: 1px solid var(--line2);
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 14px 40px rgba(40, 52, 75, 0.158)
+}
+html.theme-light .sc-i {
+    background: rgba(26, 26, 26, 0.06)
+}
+html.theme-light .sc-n {
+    color: var(--muted);
+    background: rgba(26, 26, 26, 0.06)
+}
+html.theme-light .sc-t {
+    color: var(--text)
+}
+html.theme-light .sc-b {
+    border: 1px solid var(--line2);
+    background: var(--panel2);
+    color: var(--text)
+}
+html.theme-light .sc-b:hover:not(:disabled) {
+    border-color: var(--accent)
+}
+html.theme-light .sc-bar {
+    background: rgba(26, 26, 26, 0.06)
+}
+html.theme-light .sc-bar > div {
+    background: var(--accent)
+}
+html.theme-light .sc-b.go {
+    background: var(--accent);
+    color: #f4edde;
+    border-color: var(--accent)
+}

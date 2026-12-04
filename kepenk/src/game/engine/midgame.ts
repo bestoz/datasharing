@@ -11,10 +11,12 @@ const fail = (msg: string): Result => ({ ok: false, msg });
 
 // ---------- müdavimler ----------
 /** Günlük: iyi hizmet müdavim kazandırır, sıra/boş raf/bakımsızlık kaybettirir */
-export function regularsDaily(sh: Shop, x: { customers: number; turnedRatio: number; stockout: number }) {
+/** mult: müdavim kazanma hızı (yol ayrımı) */
+export function regularsDaily(sh: Shop, x: { customers: number; turnedRatio: number; stockout: number }, mult = 1) {
   const r = sh.regulars ?? 0;
   if (x.customers <= 0) return;
   let d = ((sh.reputation - 45) / 200) * (1 - r / 100) * (sh.addons.includes('sadakat') ? 1.5 : 1);
+  if (d > 0) d *= mult;
   d -= 0.0004 * r; // zamanla bazıları taşınır, başka yere alışır
   if (x.turnedRatio > 0.15) d -= 0.04;
   if (x.stockout > 0.2) d -= 0.04;

@@ -100,6 +100,9 @@ export interface Notice {
   tab?: string;
   shopId?: string;
   cta?: string; // bölüme gitmeyen bilgi penceresinin düğmesi
+  /** oyunu durdurmayan bilgi kartı (yeni bölüm açıldı); day: gösterildiği gün */
+  soft?: boolean;
+  day?: number;
 }
 
 function announce(s: GameState, title: string, text: string, tab: string): Notice {

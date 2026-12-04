@@ -10,6 +10,7 @@ import { socialFactor } from './social';
 import { clamp, diff } from './util';
 import { hoursCapacity, hoursDemand, hoursPhysical } from './hours';
 import { traitFactor } from './traits';
+import { pathCapacity, pathCost, pathPrice, pathQuality } from './paths';
 
 // ---------- Müşteri profili ----------
 export type Segment = 'ogrenci' | 'isci' | 'beyazyaka' | 'emekli' | 'aile' | 'turist';
@@ -152,7 +153,7 @@ export function unitCost(s: GameState, shop: Shop, c: CategoryDef) {
   let cost = c.price * c.cost * s.econ.costIndex * (sup?.priceMult ?? 1) * (1 - supplierDiscount(s, shop.supplierId));
   const pl = privateLabelFor(s, shop.lineId, c.id);
   if (pl) cost *= plCostMult(s) * (1 + (pl.quality - 3) * 0.08);
-  return cost;
+  return cost * pathCost(s);
 }
 
 export function categoryQuality(s: GameState, shop: Shop, c: CategoryDef) {
@@ -249,7 +250,9 @@ export function capacity(s: GameState, shop: Shop) {
   }
   cap *= hoursCap;
   if (shop.equipment.broken) cap *= 0.6;
-  const physical = tier.capacity * hoursPhysical(shop) * (shop.addons.includes('oturma') ? 1.15 : 1);
+  const path = pathCapacity(s, shop);
+  cap *= path;
+  const physical = tier.capacity * hoursPhysical(shop) * (shop.addons.includes('oturma') ? 1.15 : 1) * Math.max(1, path);
   return Math.max(0, Math.min(cap, physical));
 }
 
@@ -295,8 +298,8 @@ export function attractiveness(s: GameState, shop: Shop): AttractParts {
   const nb = getNb(shop.nbId);
   const mix = shopMix(s, shop);
   const pp = nb.pp;
-  const priceF = clamp(Math.exp(-PRICE_ELASTIC[pp] * (mix.price - 1)), 0.12, 2.3);
-  const qualityF = clamp(1 + QUALITY_SENS[pp] * (mix.quality - QUALITY_EXPECT[pp]) * 2, 0.45, 1.6);
+  const priceF = clamp(Math.exp(-PRICE_ELASTIC[pp] * (mix.price * pathPrice(s) - 1)), 0.12, 2.3);
+  const qualityF = clamp(1 + QUALITY_SENS[pp] * (mix.quality - QUALITY_EXPECT[pp]) * 2, 0.45, 1.6) * pathQuality(s);
   const repF = 0.45 + shop.reputation / 90;
   const decorF = decorFit(shop, nb, line) * (SIGN_MAP[shop.sign]?.appeal[pp - 1] ?? 1);
   const awF = 0.25 + 0.75 * (effectiveAwareness(s, shop) / 100);

@@ -40,7 +40,7 @@ import { pactsDaily, regularsDaily } from './midgame';
 import { monthlyAbroad } from './abroad';
 import { socialMonthly, weeklySocial } from './social';
 import { dailyB2B, monthlyB2B, platformDemand, platformMonthly } from './b2b';
-import { rollEvents, processScheduled, triggerEvent, checkDeadlines } from './events';
+import { rollEvents, processScheduled, triggerEvent, checkDeadlines, blockingEvent, expireSoft } from './events';
 import { adviceDecisions } from './events_advice';
 import { monthlyFixedCosts, netWorth, overdraftLimit, shopValue } from './finance';
 import { addCompetitor } from './init';
@@ -49,12 +49,14 @@ import { expectedWage, refreshWalkIns, staffCost, makeExec, execAvailable, EXEC_
 import { addLog, chance, clamp, dateOf, emptyMonth, fmtMonth, fmtTL, gauss, P, rand, randInt, randRange, spend, earn, uid, ek } from './util';
 import { lt } from './lineText';
 import { liquidateFor } from './invest';
+import { pathRegulars, pathSkill, pathStress } from './paths';
 
 export function advanceDay(s: GameState) {
   if (s.ending) return;
-  if (s.pendingEvents.some((e) => !e.result)) return;
+  if (blockingEvent(s)) return;
   s.pendingEvents = s.pendingEvents.filter((e) => !e.result);
   s.day += 1;
+  expireSoft(s);
   const ctx = dayCtx(s.day);
   if (dateOf(s.day).getUTCDate() === 1) monthlyUpdate(s);
   updateWeather(s, ctx);
@@ -259,7 +261,7 @@ function simulateShop(s: GameState, shop: Shop, ctx: DayCtx) {
     target = clamp(target, 5, 98);
     shop.reputation = clamp(shop.reputation + (target - shop.reputation) * 0.025 + gauss(0, 0.15), 0, 100);
     dailyReviews(s, shop, { customers, stockout, turned: turnedRatio, priceGap: FAIR_PRICE[nb.pp] - mix.price, qualityGap: q - QUALITY_EXPECT[nb.pp] });
-    regularsDaily(shop, { customers, turnedRatio, stockout });
+    regularsDaily(shop, { customers, turnedRatio, stockout }, pathRegulars(s));
   }
 
   // ---- bozulma (SKT)
@@ -418,6 +420,7 @@ function ownerDaily(s: GameState, ctx: DayCtx) {
   if (s.cash < 0) d += 0.22;
   if (s.loans.some((l) => l.kind === 'tefeci')) d += 0.12;
   if (s.partners.some((p) => p.mood < 30)) d += 0.06;
+  d += pathStress(s);
   o.stress = clamp(o.stress + d, 0, 100);
   // tek başına her gün uzun saat: önce uyarılar gelir, dinlenmezsen kalp krizi
   if (o.stress >= 88 && o.awayUntil <= s.day && chance(0.02)) triggerEvent(s, 'hastane', undefined, {}, true);
@@ -601,7 +604,7 @@ export function monthlyUpdate(s: GameState) {
       if (st.morale < 22 && chance(0.35)) {
         sh.staff = sh.staff.filter((x) => x.id !== st.id);
         addLog(s, `🚪 ${sh.name}: ${st.name} morali dibe vurdu ve işi bıraktı.`, 'bad', sh.id);
-      } else if (st.skill < 5 && chance(0.012 + (st.trainingUntil > 0 ? 0.01 : 0))) {
+      } else if (st.skill < 5 && chance((0.012 + (st.trainingUntil > 0 ? 0.01 : 0)) * pathSkill(s))) {
         st.skill += 1;
         addLog(s, `⭐ ${st.name} işinde ustalaştı (yetenek ${st.skill}).`, 'good', sh.id);
       }

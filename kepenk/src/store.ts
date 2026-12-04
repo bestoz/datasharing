@@ -202,8 +202,9 @@ export const useGame = create<Store>()(
     noticeSpeed: 1,
     closeNotice: () =>
       set((st) => {
+        const soft = st.notice?.soft;
         st.notice = null;
-        st.speed = st.noticeSpeed || 1;
+        if (!soft) st.speed = st.noticeSpeed || 1;
       }),
     dropResult: (id) => set((st) => void (st.results = st.results.filter((r) => r.id !== id))),
     ask: null,
@@ -278,15 +279,19 @@ export const useGame = create<Store>()(
         if (st.game.day !== dayBefore && !st.game.ending) badges = checkAchievements(st.game).map((b) => b.name);
         // bir olay varken ya da yeni çözülmüşken bildirim gösterme: önce sonucu görsün
         const lastEv = Math.max((st.game.flags.lastEventDay as number) ?? -99, (st.game.flags.lastSideDay as number) ?? -99);
-        const calm = !st.game.pendingEvents.length && st.game.day - lastEv >= 2;
-        if (st.game.day !== dayBefore && calm) {
+        const calm = !st.game.pendingEvents.some((e) => !e.soft) && st.game.day - lastEv >= 2;
+        // yeni bölüm kartı oyunu durdurmaz; bir hafta okunmazsa kendiliğinden kalkar
+        if (st.notice?.soft && st.game.day - (st.notice.day ?? st.game.day) >= 7) st.notice = null;
+        if (st.game.day !== dayBefore && calm && !st.notice) {
           const sn = checkScenario(st.game);
-          const n = sn ? { ...sn, cta: 'Tamam' } : checkUnlocks(st.game);
-          if (n && !st.game.ending) {
-            // yeni bölüm: kısa bir bilgi penceresi, okurken oyun durur
-            st.notice = n;
+          if (sn && !st.game.ending) {
+            // senaryo sonucu: okurken oyun durur
+            st.notice = { ...sn, cta: 'Tamam' };
             st.noticeSpeed = st.speed || 1;
             st.speed = 0;
+          } else {
+            const n = checkUnlocks(st.game);
+            if (n && !st.game.ending) st.notice = { ...n, soft: true, day: st.game.day };
           }
         }
         if (st.game.day % 7 === 0) st.game.flags.autosave = true;
@@ -356,7 +361,7 @@ export const useGame = create<Store>()(
       let ok = false;
       set((st) => {
         const g = st.game;
-        if (!g || g.pendingEvents.length) return;
+        if (!g || g.pendingEvents.some((e) => !e.soft)) return;
         const sh = shopId ? g.shops.find((x) => x.id === shopId) : undefined;
         ok = triggerEvent(g, defId, sh, {}, true, true);
       });

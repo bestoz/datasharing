@@ -10,7 +10,8 @@ export default function EventModal() {
   const g = useGame((s) => s.game)!;
   const resolve = useGame((s) => s.resolve);
   const dismiss = useGame((s) => s.dismiss);
-  const ev = g.pendingEvents[0];
+  const hard = g.pendingEvents.filter((e) => !e.soft);
+  const ev = hard[0];
   const readMs = ev?.result ? Math.min(10000, Math.max(4000, 2200 + ev.result.length * 45)) : 0;
   useEffect(() => {
     if (!ev?.result) return;
@@ -19,7 +20,7 @@ export default function EventModal() {
   }, [ev?.uid, ev?.result, readMs, dismiss]);
   if (!ev) return null;
   const shop = ev.shopId ? g.shops.find((s) => s.id === ev.shopId) : undefined;
-  const left = g.pendingEvents.length - 1;
+  const left = hard.length - 1;
   return (
     <Modal title={ev.title}>
       <div className="event-art">
@@ -27,6 +28,7 @@ export default function EventModal() {
         <div style={{ flex: 1 }}>
           <div className="event-meta">
             {ev.defId.startsWith('dn_') && <span className="ev-tag">Danışman</span>}
+            {ev.defId.startsWith('yol_') && <span className="ev-tag chain">Kalıcı karar</span>}
             {typeof ev.ctx?.from === 'string' && <span className="ev-tag chain">Devamı: {ev.ctx.from}</span>}
             {fmtDate(ev.day, true)}
             {shop && <> · <LineIcon id={shop.lineId} size={16} /> {shop.name}</>}

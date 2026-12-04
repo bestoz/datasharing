@@ -16,6 +16,7 @@ import Market from './screens/Market';
 import Settings from './screens/Settings';
 import EventModal from './modals/EventModal';
 import EndingScreen from './modals/EndingScreen';
+import { SoftCard } from './SoftCard';
 
 const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
   { id: 'genel', icon: 'dashboard', label: 'Genel Bakış', short: 'Genel' },
@@ -28,7 +29,8 @@ const NAV: { id: Tab; icon: IconName; label: string; short: string }[] = [
 ];
 
 // Bir oyun gününün gerçek süresi (ms): normal, hızlı, çok hızlı
-const INTERVAL = [0, 7000, 3000, 1200];
+// en hızlıda ay bir dakikada geçer (eskiden 1,2 sn/gün: oyuncu kararlara yetişemiyordu)
+const INTERVAL = [0, 7000, 3200, 2000];
 
 /** Tek, sürekli çalışan saat: geçen süreyi biriktirir, gün süresi dolunca bir gün ilerletir.
  *  Tarayıcı zamanlayıcıyı geciktirse ya da arayüz yeniden çizilse de ilerleme kaybolmaz. */
@@ -46,7 +48,7 @@ function useTicker() {
       last = now;
       const st = useGame.getState();
       // bir pencere açıkken (pazarlık, işe alım, olay...) oyun beklemede
-      if (!st.game || st.game.ending || st.game.pendingEvents.length > 0 || st.screen !== 'game' || !st.speed || st.notice || modalsOpen()) return;
+      if (!st.game || st.game.ending || st.game.pendingEvents.some((e) => !e.soft) || st.screen !== 'game' || !st.speed || (st.notice && !st.notice.soft) || modalsOpen()) return;
       dayProgress += dt;
       const need = INTERVAL[st.speed];
       if (dayProgress >= need) {
@@ -96,7 +98,7 @@ function MobileSpeed() {
   const speed = useGame((s) => s.speed);
   const setSpeed = useGame((s) => s.setSpeed);
   const day = useGame((s) => s.game?.day ?? 0);
-  const waiting = useGame((s) => !!s.game && s.game.pendingEvents.length > 0);
+  const waiting = useGame((s) => !!s.game && s.game.pendingEvents.some((e) => !e.soft));
   const d = dateOf(day);
   const ay = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][d.getUTCMonth()];
   return (
@@ -118,7 +120,7 @@ function NoticeModal() {
   const n = useGame((s) => s.notice);
   const close = useGame((s) => s.closeNotice);
   const openShop = useGame((s) => s.openShop);
-  if (!n) return null;
+  if (!n || n.soft) return null;
   return (
     <Modal title={n.title}>
       <div className="notice-b">
@@ -201,7 +203,7 @@ function GameView() {
   const g = useGame((s) => s.game);
   const tab = useGame((s) => s.tab);
   const go = useGame((s) => s.go);
-  const pending = useGame((s) => s.game?.pendingEvents.length ?? 0);
+  const pending = useGame((s) => s.game?.pendingEvents.filter((e) => !e.soft).length ?? 0);
   const ending = useGame((s) => s.game?.ending);
   const shops = useGame((s) => s.game?.shops.length ?? 0);
   const shopIdNow = useGame((st) => st.shopId);
@@ -268,6 +270,7 @@ function GameView() {
         </main>
       </div>
       <MobileSpeed />
+      <SoftCard />
       {pending > 0 && !ending && <EventModal />}
       {pending === 0 && !ending && <NoticeModal />}
       {ending && <EndingScreen />}
