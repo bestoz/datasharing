@@ -66,7 +66,7 @@ export default function MainMenu() {
             KEP<span>ENK</span>
           </div>
           <div className="menu-sub">
-            Siftahtan zirveye bir esnaf hikâyesi. Sabah kepengi kaldır, ilk satışla siftahı yap, mahalle dükkanını markaya çevir. Hayırlı işler!
+            Bir Türkiye esnaf hikâyesi. Küçük bir dükkanla başla, zincir ol, kepengini açık tut.
           </div>
           <div className="menu-actions">
             {auto && (

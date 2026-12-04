@@ -1,4 +1,4 @@
-# Kepenk: Siftahtan Zirveye 🏪
+# Kepenk: Esnaf Simülatörü 🏪
 
 Türkiye'de geçen, karar odaklı bir **esnaflık ve işletmecilik simülasyonu** (web oyunu).
 Bir şehir ve semt seç, küçük bir dükkanla başla: bakkal & tekel → mini market → süpermarket → market zinciri → holding → dünya markası. Ya da batırıp başladığın yere dön.
