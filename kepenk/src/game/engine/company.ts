@@ -129,13 +129,24 @@ export function franchiseInfo(s: GameState) {
   const b = s.company.brand;
   const corp = s.company.legalForm === 'anonim' || s.company.legalForm === 'holding';
   const branded = s.shops.filter((x) => x.usesBrand).length;
-  const can = b.registered && corp && branded >= 5 && b.national >= 18;
-  return { can, req: 'Marka + A.Ş. + 5 markalı dükkan + %18 ulusal bilinirlik', fee: P(s, 1200000) * (1 + b.national / 40) };
+  const base = b.registered && corp && branded >= 5 && b.national >= 18;
+  // franchise alacak girişimci her gün kapıda değil: iki franchise arasında en az 60 gün,
+  // toplamda markalı dükkan sayısının iki katından fazlası olmaz
+  const wait = Math.max(0, ((s.flags.frNext as number) ?? 0) - s.day);
+  const max = branded * 2;
+  const full = s.company.franchises.length >= max;
+  const can = base && !wait && !full;
+  const req = !base
+    ? 'Şart: Marka + A.Ş. + 5 markalı dükkan + %18 ulusal bilinirlik'
+    : full
+      ? `Markalı dükkan başına en fazla 2 franchise verebilirsin (${max}). Önce kendi şubelerini çoğalt.`
+      : `Yeni bir girişimci başvurusu ${wait} gün sonra gelir.`;
+  return { can, req, fee: P(s, 1200000) * (1 + b.national / 40) };
 }
 
 export function grantFranchise(s: GameState, cityId: string, lineId: string): Result {
   const info = franchiseInfo(s);
-  if (!info.can) return fail(`Şart: ${info.req}`);
+  if (!info.can) return fail(info.req);
   const city = getCity(cityId);
   const nb = pick(city.neighborhoods);
   const quality = randRange(40, 90);
@@ -144,6 +155,7 @@ export function grantFranchise(s: GameState, cityId: string, lineId: string): Re
   s.company.franchises.push({ id: uid(s, 'fr'), lineId, cityId, nbName: nb.name, quality, royalty, openedDay: s.day });
   s.cash += info.fee;
   s.month.income += info.fee;
+  s.flags.frNext = s.day + 60;
   addLog(s, `🤝 ${city.name} ${ek(nb.name, 'de')} franchise şube açıldı! Giriş bedeli ${fmtTL(info.fee)}.`, 'good');
   return ok('Franchise verildi.');
 }

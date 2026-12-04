@@ -150,7 +150,12 @@ export interface NegoSession {
   discount: number;
   lines: { who: 'sen' | 'o'; text: string }[];
   done: boolean;
+  /** bu görüşmede hangi taktik kaç kez kullanıldı: çay, peşin ve hacim bir kez işe yarar */
+  used?: Record<string, number>;
 }
+
+/** Aynı pazarlıkta yalnızca bir kez işe yarayan taktikler */
+export const ONCE_TACTICS = ['cay', 'nakit', 'hacim'];
 
 export function startNegotiation(s: GameState, supId: string): NegoSession | string {
   const sup = SUPPLIER_MAP[supId];
@@ -165,14 +170,14 @@ export function startNegotiation(s: GameState, supId: string): NegoSession | str
     kurnaz: `"Ooo patron! Sana özel fiyatlarım var, ama önce sen söyle."`,
   };
   rel.lastNegotiation = s.day;
-  return { supId, patience, discount: 0, lines: [{ who: 'o', text: greet[sup.persona] }], done: false };
+  return { supId, patience, discount: 0, lines: [{ who: 'o', text: greet[sup.persona] }], done: false, used: {} };
 }
 
 export const TACTICS = [
-  { id: 'cay', label: '🍵 Çay söyle, hal hatır sor', hint: 'Sabrını artırır, ilişkiyi ısıtır.' },
-  { id: 'nakit', label: '💵 “Peşin öderim, iskonto yap”', hint: 'Güvenli, küçük indirim.' },
-  { id: 'hacim', label: '📦 “Tüm şubelerin malını senden alırım”', hint: 'Çok dükkanın varsa etkili.' },
-  { id: 'blof', label: '🃏 “Rakibin daha ucuza veriyor”', hint: 'Blöf: tutarsa iyi indirim, tutmazsa ters teper.' },
+  { id: 'cay', label: '🍵 Çay söyle, hal hatır sor', hint: 'Sabrını artırır, ilişkiyi ısıtır. Bir kez.' },
+  { id: 'nakit', label: '💵 “Peşin öderim, iskonto yap”', hint: 'Güvenli, küçük indirim. Bir kez.' },
+  { id: 'hacim', label: '📦 “Tüm şubelerin malını senden alırım”', hint: 'Çok dükkanın varsa etkili. Bir kez.' },
+  { id: 'blof', label: '🃏 “Rakibin daha ucuza veriyor”', hint: 'Blöf: tutarsa iyi indirim, tutmazsa ters teper. Tekrarı zor yutar.' },
   { id: 'sert', label: '😠 “Bu fiyatla çalışamam!”', hint: 'Yüksek risk, yüksek ödül.' },
   { id: 'anlas', label: '🤝 Anlaş, el sıkış', hint: 'Mevcut indirimi 6 ay için kilitle.' },
 ] as const;
@@ -180,8 +185,11 @@ export const TACTICS = [
 export function negotiate(s: GameState, session: NegoSession, tactic: string): NegoSession {
   const sup = SUPPLIER_MAP[session.supId];
   const rel = s.suppliers[session.supId];
-  const ses: NegoSession = { ...session, lines: [...session.lines] };
+  const ses: NegoSession = { ...session, lines: [...session.lines], used: { ...(session.used ?? {}) } };
   const say = (who: 'sen' | 'o', text: string) => ses.lines.push({ who, text });
+  if (ses.done) return ses;
+  const times = (ses.used![tactic] ?? 0) + 1;
+  ses.used![tactic] = times;
   const cap = sup.maxDiscount + (rel.relation - 50) / 1000;
   const finish = (msg?: string) => {
     if (msg) say('o', msg);
@@ -192,6 +200,13 @@ export function negotiate(s: GameState, session: NegoSession, tactic: string): N
   };
   const t = TACTICS.find((x) => x.id === tactic);
   if (t) say('sen', t.label.replace(/^\S+\s/, ''));
+  // aynı lafı ikinci kez etmek işe yaramaz, sabrı tüketir
+  if (times > 1 && ONCE_TACTICS.includes(tactic)) {
+    ses.patience -= 1;
+    say('o', tactic === 'cay' ? pick(['"Kardeşim çaydan şiştim, fiyatı konuşalım."', '"Üçüncü bardak mı? Beni oyalıyorsun sen."']) : '"Onu az önce konuştuk ya, başka bir şey söyle."');
+    if (ses.patience <= 0) finish('"Benim de işim var, son söz bu."');
+    return ses;
+  }
   switch (tactic) {
     case 'cay':
       ses.patience += 1;
@@ -219,7 +234,8 @@ export function negotiate(s: GameState, session: NegoSession, tactic: string): N
     }
     case 'blof':
       ses.patience -= 1;
-      if (chance(sup.persona === 'kurnaz' ? 0.35 : 0.5)) {
+      // ikinci blöfü daha zor yutar
+      if (chance((sup.persona === 'kurnaz' ? 0.35 : 0.5) / times)) {
         ses.discount += randRange(0.03, 0.05);
         say('o', `"Kim o? … Neyse, seni kaybetmeyeyim. %${(ses.discount * 100).toFixed(1)} olsun."`);
       } else {

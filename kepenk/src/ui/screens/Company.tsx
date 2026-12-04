@@ -265,7 +265,7 @@ export default function Company() {
                 </Btn>
               </div>
             ) : (
-              <div className="small muted">Şart: {fr.req}</div>
+              <div className="small muted">{fr.req}</div>
             )}
           </div>
         </Panel>

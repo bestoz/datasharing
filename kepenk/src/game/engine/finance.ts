@@ -155,8 +155,10 @@ export function prepayLoan(s: GameState, loanId: string) {
   s.cash -= total;
   s.month.interest += fee;
   s.loans = s.loans.filter((l) => l.id !== loanId);
-  s.company.creditScore = Math.min(100, s.company.creditScore + 2);
-  addLog(s, `✅ ${loan.name} erken kapatıldı.`, 'good');
+  // kredi notu ancak bir süre düzenli ödenmiş krediyi kapatınca yükselir (çek-kapat döngüsüyle not şişirilemesin)
+  const seasoned = s.day - loan.takenDay >= 90;
+  if (seasoned) s.company.creditScore = Math.min(100, s.company.creditScore + 2);
+  addLog(s, `✅ ${loan.name} erken kapatıldı${seasoned ? '' : '. Kısa sürede kapandığı için kredi notuna etkisi olmadı'}.`, 'good');
   return true;
 }
 

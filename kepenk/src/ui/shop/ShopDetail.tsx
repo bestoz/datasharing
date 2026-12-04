@@ -687,12 +687,15 @@ function Supply({ g, shop }: { g: GameState; shop: Shop }) {
           </div>
           {!nego.done ? (
             <div className="choices">
-              {A.TACTICS.map((t) => (
-                <button key={t.id} className="choice" onClick={() => tactic(t.id)}>
-                  {stripEmoji(t.label)}
-                  <small>{t.hint}</small>
-                </button>
-              ))}
+              {A.TACTICS.map((t) => {
+                const said = A.ONCE_TACTICS.includes(t.id) && (nego.used?.[t.id] ?? 0) > 0;
+                return (
+                  <button key={t.id} className="choice" disabled={said} onClick={() => tactic(t.id)}>
+                    {stripEmoji(t.label)}
+                    <small>{said ? 'Bunu konuştunuz.' : t.hint}</small>
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <Btn kind="primary" onClick={() => setNego(null)}>
