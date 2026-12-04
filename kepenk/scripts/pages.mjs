@@ -7,6 +7,6 @@ const docs = fileURLToPath(new URL('../../docs/', import.meta.url));
 
 rmSync(docs, { recursive: true, force: true });
 cpSync(dist, docs, { recursive: true });
-writeFileSync(docs + 'CNAME', 'kepenk.life\n');
+writeFileSync(docs + 'CNAME', 'kepenk.life'); // GitHub'ın yazdığı biçim: sonda satır sonu yok
 writeFileSync(docs + '.nojekyll', '');
 console.log('docs/ hazır:', docs);
