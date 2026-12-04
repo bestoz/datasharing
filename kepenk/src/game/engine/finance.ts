@@ -3,6 +3,7 @@ import type { GameState, Loan, Shop } from '../types';
 import { activeCategories } from './demand';
 import { P, clamp, uid, addLog, diff } from './util';
 import { hoursUtility } from './hours';
+import { portfolioValue } from './invest';
 
 export function overdraftLimit(s: GameState) {
   return Math.round(P(s, 120000) * (0.4 + s.company.creditScore / 50) * (1 + s.shops.length * 0.3) * diff(s).overdraft);
@@ -42,7 +43,7 @@ export function netWorth(s: GameState) {
   const franchise = s.company.franchises.reduce((a, f) => a + f.royalty * s.econ.priceIndex * 12, 0);
   const deposits = (s.flags.deposits as number) ?? 0;
   const abroad = s.company.abroad.reduce((a, x) => a + Math.max(0, x.lastProfitUsd) * 12 * s.econ.usd + 400000 * s.econ.usd, 0);
-  const gross = s.cash + shops + brand + factory + franchise + deposits + abroad - totalDebt(s);
+  const gross = s.cash + shops + brand + factory + franchise + deposits + abroad + portfolioValue(s) - totalDebt(s);
   return gross * (gross > 0 ? s.company.ownership : 1);
 }
 

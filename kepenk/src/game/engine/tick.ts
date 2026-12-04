@@ -48,6 +48,7 @@ import { monthlyPartners } from './company';
 import { expectedWage, refreshWalkIns, staffCost, makeExec, execAvailable, EXEC_INFO } from './staff';
 import { addLog, chance, clamp, dateOf, emptyMonth, fmtMonth, fmtTL, gauss, P, rand, randInt, randRange, spend, earn, uid, ek } from './util';
 import { lt } from './lineText';
+import { liquidateFor } from './invest';
 
 export function advanceDay(s: GameState) {
   if (s.ending) return;
@@ -391,7 +392,11 @@ export function autoOrder(s: GameState, shop: Shop) {
   spend(s, total, 'investment');
   // stok alımı yatırım değil; maliyet satışta yazılır. Rapor için geri al:
   s.month.investment -= total;
-  if (delay > 0) triggerEvent(s, 'sevkiyat_gecikme', shop, { orderId: order.id, delay, value: Math.round(total) });
+  if (delay > 0) {
+    // ilk ay yeni oyuncuyu küçük aksiliklerle boğma: gecikme yalnızca haberlere düşer
+    if (s.day < 30) addLog(s, `🚚 ${sup.name} aradı: sipariş ${delay} gün gecikecek.`, 'info', shop.id);
+    else triggerEvent(s, 'sevkiyat_gecikme', shop, { orderId: order.id, delay, value: Math.round(total) });
+  }
 }
 
 function ownerDaily(s: GameState, ctx: DayCtx) {
@@ -613,7 +618,8 @@ export function monthlyUpdate(s: GameState) {
   if (!missedAny) s.company.creditScore = clamp(s.company.creditScore + (s.cash > 0 ? 1 : -2), 0, 100);
   if (s.taxPolicy > 0) s.company.creditScore = clamp(s.company.creditScore - 0.5, 0, 100);
 
-  // 13. icra / iflas sinyali
+  // 13. icra / iflas sinyali: önce yatırımlar bozdurulur
+  if (s.cash < -overdraftLimit(s)) liquidateFor(s, -s.cash);
   if (s.cash < -overdraftLimit(s)) {
     s.overdraftStrikes += 1;
     triggerEvent(s, 'icra', undefined, { strike: s.overdraftStrikes }, true);

@@ -7,11 +7,14 @@ import { LineChart, Panel, Stat, Tag } from '../components';
 import { Feed } from './Dashboard';
 import { LineIcon } from '../pixel/LineIcon';
 import { stripEmoji } from '../icons';
+import { InvestPanel } from './Invest';
 
 export default function Market() {
   const g = useGame((s) => s.game)!;
   const e = g.econ;
   const h = e.history;
+  const hg = h.filter((x) => x.gold);
+  const hb = h.filter((x) => x.bist);
   const ups = upcomingSpecials(g.day, 90);
   const myLines = [...new Set(g.shops.map((s) => s.lineId))];
   return (
@@ -44,8 +47,9 @@ export default function Market() {
           <p>Asgari ücret (işverene maliyeti) şu an {fmtTL(e.minWage)}. Ocak ve Temmuz’da zam gelir.</p>
         </div>
       </Panel>
+      <InvestPanel />
       <details className="more">
-        <summary>Ekonomi grafikleri (enflasyon, dolar, faiz)</summary>
+        <summary>Piyasa grafikleri (enflasyon, dolar, faiz, altın, borsa)</summary>
       <div className="grid g3">
         <Panel title="Aylık enflasyon">
           <LineChart data={h.map((x) => x.inflation * 100)} format={(v) => `%${v.toFixed(1)}`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />
@@ -56,6 +60,16 @@ export default function Market() {
         <Panel title="Politika faizi">
           <LineChart data={h.map((x) => x.rate * 100)} format={(v) => `%${v.toFixed(0)}`} labelOf={(i) => fmtMonth(h[i].day)} zero={false} />
         </Panel>
+        {hg.length > 1 && (
+          <Panel title="Gram altın">
+            <LineChart data={hg.map((x) => x.gold!)} format={(v) => fmtTL(v)} labelOf={(i) => fmtMonth(hg[i].day)} zero={false} />
+          </Panel>
+        )}
+        {hb.length > 1 && (
+          <Panel title="Borsa endeksi">
+            <LineChart data={hb.map((x) => x.bist!)} format={(v) => Math.round(v).toLocaleString('tr-TR')} labelOf={(i) => fmtMonth(hb[i].day)} zero={false} />
+          </Panel>
+        )}
       </div>
       </details>
       <div className="grid g2">

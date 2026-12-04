@@ -4,6 +4,7 @@ import { loanOffers, takeLoan, prepayLoan, installmentFor, overdraftLimit, total
 import { partnerOffers, acceptPartner, buyoutPartner, buyoutPrice, sellOwnShare, companyValuation } from '../../game/engine/company';
 import { setTaxPolicy } from '../../game/engine/actions';
 import { fmtPct, fmtTL } from '../../game/engine/util';
+import { portfolioValue } from '../../game/engine/invest';
 import { Bar, Btn, GLOSSARY, Help, Hint, Modal, Money, Panel, Stat, Tag } from '../components';
 
 import type { MonthWhy } from '../../game/engine/monthwhy';
@@ -12,6 +13,7 @@ export default function Finance() {
   const g = useGame((s) => s.game)!;
   const act = useGame((s) => s.act);
   const ask = useGame((s) => s.confirm);
+  const go = useGame((s) => s.go);
   const [offer, setOffer] = useState<LoanOffer | null>(null);
   const [amount, setAmount] = useState(0);
   const [term, setTerm] = useState(12);
@@ -76,6 +78,15 @@ export default function Finance() {
         <Stat label="Toplam borç" value={fmtTL(totalDebt(g))} sub={`${g.loans.length} kredi`} />
         <Stat label="Kredi notu" sub={<Hint text={GLOSSARY.kredinotu} />} value={Math.round(g.company.creditScore)} tone={g.company.creditScore < 30 ? 'bad' : g.company.creditScore > 70 ? 'good' : undefined} />
         <Stat label="Sabit giderler/ay" value={fmtTL(fixed.total)} sub="Muhasebe, Bağkur, yöneticiler" />
+        <Stat
+          label="Birikim ve yatırım"
+          value={fmtTL(portfolioValue(g))}
+          sub={
+            <button className="chip go" onClick={() => go('piyasa')}>
+              Piyasa’da yönet
+            </button>
+          }
+        />
       </div>
       <div className="grid g2">
         <Panel title="Kredi teklifleri">

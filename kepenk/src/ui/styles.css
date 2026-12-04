@@ -1169,3 +1169,17 @@ tr[data-focus] { animation: focus-flash 1.6s ease-out 0.4s 1; }
 .heir-shops button { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line2); background: transparent; color: var(--text); cursor: pointer; font: inherit; }
 .heir-shops button.on { border-color: var(--accent); background: rgba(232, 182, 74, .1); }
 .heir-shops small { color: var(--muted); font-size: 12px; }
+
+/* birikim ve yatırım */
+.inv-amt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 6px; }
+.inv-amt input { width: 130px; font-variant-numeric: tabular-nums; }
+.inv-pre { display: flex; gap: 6px; flex-wrap: wrap; }
+button.chip { cursor: pointer; font-family: inherit; }
+button.chip:disabled { opacity: .4; cursor: default; }
+.inv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #1f242f; }
+.inv-row:last-child { border-bottom: none; }
+.inv-l { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.inv-l small { color: var(--muted); font-size: 12px; }
+.inv-l small b { color: var(--text); }
+.inv-b { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 520px) { .inv-row { flex-direction: column; align-items: stretch; } .inv-b { justify-content: flex-end; } }

@@ -2610,6 +2610,8 @@ export const EVENTS: EventDef[] = [
     minor: true,
     auto: 0,
     cooldown: 45,
+    // yalnızca gerçek bir sipariş gecikince açılır (sipariş bilgisi olmadan fiyat hesaplanamaz)
+    prepare: (_s, _sh, c) => (c.orderId && c.value > 0 ? c : null),
     build: (s, c, sh) => {
       const sup = SUPPLIER_MAP[sh!.supplierId];
       return {
@@ -3377,12 +3379,14 @@ export const EVENT_MAP: Record<string, EventDef> = Object.fromEntries(EVENTS.map
 const MAX_DAILY = 0.24;
 
 /** İki karar penceresi arasında en az kaç gün olsun */
+// iki olay penceresi arasında en az gün: normal hızda (günü 7 sn) ilk iki ay ~50 sn, sonra ~35 sn sessizlik.
+// Eskiden 4/3 gündü; oyuncu her yarım dakikada bir pencere kapatmaktan sıkılıyordu
 export function eventGap(s: GameState) {
-  return s.day < 60 ? 4 : 3;
+  return s.day < 60 ? 7 : 5;
 }
 
 /** İlk ay yeni oyuncuyu felaketlerle karşılamayalım: bu olaylar 30. günden önce gelmez */
-const HARSH = new Set(['su_baskini', 'yangin', 'gece_hirsiz', 'camlar_kirildi', 'is_kazasi', 'zehirlenme', 'kentsel_donusum', 'ev_sahibi_tahliye', 'ev_sahibi_zam', 'belediye_yol', 'hijyen_denetim', 'skt_denetim', 'vergi_denetim', 'sgk_denetim', 'kacak_baskin', 'rakip_iftira', 'boru_patladi', 'bozuk_mal', 'tedarikci_zam', 'zincir_acildi', 'kasa_acigi', 'dolandirici_telefon', 'sahte_para', 'ariza', 'toptanci_iflas', 'toptanci_tuzak', 'komsu_kacti', 'tabela_firtina']);
+const HARSH = new Set(['elektrik_kesintisi', 'su_kesintisi', 'kepenk_kilit', 'patron_hasta', 'calisan_hasta', 'ise_gelmedi', 'sevkiyatci_kavga', 'su_baskini', 'yangin', 'gece_hirsiz', 'camlar_kirildi', 'is_kazasi', 'zehirlenme', 'kentsel_donusum', 'ev_sahibi_tahliye', 'ev_sahibi_zam', 'belediye_yol', 'hijyen_denetim', 'skt_denetim', 'vergi_denetim', 'sgk_denetim', 'kacak_baskin', 'rakip_iftira', 'boru_patladi', 'bozuk_mal', 'tedarikci_zam', 'zincir_acildi', 'kasa_acigi', 'dolandirici_telefon', 'sahte_para', 'ariza', 'toptanci_iflas', 'toptanci_tuzak', 'komsu_kacti', 'tabela_firtina']);
 /** Dükkanı kapatabilecek büyük felaketler: ilk dört ay gelmez, yeni oyuncu işi öğrenirken yıkılmasın */
 const CATASTROPHE = new Set(['deprem', 'yangin', 'kentsel_donusum', 'ev_sahibi_tahliye', 'su_baskini', 'zehirlenme']);
 const inGrace = (s: GameState, id: string) => (s.day < 30 && (HARSH.has(id) || id.startsWith('d_'))) || (s.day < 120 && CATASTROPHE.has(id));
@@ -3498,7 +3502,7 @@ export function rollEvents(s: GameState, d: DayCtx) {
     // olaysız geçen her gün bir sonraki olayın ihtimalini artırır: ne boğar ne sıkar
     const over = since - gap;
     let p = Math.min(total * diff(s).events, MAX_DAILY) * (1 + 0.35 * over);
-    p = Math.max(p, Math.min(0.5, (0.1 + 0.06 * over) * diff(s).events));
+    p = Math.max(p, Math.min(0.5, (0.07 + 0.045 * over) * diff(s).events));
     if (rand() < Math.min(p, 0.55)) {
       pickCand(s, cands, total);
       return;
@@ -3520,7 +3524,7 @@ function pickCand(s: GameState, cands: Cand[], total: number) {
 }
 
 /** İki iş kolu olayı arasında en az kaç gün */
-const SIDE_GAP = 5;
+const SIDE_GAP = 8;
 const SIDE_MAX = 0.3;
 /** İş kolu olayları genel olayın gelmediği boş günlerde gelir ve karar penceresini harcamaz.
  *  Böylece havuz ne kadar büyürse büyüsün felaketlerin, denetimlerin, fırsatların sıklığı değişmez. */

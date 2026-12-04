@@ -27,7 +27,7 @@ export function HowTo() {
           <b>Semt:</b> Alım gücü, yaya yoğunluğu, hırsızlık, rakip sayısı ve müşteri profili satışlarını belirler. Pahalı ürün yoksul semtte satmaz.
         </li>
         <li>
-          <b>Para:</b> Kira, maaş ve faturalar ay başında ödenir. Kasa eksiye düşerse banka limiti (KMH) devreye girer. Limit de aşılırsa icra ve iflas kapıda.
+          <b>Para:</b> Kira, maaş ve faturalar ay başında ödenir. Kasa eksiye düşerse banka limiti (KMH) devreye girer. Limit de aşılırsa icra ve iflas kapıda. Boştaki parayı Piyasa ekranında mevduat, dolar, altın ya da borsada değerlendirebilirsin.
         </li>
         <li>
           <b>Stres:</b> Üstteki stres göstergesi 80’i geçerse verimin ve çalışanların morali düşer. 90’ı geçerse kalp krizi riski var. Tatil yap, müdür al, Pazar günü kapat.

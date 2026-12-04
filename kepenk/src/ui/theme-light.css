@@ -1545,3 +1545,15 @@ html.theme-light .heir-shops button.on {
 html.theme-light .heir-shops small {
     color: var(--muted)
 }
+html.theme-light .inv-row {
+    border-bottom: 1px solid #fafbfc
+}
+html.theme-light .inv-row:last-child {
+    border-bottom: none
+}
+html.theme-light .inv-l small {
+    color: var(--muted)
+}
+html.theme-light .inv-l small b {
+    color: var(--text)
+}

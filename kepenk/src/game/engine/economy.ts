@@ -1,6 +1,7 @@
 import { CITIES } from '../data/cities';
 import type { City, GameState, Weather } from '../types';
 import { addLog, calOffset, chance, clamp, dateOf, dayOfDate, fmtPct, gauss, pick, rand, randInt, randRange } from './util';
+import { assetPrice, monthlyMarkets } from './invest';
 
 // ---------- Takvim ----------
 export interface DayCtx {
@@ -153,6 +154,8 @@ export function initEconomy(): GameState['econ'] {
     usd: 43.0,
     usdLag: 43.0,
     usdStart: 43.0,
+    goldUsd: 4000,
+    bist: 11000,
     rate: 0.38,
     priceIndex: 1,
     costIndex: 1,
@@ -270,7 +273,10 @@ export function monthlyEconomy(s: GameState): string[] {
     s.flags.pandemicStart = s.day;
   }
 
-  e.history.push({ day: s.day, inflation: e.inflation, usd: e.usd, rate: e.rate, phase: e.phase });
+  // altın, borsa, mevduat faizi
+  monthlyMarkets(s, e.phase === 'kriz' && prevPhase !== 'kriz');
+
+  e.history.push({ day: s.day, inflation: e.inflation, usd: e.usd, rate: e.rate, phase: e.phase, gold: assetPrice(s, 'altin'), bist: e.bist });
   if (e.history.length > 240) e.history.shift();
   return news;
 }

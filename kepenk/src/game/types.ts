@@ -331,8 +331,20 @@ export interface Economy {
   quakeUntil: number;
   weather: Record<string, Weather>;
   temp: Record<string, number>;
-  history: { day: number; inflation: number; usd: number; rate: number; phase: string }[];
+  /** ons altın, dolar (eski kayıtlarda yok) */
+  goldUsd?: number;
+  /** borsa endeksi, puan (eski kayıtlarda yok) */
+  bist?: number;
+  history: { day: number; inflation: number; usd: number; rate: number; phase: string; gold?: number; bist?: number }[];
 }
+
+/** Bir yatırım aracındaki varlık: adet ve kalan adetin toplam alış maliyeti (TL) */
+export interface Holding {
+  units: number;
+  cost: number;
+}
+export type AssetId = 'mevduat' | 'dolar' | 'altin' | 'borsa';
+export type Portfolio = Record<AssetId, Holding>;
 
 export interface PrivateLabel {
   id: string;
@@ -498,6 +510,8 @@ export interface GameState {
   loans: Loan[];
   partners: Partner[];
   econ: Economy;
+  /** birikim ve yatırım (eski kayıtlarda yok) */
+  invest?: Portfolio;
   log: LogEntry[];
   history: { day: number; cash: number; netWorth: number; revenue: number }[];
   monthly: MonthReport[];
